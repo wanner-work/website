@@ -10,8 +10,8 @@ const steps: [IntroPhase, number][] = [
   ['press', 140],
   ['drag', 940],
   ['settle', 0],
-  ['hold', 700],
-  ['leave', 450]
+  ['hold', 350],
+  ['leave', 350]
 ]
 // Where the tip of the cursor comes from, rests on and leaves to, relative
 // to the corner in hero pixels.
