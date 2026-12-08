@@ -1,0 +1,248 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+:root {
+  color-scheme: light dark;
+  --background: #ede7da;
+  --foreground: #2b2927;
+  --muted: #625b52;
+  --faint: #978e80;
+  --line: #d8cfbd;
+  --surface: #e6dfcf;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1d1b1a;
+    --foreground: #ece4d2;
+    --muted: #a59c8d;
+    --faint: #6f675d;
+    --line: #34312d;
+    --surface: #242220;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+}
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.125rem;
+  --text-meta--letter-spacing: 0.01em;
+  --text-note: 0.6875rem;
+  --text-note--line-height: 1rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.375rem;
+  --text-lead--line-height: 1.35;
+  --text-lead--letter-spacing: -0.02em;
+  --text-copy: 1.0625rem;
+  --text-copy--line-height: 1.65;
+  --text-statement: 2rem;
+  --text-statement--line-height: 1.15;
+  --text-statement--letter-spacing: -0.03em;
+  --text-title: 4.5rem;
+  --text-title--line-height: 0.95;
+  --text-title--letter-spacing: -0.05em;
+  --text-display: 2.75rem;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.045em;
+
+  --breakpoint-wide: 74rem;
+
+  --container-page: 72rem;
+  --container-prose: 34rem;
+
+  --aspect-hero: 16 / 9;
+  --aspect-portrait: 4 / 5;
+  --aspect-card: 8 / 5;
+  --aspect-phone: 1170 / 2532;
+
+  --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-rise: rise 900ms 500ms var(--ease-glide) both;
+  --animate-rise-late: rise 900ms 700ms var(--ease-glide) both;
+  --animate-draw: draw 1400ms var(--ease-snap) both;
+  --animate-fill: fill 1000ms var(--ease-snap) both;
+  --animate-fade: fade 800ms var(--ease-glide) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* For strokes with pathLength="1". */
+  @keyframes draw {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Fills a shape from its top edge down, along its own slant. */
+  @keyframes fill {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* The flag of the logo, used as a corner marker. */
+@utility clip-flag {
+  clip-path: polygon(0 0, 100% 0, 50.93% 100%, 52.53% 30.12%);
+}
+
+@utility clip-slash-out {
+  clip-path: polygon(-6rem 0, -6rem 0, 0 100%, -6rem 100%);
+}
+
+@utility clip-slash-in {
+  clip-path: polygon(-6rem 0, 100% 0, calc(100% + 6rem) 100%, -6rem 100%);
+}
+
+/* Hairlines at atan(2) ≈ 63°, the angle of the slashes in the logo. */
+@utility hatch {
+  background-color: currentColor;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='20'%3E%3Cpath d='M-10 0L0 20M0 0L10 20M10 0L20 20' stroke='black' stroke-width='1'/%3E%3C/svg%3E");
+  mask-size: 10px 20px;
+}
+
+@utility animation-delay-* {
+  animation-delay: calc(--value(integer) * 1ms);
+}
+
+/* SVG presentation properties as utilities. The prerender renderer does not
+   map their camelCase JSX attributes, so they are set through CSS. */
+@utility hairline {
+  vector-effect: non-scaling-stroke;
+}
+
+@utility crisp {
+  shape-rendering: crispEdges;
+}
+
+@utility anchor-middle {
+  text-anchor: middle;
+}
+
+@utility baseline-central {
+  dominant-baseline: central;
+}
+
+@utility stop-current {
+  stop-color: currentColor;
+}
+
+@utility stop-clear {
+  stop-opacity: 0;
+}
+
+/* A halo in the page colour behind small labels that sit on hairlines. */
+@utility halo {
+  paint-order: stroke;
+  stroke: var(--background);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+@layer base {
+  html {
+    @apply bg-background font-sans text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+
+  :focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
+/* Scroll reveals, set up by useReveal for elements below the fold. */
+
+[data-reveal-state] {
+  transition:
+    opacity 700ms var(--ease-glide),
+    transform 900ms var(--ease-glide),
+    clip-path 1100ms var(--ease-snap);
+}
+
+[data-reveal-step='1'] {
+  transition-delay: 80ms;
+}
+
+[data-reveal-step='2'] {
+  transition-delay: 160ms;
+}
+
+[data-reveal-step='3'] {
+  transition-delay: 240ms;
+}
+
+[data-reveal-step='4'] {
+  transition-delay: 320ms;
+}
+
+[data-reveal-step='5'] {
+  transition-delay: 400ms;
+}
+
+[data-reveal='rise'][data-reveal-state='hidden'] {
+  opacity: 0;
+  transform: translateY(1.25rem);
+}
+
+[data-reveal='wipe'][data-reveal-state='hidden'] {
+  clip-path: polygon(-40% 0, -40% 0, 0% 100%, -40% 100%);
+}
+
+[data-reveal='wipe'][data-reveal-state='shown'] {
+  clip-path: polygon(-40% 0, 100% 0, 140% 100%, -40% 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal-state] {
+    transition: none;
+  }
+}

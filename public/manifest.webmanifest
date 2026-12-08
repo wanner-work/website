@@ -1,0 +1,14 @@
+{
+  "name": "wanner.work",
+  "short_name": "wanner.work",
+  "description": "Jonas Wanner, from pixel to platform. Developer in Switzerland.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ede7da",
+  "theme_color": "#ede7da",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

@@ -1,0 +1,909 @@
+import { type RefObject, useEffect } from 'react'
+import LogoGeometry from '@/classes/brand/LogoGeometry'
+import LOGO from '@/constants/LOGO'
+import type CornerDrag from '@/interfaces/brand/CornerDrag'
+import type CornerTween from '@/interfaces/brand/CornerTween'
+import type LogoPoint from '@/interfaces/brand/LogoPoint'
+import getNearestEdge from '@/methods/brand/getNearestEdge'
+import getNearestVertex from '@/methods/brand/getNearestVertex'
+import isInsidePolygon from '@/methods/brand/isInsidePolygon'
+import snapPoint from '@/methods/brand/snapPoint'
+
+// Drives the construction hero after mount: measures the nearest edge and
+// vertex under the pointer, slides the shapes along their own slant, tours
+// the measurements on touch screens and lets the corners be dragged (or
+// moved with the arrow keys) to deform the shapes. Writes to the DOM
+// directly, so nothing re-renders and the prerendered markup stays as it is.
+export default function useConstruction(
+  sectionRef: RefObject<HTMLElement | null>,
+  markRef: RefObject<HTMLElement | null>
+) {
+  useEffect(() => {
+    const section = sectionRef.current
+    const mark = markRef.current
+
+    if (!section || !mark) {
+      return
+    }
+
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+    const hover = window.matchMedia(
+      '(hover: hover) and (pointer: fine)'
+    ).matches
+    const coarse = window.matchMedia('(pointer: coarse)').matches
+    const geometry = new LogoGeometry()
+    const { owners } = geometry
+    // Where the shapes were drawn, for their slide.
+    const centres = geometry.centres
+    // Each shape slides along its long outer edge, as it was drawn.
+    const rails = [3, 7, 9].map((index) => {
+      const edge = geometry.edges[index]
+      const length = Math.hypot(
+        edge.to.x - edge.from.x,
+        edge.to.y - edge.from.y
+      )
+
+      return {
+        x: (edge.to.x - edge.from.x) / length,
+        y: (edge.to.y - edge.from.y) / length
+      }
+    })
+    const find = (name: string) =>
+      section.querySelector<SVGElement | HTMLElement>(`[data-part="${name}"]`)
+    const set = (name: string, attributes: Record<string, number | string>) => {
+      const element = find(name)
+
+      for (const [key, value] of Object.entries(attributes)) {
+        element?.setAttribute(
+          key,
+          typeof value === 'number' ? value.toFixed(2) : value
+        )
+      }
+    }
+    const write = (name: string, text: string) => {
+      const element = find(name)
+
+      if (element && element.textContent !== text) {
+        element.textContent = text
+      }
+    }
+    const segment = (from: LogoPoint, to: LogoPoint) => ({
+      x1: from.x,
+      y1: from.y,
+      x2: to.x,
+      y2: to.y
+    })
+    const toggle = (name: string, on: boolean) => {
+      find(name)?.toggleAttribute('data-on', on)
+    }
+    const shapes = LOGO.shapes.map((_, index) => find(`shape-${index}`))
+    const outlines = LOGO.shapes.map((_, index) => find(`outline-${index}`))
+    const fills = LOGO.shapes.map((_, index) => find(`fill-${index}`))
+    const lines = geometry.getLines().map((_, index) => find(`line-${index}`))
+    const corners = geometry.vertices.map((_, index) =>
+      section.querySelector<SVGGElement>(`[data-part="corner-${index}"]`)
+    )
+    const shift = LOGO.shapes.map(() => ({ x: 0, y: 0, target: 0, current: 0 }))
+    const active = { edge: -1, vertex: -1 }
+    let box = { x: 0, y: 0, scale: 1, width: 0, height: 0 }
+    let frame = 0
+    let pointer: LogoPoint | null = null
+    let drag: CornerDrag | null = null
+    let tween: CornerTween | null = null
+    let focused = -1
+    // The touch tour waits until this time after the last interaction.
+    let quiet = 0
+
+    const measure = () => {
+      const outer = section.getBoundingClientRect()
+      const inner = mark.getBoundingClientRect()
+
+      box = {
+        x: inner.left - outer.left,
+        y: inner.top - outer.top,
+        scale: inner.width / LOGO.width,
+        width: outer.width,
+        height: outer.height
+      }
+    }
+
+    // Logo units to hero pixels, including the current slide of a shape.
+    const toPixel = (point: LogoPoint, shape = -1) => {
+      const offset = shape < 0 ? { x: 0, y: 0 } : shift[shape]
+
+      return {
+        x: box.x + (point.x + offset.x) * box.scale,
+        y: box.y + (point.y + offset.y) * box.scale
+      }
+    }
+
+    const isOutside = (point: LogoPoint) =>
+      geometry.shapes.every((points) => !isInsidePolygon(points, point))
+
+    const renderRest = () => {
+      const inset = box.width < 640 ? 16 : 24
+
+      set('rest-top', { x: inset, y: box.y - 6 })
+      set('rest-bottom', { x: inset, y: box.y + LOGO.height * box.scale - 6 })
+      write('rest-top', 'y 0')
+      write('rest-bottom', `y ${LOGO.height}`)
+    }
+
+    const renderEdge = () => {
+      if (active.edge < 0) {
+        return
+      }
+
+      const edge = geometry.edges[active.edge]
+      const a = toPixel(edge.from, edge.shape)
+      const b = toPixel(edge.to, edge.shape)
+      const length = Math.hypot(b.x - a.x, b.y - a.y)
+      const u = { x: (b.x - a.x) / length, y: (b.y - a.y) / length }
+      const centre = toPixel(geometry.centres[edge.shape], edge.shape)
+      const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+      const side =
+        (middle.x - centre.x) * -u.y + (middle.y - centre.y) * u.x < 0 ? -1 : 1
+      const n = { x: -u.y * side, y: u.x * side }
+      const gap = 20
+      const tick = { x: (u.x + n.x) * 3.5, y: (u.y + n.y) * 3.5 }
+      const along = (point: LogoPoint, distance: number) => ({
+        x: point.x + n.x * distance,
+        y: point.y + n.y * distance
+      })
+      const from = along(a, gap)
+      const to = along(b, gap)
+      let rotation = (Math.atan2(u.y, u.x) * 180) / Math.PI
+
+      if (rotation > 90) {
+        rotation -= 180
+      } else if (rotation <= -90) {
+        rotation += 180
+      }
+
+      const label = along(middle, gap + 11)
+
+      set('edge-rail', {
+        x1: a.x - u.x * 4000,
+        y1: a.y - u.y * 4000,
+        x2: a.x + u.x * 4000,
+        y2: a.y + u.y * 4000
+      })
+      set('edge-dimension', { x1: from.x, y1: from.y, x2: to.x, y2: to.y })
+      set('edge-extension-from', segment(along(a, 5), along(a, gap + 5)))
+      set('edge-extension-to', segment(along(b, 5), along(b, gap + 5)))
+      set('edge-tick-from', {
+        x1: from.x - tick.x,
+        y1: from.y - tick.y,
+        x2: from.x + tick.x,
+        y2: from.y + tick.y
+      })
+      set('edge-tick-to', {
+        x1: to.x - tick.x,
+        y1: to.y - tick.y,
+        x2: to.x + tick.x,
+        y2: to.y + tick.y
+      })
+      set('edge-length', {
+        transform: `translate(${label.x.toFixed(2)} ${label.y.toFixed(2)}) rotate(${rotation.toFixed(2)})`
+      })
+      write('edge-length', edge.length.toFixed(1))
+
+      const angle = find('edge-angle')
+
+      if (edge.angle < 1) {
+        angle?.setAttribute('visibility', 'hidden')
+        return
+      }
+
+      angle?.setAttribute('visibility', 'visible')
+
+      // Put the angle at the end of the edge where its arc stays clear of
+      // the shapes, measured against a horizontal reference.
+      const radius = 30
+      const candidates = [
+        [edge.from, edge.to],
+        [edge.to, edge.from]
+      ]
+        .map(([pivot, other]) => {
+          const p = toPixel(pivot, edge.shape)
+          const q = toPixel(other, edge.shape)
+          const distance = Math.hypot(q.x - p.x, q.y - p.y)
+          const e = { x: (q.x - p.x) / distance, y: (q.y - p.y) / distance }
+          const r = { x: q.x > p.x ? 1 : -1, y: 0 }
+          const bisector = { x: r.x + e.x, y: r.y + e.y }
+          const size = Math.hypot(bisector.x, bisector.y)
+          const m = { x: bisector.x / size, y: bisector.y / size }
+          const probe = {
+            x: pivot.x + (m.x * radius * 0.8) / box.scale,
+            y: pivot.y + (m.y * radius * 0.8) / box.scale
+          }
+
+          return { p, e, r, clear: isOutside(probe), low: pivot.y }
+        })
+        .toSorted((first, second) =>
+          first.clear === second.clear
+            ? second.low - first.low
+            : Number(second.clear) - Number(first.clear)
+        )
+      const { p, e, r } = candidates[0]
+      const sweep = r.x * e.y - r.y * e.x > 0 ? 1 : 0
+      const start = { x: p.x + r.x * radius, y: p.y }
+      const end = { x: p.x + e.x * radius, y: p.y + e.y * radius }
+      // The label sits near the reference line, clear of the dimension
+      // line that runs parallel to the edge.
+      const towards = { x: r.x * 0.75 + e.x * 0.25, y: r.y * 0.75 + e.y * 0.25 }
+      const reach = Math.hypot(towards.x, towards.y)
+      const text = {
+        x: p.x + (towards.x / reach) * (radius + 24),
+        y: p.y + (towards.y / reach) * (radius + 24)
+      }
+
+      set('edge-reference', {
+        x1: p.x,
+        y1: p.y,
+        x2: p.x + r.x * (radius + 12),
+        y2: p.y
+      })
+      set('edge-arc', {
+        d: `M${start.x.toFixed(2)} ${start.y.toFixed(2)}A${radius} ${radius} 0 0 ${sweep} ${end.x.toFixed(2)} ${end.y.toFixed(2)}`
+      })
+      set('edge-angle-label', { x: text.x, y: text.y })
+      write('edge-angle-label', `${edge.angle.toFixed(1)}°`)
+    }
+
+    const renderVertex = () => {
+      if (active.vertex < 0) {
+        return
+      }
+
+      const vertex = geometry.vertices[active.vertex]
+      const shape = owners[active.vertex]
+      const p = toPixel(vertex, shape)
+      const centre = toPixel(geometry.centres[shape], shape)
+      // Labels go towards the outside of the shape, but stay in the hero
+      // when a corner is dragged close to its edge.
+      const right =
+        p.x < 120 ? true : p.x > box.width - 120 ? false : p.x >= centre.x
+      const below =
+        p.y < 32 ? true : p.y > box.height - 32 ? false : p.y > centre.y
+
+      set('vertex-position', {
+        transform: `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`
+      })
+      set('vertex-label', {
+        x: right ? 12 : -12,
+        y: below ? 14 : -14,
+        'text-anchor': right ? 'start' : 'end'
+      })
+      write('vertex-label', `${vertex.x.toFixed(1)}, ${vertex.y.toFixed(1)}`)
+    }
+
+    // The guides of a drag: the way from where the corner was drawn and a
+    // solid line on every axis it snapped to.
+    const renderDrag = () => {
+      if (!drag) {
+        return
+      }
+
+      const shape = owners[drag.vertex]
+      const p = toPixel(geometry.vertices[drag.vertex], shape)
+      const o = toPixel(geometry.getOrigin(drag.vertex), shape)
+
+      set('drag-path', { x1: o.x, y1: o.y, x2: p.x, y2: p.y })
+      set('drag-origin', {
+        transform: `translate(${o.x.toFixed(2)} ${o.y.toFixed(2)})`
+      })
+      set('snap-x', { transform: `translate(${p.x.toFixed(2)} 0)` })
+      set('snap-y', { transform: `translate(0 ${p.y.toFixed(2)})` })
+    }
+
+    const render = () => {
+      renderEdge()
+      renderVertex()
+      renderDrag()
+    }
+
+    const show = (edge: number, vertex: number) => {
+      const changed = edge !== active.edge || vertex !== active.vertex
+
+      active.edge = edge
+      active.vertex = vertex
+
+      if (changed) {
+        render()
+      }
+
+      toggle('edge', true)
+      toggle('vertex', true)
+    }
+
+    const hide = () => {
+      toggle('edge', false)
+      toggle('vertex', false)
+    }
+
+    // Writes the current corners into the drawing: shapes, corner squares,
+    // hit areas and the construction lines that run through them.
+    const paint = () => {
+      for (const index of geometry.shapes.keys()) {
+        const d = geometry.getPath(index)
+
+        outlines[index]?.setAttribute('d', d)
+        fills[index]?.setAttribute('d', d)
+      }
+
+      for (const [index, corner] of corners.entries()) {
+        const { x, y } = geometry.vertices[index]
+
+        for (const line of corner?.querySelectorAll('line') ?? []) {
+          line.setAttribute('x1', String(x))
+          line.setAttribute('y1', String(y))
+          line.setAttribute('x2', String(x))
+          line.setAttribute('y2', String(y))
+        }
+
+        corner?.querySelector('circle')?.setAttribute('cx', String(x))
+        corner?.querySelector('circle')?.setAttribute('cy', String(y))
+      }
+
+      for (const [index, line] of geometry.getLines().entries()) {
+        lines[index]?.setAttribute('x1', line.x1)
+        lines[index]?.setAttribute('y1', line.y1)
+        lines[index]?.setAttribute('x2', line.x2)
+        lines[index]?.setAttribute('y2', line.y2)
+      }
+    }
+
+    // After a change comes to rest: labels for assistive technology and
+    // the reset button.
+    const settle = () => {
+      for (const [index, corner] of corners.entries()) {
+        const { x, y } = geometry.vertices[index]
+
+        corner?.setAttribute(
+          'aria-label',
+          `Corner ${x.toFixed(1)}, ${y.toFixed(1)}`
+        )
+      }
+
+      toggle('reset', geometry.isDeformed() || tween !== null)
+    }
+
+    const describe = (vertex: number) => {
+      const { x, y } = geometry.vertices[vertex]
+
+      write('readout', `x ${x.toFixed(1)} y ${y.toFixed(1)}`)
+    }
+
+    // The edge measured for a corner: the longer of the two that meet
+    // there, so its labels have room.
+    const pickEdge = (vertex: number) => {
+      const [first, second] = geometry.getEdges(vertex)
+
+      return geometry.edges[first].length >= geometry.edges[second].length
+        ? first
+        : second
+    }
+
+    // Keeps a corner inside the hero, given in logo units.
+    const clamp = (point: LogoPoint, shape: number) => {
+      const inset = 8
+      const offset = shift[shape]
+
+      return {
+        x: Math.min(
+          Math.max(point.x, (inset - box.x) / box.scale - offset.x),
+          (box.width - inset - box.x) / box.scale - offset.x
+        ),
+        y: Math.min(
+          Math.max(point.y, (inset - box.y) / box.scale - offset.y),
+          (box.height - inset - box.y) / box.scale - offset.y
+        )
+      }
+    }
+
+    // Moves the held corner to the pointer, snapping when close.
+    const follow = () => {
+      if (!drag) {
+        return
+      }
+
+      const shape = owners[drag.vertex]
+      const offset = shift[shape]
+      const target = clamp(
+        {
+          x: drag.pointer.x - drag.grab.x - offset.x,
+          y: drag.pointer.y - drag.grab.y - offset.y
+        },
+        shape
+      )
+      const snapped = snapPoint(target, {
+        origin: geometry.getOrigin(drag.vertex),
+        threshold: 6 / box.scale,
+        step: LOGO.grid
+      })
+
+      geometry.move(drag.vertex, snapped)
+
+      // Measure the longer edge at the corner, switching only once the other
+      // is clearly longer so the measurement does not flicker.
+      const other = geometry
+        .getEdges(drag.vertex)
+        .find((edge) => edge !== drag?.edge)
+
+      if (
+        other !== undefined &&
+        geometry.edges[other].length > geometry.edges[drag.edge].length * 1.2
+      ) {
+        drag.edge = other
+        show(drag.edge, drag.vertex)
+      }
+
+      toggle('snap-x', snapped.snapX)
+      toggle('snap-y', snapped.snapY)
+      paint()
+      describe(drag.vertex)
+    }
+
+    // Eases corners back to where they were drawn. Returns whether it runs on.
+    const ease = (now: number) => {
+      if (!tween) {
+        return false
+      }
+
+      const progress = Math.min(1, (now - tween.start) / tween.duration)
+      const eased = 1 - (1 - progress) ** 3
+
+      for (const [index, vertex] of tween.vertices.entries()) {
+        const from = tween.from[index]
+        const to = tween.to[index]
+
+        geometry.move(vertex, {
+          x: from.x + (to.x - from.x) * eased,
+          y: from.y + (to.y - from.y) * eased
+        })
+      }
+
+      paint()
+
+      if (progress < 1) {
+        return true
+      }
+
+      tween = null
+      settle()
+
+      if (focused >= 0 && !pointer) {
+        describe(focused)
+      }
+
+      return false
+    }
+
+    const tick = (now: number) => {
+      let moving = false
+
+      for (const [index, state] of shift.entries()) {
+        state.current += (state.target - state.current) * 0.1
+
+        if (Math.abs(state.target - state.current) > 0.01) {
+          moving = true
+        } else {
+          state.current = state.target
+        }
+
+        state.x = rails[index].x * state.current
+        state.y = rails[index].y * state.current
+        shapes[index]?.style.setProperty(
+          'transform',
+          `translate(${state.x.toFixed(2)}px, ${state.y.toFixed(2)}px)`
+        )
+      }
+
+      follow()
+      moving = ease(now) || moving
+      render()
+      frame = moving ? requestAnimationFrame(tick) : 0
+    }
+
+    const start = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(tick)
+      }
+    }
+
+    const toLogo = (event: PointerEvent) => {
+      const bounds = mark.getBoundingClientRect()
+
+      return {
+        x: ((event.clientX - bounds.left) / bounds.width) * LOGO.width,
+        y: ((event.clientY - bounds.top) / bounds.height) * LOGO.height
+      }
+    }
+
+    const move = (event: PointerEvent) => {
+      if (drag) {
+        return
+      }
+
+      pointer = toLogo(event)
+      write('readout', `x ${pointer.x.toFixed(1)} y ${pointer.y.toFixed(1)}`)
+      show(
+        getNearestEdge(geometry.edges, pointer),
+        getNearestVertex(geometry.vertices, pointer)
+      )
+
+      if (reduced) {
+        return
+      }
+
+      for (const [index, state] of shift.entries()) {
+        const centre = centres[index]
+        const projection =
+          (pointer.x - centre.x) * rails[index].x +
+          (pointer.y - centre.y) * rails[index].y
+
+        // Shapes near the pointer move most, far ones stay on their lines.
+        const distance = Math.hypot(pointer.x - centre.x, pointer.y - centre.y)
+        const weight = Math.exp(-((distance / 360) ** 2))
+
+        state.target = 7 * Math.tanh(projection / 240) * weight
+      }
+
+      start()
+    }
+
+    const leave = () => {
+      pointer = null
+
+      if (drag) {
+        return
+      }
+
+      hide()
+      write('readout', 'x 0.0 y 0.0')
+
+      for (const state of shift) {
+        state.target = 0
+      }
+
+      start()
+    }
+
+    // Moves corners back to where they were drawn, all of them by default.
+    const restore = (vertices = geometry.vertices.map((_, index) => index)) => {
+      const moving = [
+        ...new Set([...(tween?.vertices ?? []), ...vertices])
+      ].filter((vertex) => geometry.isMoved(vertex))
+
+      if (moving.length === 0) {
+        return
+      }
+
+      if (reduced) {
+        tween = null
+
+        for (const vertex of moving) {
+          geometry.move(vertex, geometry.getOrigin(vertex))
+        }
+
+        paint()
+        render()
+        settle()
+
+        return
+      }
+
+      tween = {
+        vertices: moving,
+        from: moving.map((vertex) => ({ ...geometry.vertices[vertex] })),
+        to: moving.map((vertex) => geometry.getOrigin(vertex)),
+        start: performance.now(),
+        duration: 480
+      }
+      start()
+    }
+
+    const grab = (event: PointerEvent, vertex: number) => {
+      if (drag || event.button !== 0) {
+        return
+      }
+
+      const corner = corners[vertex]
+      const shape = owners[vertex]
+      const offset = shift[shape]
+      const point = toLogo(event)
+      const current = geometry.vertices[vertex]
+
+      corner?.setPointerCapture(event.pointerId)
+      corner?.toggleAttribute('data-held', true)
+      section.toggleAttribute('data-dragging', true)
+
+      if (tween?.vertices.includes(vertex)) {
+        tween = null
+        settle()
+      }
+
+      drag = {
+        pointerId: event.pointerId,
+        vertex,
+        edge: pickEdge(vertex),
+        start: { ...current },
+        grab: {
+          x: point.x - current.x - offset.x,
+          y: point.y - current.y - offset.y
+        },
+        pointer: point
+      }
+
+      // The shapes stop sliding while a corner is held.
+      for (const state of shift) {
+        state.target = 0
+      }
+
+      show(drag.edge, vertex)
+      toggle('drag', true)
+      describe(vertex)
+      start()
+    }
+
+    const pull = (event: PointerEvent) => {
+      if (drag?.pointerId !== event.pointerId) {
+        return
+      }
+
+      drag.pointer = toLogo(event)
+      start()
+    }
+
+    const release = () => {
+      if (!drag) {
+        return
+      }
+
+      const { pointerId, vertex } = drag
+      const corner = corners[vertex]
+
+      drag = null
+
+      if (corner?.hasPointerCapture(pointerId)) {
+        corner.releasePointerCapture(pointerId)
+      }
+
+      corner?.toggleAttribute('data-held', false)
+      section.toggleAttribute('data-dragging', false)
+      toggle('drag', false)
+      toggle('snap-x', false)
+      toggle('snap-y', false)
+      quiet = performance.now() + 4000
+      settle()
+    }
+
+    const cancel = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !drag) {
+        return
+      }
+
+      event.preventDefault()
+      geometry.move(drag.vertex, drag.start)
+      paint()
+      render()
+      describe(drag.vertex)
+      release()
+    }
+
+    const nudge = (event: KeyboardEvent, vertex: number) => {
+      const directions: Record<string, LogoPoint> = {
+        ArrowLeft: { x: -1, y: 0 },
+        ArrowRight: { x: 1, y: 0 },
+        ArrowUp: { x: 0, y: -1 },
+        ArrowDown: { x: 0, y: 1 }
+      }
+      const direction = directions[event.key]
+
+      if (!direction || drag) {
+        return
+      }
+
+      event.preventDefault()
+
+      const distance = event.shiftKey ? 10 : 1
+      const current = geometry.vertices[vertex]
+
+      if (tween?.vertices.includes(vertex)) {
+        tween = null
+      }
+
+      geometry.move(
+        vertex,
+        clamp(
+          {
+            x: current.x + direction.x * distance,
+            y: current.y + direction.y * distance
+          },
+          owners[vertex]
+        )
+      )
+      paint()
+      show(pickEdge(vertex), vertex)
+      render()
+      describe(vertex)
+      settle()
+    }
+
+    const focus = (vertex: number) => {
+      focused = vertex
+
+      if (!drag) {
+        show(pickEdge(vertex), vertex)
+        describe(vertex)
+      }
+    }
+
+    const blur = () => {
+      focused = -1
+      quiet = performance.now() + 4000
+
+      if (!drag && !pointer) {
+        hide()
+        write('readout', 'x 0.0 y 0.0')
+      }
+    }
+
+    const radius = () => {
+      for (const corner of corners) {
+        corner
+          ?.querySelector('circle')
+          ?.setAttribute('r', ((coarse ? 22 : 12) / box.scale).toFixed(2))
+      }
+    }
+
+    measure()
+    renderRest()
+    radius()
+
+    const observer = new ResizeObserver(() => {
+      measure()
+      renderRest()
+      radius()
+      render()
+    })
+
+    observer.observe(section)
+
+    const timers: number[] = []
+    let step = 0
+    // The tour pauses while a corner is held or focused, and for a moment
+    // after.
+    const isBusy = () =>
+      drag !== null || focused >= 0 || performance.now() < quiet
+    const tour = () => {
+      if (isBusy()) {
+        return
+      }
+
+      const item = LOGO.tour[step % LOGO.tour.length]
+      const edge = geometry.edges[item.edge]
+
+      show(item.edge, item.vertex)
+      write(
+        'readout',
+        edge.angle < 1
+          ? `Edge ${edge.length.toFixed(1)}`
+          : `Edge ${edge.length.toFixed(1)} · ${edge.angle.toFixed(1)}°`
+      )
+      step++
+    }
+
+    timers.push(
+      window.setTimeout(
+        () => {
+          section.toggleAttribute('data-ready', true)
+
+          if (hover) {
+            return
+          }
+
+          tour()
+
+          if (reduced) {
+            return
+          }
+
+          timers.push(
+            window.setInterval(() => {
+              if (isBusy()) {
+                return
+              }
+
+              hide()
+              timers.push(window.setTimeout(tour, 360))
+            }, 3600)
+          )
+        },
+        reduced ? 0 : 2100
+      )
+    )
+
+    if (hover) {
+      section.addEventListener('pointermove', move)
+      section.addEventListener('pointerleave', leave)
+    }
+
+    const reset = section.querySelector<HTMLButtonElement>(
+      '[data-part="reset"]'
+    )
+    const onReset = () => {
+      restore()
+    }
+    // Stops the page from scrolling when a corner is touched.
+    const hold = (event: TouchEvent) => {
+      event.preventDefault()
+    }
+    const handlers = corners.map((_, vertex) => ({
+      pointerdown: (event: PointerEvent) => {
+        grab(event, vertex)
+      },
+      dblclick: () => {
+        restore([vertex])
+      },
+      keydown: (event: KeyboardEvent) => {
+        nudge(event, vertex)
+      },
+      focus: () => {
+        focus(vertex)
+      }
+    }))
+
+    for (const [vertex, corner] of corners.entries()) {
+      const handler = handlers[vertex]
+
+      corner?.addEventListener('pointerdown', handler.pointerdown)
+      corner?.addEventListener('dblclick', handler.dblclick)
+      corner?.addEventListener('keydown', handler.keydown)
+      corner?.addEventListener('focus', handler.focus)
+      corner?.addEventListener('blur', blur)
+      corner?.addEventListener('lostpointercapture', release)
+      corner?.addEventListener('touchstart', hold, { passive: false })
+    }
+
+    section.addEventListener('pointermove', pull)
+    section.addEventListener('pointerup', release)
+    section.addEventListener('pointercancel', release)
+    window.addEventListener('keydown', cancel)
+    reset?.addEventListener('click', onReset)
+
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+
+      for (const timer of timers) {
+        window.clearTimeout(timer)
+        window.clearInterval(timer)
+      }
+
+      section.removeEventListener('pointermove', move)
+      section.removeEventListener('pointerleave', leave)
+
+      for (const [vertex, corner] of corners.entries()) {
+        const handler = handlers[vertex]
+
+        corner?.removeEventListener('pointerdown', handler.pointerdown)
+        corner?.removeEventListener('dblclick', handler.dblclick)
+        corner?.removeEventListener('keydown', handler.keydown)
+        corner?.removeEventListener('focus', handler.focus)
+        corner?.removeEventListener('blur', blur)
+        corner?.removeEventListener('lostpointercapture', release)
+        corner?.removeEventListener('touchstart', hold)
+      }
+
+      section.removeEventListener('pointermove', pull)
+      section.removeEventListener('pointerup', release)
+      section.removeEventListener('pointercancel', release)
+      window.removeEventListener('keydown', cancel)
+      reset?.removeEventListener('click', onReset)
+    }
+  }, [sectionRef, markRef])
+}

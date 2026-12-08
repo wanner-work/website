@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    {{BASE}}
+    <style>
+      /* The hairlines fill the quiet band between the brand and the text. */
+      .drawing {
+        mask-image: linear-gradient(
+          to bottom,
+          transparent 36px,
+          #000 112px,
+          #000 220px,
+          transparent 370px
+        );
+      }
+      .brand {
+        position: absolute;
+        left: 64px;
+        top: 60px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 22px;
+        font-weight: 560;
+        letter-spacing: -0.02em;
+      }
+      .brand .mark {
+        width: 44px;
+      }
+      .text {
+        position: absolute;
+        left: 64px;
+        bottom: 64px;
+        width: 400px;
+      }
+      h1 {
+        font-size: 58px;
+        font-weight: 560;
+        letter-spacing: -0.045em;
+        line-height: 1;
+      }
+      p {
+        margin-top: 18px;
+        font-size: 21px;
+        line-height: 1.4;
+        letter-spacing: -0.01em;
+        color: color-mix(in srgb, {{FG}} 70%, {{BG}});
+      }
+      .meta {
+        margin-top: 26px;
+        font-size: 15px;
+        color: color-mix(in srgb, {{FG}} 62%, {{BG}});
+      }
+      .shot {
+        position: absolute;
+        left: 520px;
+        top: 96px;
+        width: 960px;
+        outline: 1px solid color-mix(in srgb, {{FG}} 16%, {{BG}});
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    {{DRAWING}}
+    <div class="brand">{{LOGO}}<span>wanner.work</span></div>
+    <div class="text">
+      <h1 style="font-size: {{NAME_SIZE}}px">{{NAME}}</h1>
+      <p>{{SUMMARY}}</p>
+      <div class="meta mono">{{META}}</div>
+    </div>
+    <div class="shot"><img src="{{IMAGE}}" /></div>
+  </body>
+</html>

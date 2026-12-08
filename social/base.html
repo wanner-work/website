@@ -1,0 +1,62 @@
+<style>
+  @font-face {
+    font-family: 'Geist';
+    src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')
+      format('woff2');
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: 'Geist Mono';
+    src: url('../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2')
+      format('woff2');
+    font-weight: 100 900;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  html,
+  body {
+    width: {{W}}px;
+    height: {{H}}px;
+    overflow: hidden;
+    background: {{BG}};
+    color: {{FG}};
+    font-family: 'Geist', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  .mono {
+    font-family: 'Geist Mono', monospace;
+  }
+  .mark {
+    display: block;
+    fill: currentColor;
+  }
+  .drawing {
+    position: absolute;
+    inset: 0;
+    color: {{FG}};
+  }
+  .drawing line,
+  .drawing path {
+    vector-effect: non-scaling-stroke;
+  }
+  /* Small labels in the style of the hero: .note on the hairlines of the
+     drawing, with a halo in the page colour, .label in the HTML around it. */
+  .note,
+  .label {
+    font-family: 'Geist Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, {{FG}} 62%, {{BG}});
+  }
+  .note {
+    fill: currentColor;
+    stroke: {{BG}};
+    stroke-width: 5px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+</style>
