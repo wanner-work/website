@@ -571,23 +571,12 @@ export default function useConstruction(
       const to = geometry.getOrigin(vertex)
       const distance = Math.hypot(to.x - from.x, to.y - from.y)
       const u = { x: (to.x - from.x) / distance, y: (to.y - from.y) / distance }
-      // The hand runs a little past the origin and comes back onto it, on a
-      // slight arc.
-      const past = {
-        x: to.x + (u.x * 10) / box.scale,
-        y: to.y + (u.y * 10) / box.scale
-      }
+      // The hand goes straight onto the origin, on a slight arc.
       const bow = Math.sin(Math.PI * frame.travel) * distance * 0.05
-      const hand =
-        frame.back > 0
-          ? {
-              x: past.x + (to.x - past.x) * frame.back,
-              y: past.y + (to.y - past.y) * frame.back
-            }
-          : {
-              x: from.x + (past.x - from.x) * frame.travel - u.y * bow,
-              y: from.y + (past.y - from.y) * frame.travel + u.x * bow
-            }
+      const hand = {
+        x: from.x + (to.x - from.x) * frame.travel - u.y * bow,
+        y: from.y + (to.y - from.y) * frame.travel + u.x * bow
+      }
       const home =
         frame.travel > 0 &&
         Math.hypot(hand.x - to.x, hand.y - to.y) <= 6 / box.scale
