@@ -1,6 +1,6 @@
 // The measurements around the logo, in pixels of the hero. Everything is
 // hidden on the server and placed by useConstruction after mount, including
-// the guides shown while a corner is dragged.
+// the guides shown while a corner is dragged and the cursor of the intro.
 export default function HeroAnnotations() {
   return (
     <svg
@@ -99,6 +99,13 @@ export default function HeroAnnotations() {
             className="baseline-central halo fill-foreground tabular-nums"
           />
         </g>
+      </g>
+      <g data-part="cursor" opacity={0}>
+        <path
+          d="M0 0L0 22L6 16.5L10.2 25.5L14 23.8L9.8 15L17 15Z"
+          strokeWidth={1.5}
+          className="fill-foreground stroke-background"
+        />
       </g>
     </svg>
   )

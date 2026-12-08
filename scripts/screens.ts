@@ -171,6 +171,29 @@ try {
     await page.close()
   }
 
+  // The intro of the hero is over: the corner is home, the cursor gone.
+  const introStep = async (page: Page, step: string | null) => {
+    await page.waitForFunction(
+      (name) => {
+        const section = document.querySelector('main section')
+
+        return (
+          section?.hasAttribute('data-ready') !== false &&
+          section?.getAttribute('data-intro') === name
+        )
+      },
+      step,
+      { polling: 30, timeout: 10_000 }
+    )
+  }
+  const introDone = async (page: Page) => {
+    await introStep(page, null)
+  }
+  const flag = async (page: Page) =>
+    page.evaluate(() =>
+      document.querySelector('[data-part="outline-2"]')?.getAttribute('d')
+    )
+
   const hero = async (
     name: string,
     options: {
@@ -179,6 +202,8 @@ try {
       mobile?: boolean
       dark?: boolean
       wait: number
+      // Wait for the intro to end before the wait above.
+      intro?: boolean
       pointer?: { x: number; y: number }
     }
   ) => {
@@ -193,6 +218,11 @@ try {
 
     watch(page, name)
     await page.goto(BASE, { waitUntil: 'domcontentloaded' })
+
+    if (options.intro) {
+      await introDone(page)
+    }
+
     await page.waitForTimeout(options.wait)
 
     if (options.pointer) {
@@ -210,37 +240,123 @@ try {
     await context.close()
   }
 
+  // The intro of the hero: deformed and filled before the cursor comes, the
+  // cursor dragging the corner home with its coordinates, and the original
+  // mark after it, on desktop, in dark mode and on a phone.
+  const intros = [
+    { name: 'desktop', width: 1440, height: 900 },
+    { name: 'dark', width: 1440, height: 900, dark: true },
+    { name: 'mobile', width: 390, height: 844, mobile: true }
+  ]
+
+  for (const intro of intros) {
+    const context = await browser.newContext({
+      viewport: { width: intro.width, height: intro.height },
+      deviceScaleFactor: 2,
+      isMobile: intro.mobile ?? false,
+      hasTouch: intro.mobile ?? false,
+      colorScheme: intro.dark ? 'dark' : 'light'
+    })
+    const page = await context.newPage()
+    const section = page.locator('main section').first()
+    const shoot = async (step: string) => {
+      await section.screenshot({
+        path: join(out, `hero-intro-${intro.name}-${step}.png`)
+      })
+      console.log(`wrote .screens/hero-intro-${intro.name}-${step}.png`)
+    }
+
+    watch(page, `hero-intro-${intro.name}`)
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' })
+    await introStep(page, 'rest')
+    await shoot('start')
+
+    const deformed = await flag(page)
+
+    await introStep(page, 'drag')
+    await page.waitForTimeout(300)
+    await shoot('drag')
+    await introDone(page)
+    await page.waitForTimeout(500)
+    await shoot('end')
+
+    const result = await page.evaluate(() => ({
+      reset: document
+        .querySelector('[data-part="reset"]')
+        ?.hasAttribute('data-on'),
+      drag: document
+        .querySelector('[data-part="drag"]')
+        ?.hasAttribute('data-on'),
+      cursor: document
+        .querySelector('[data-part="cursor"]')
+        ?.getAttribute('opacity')
+    }))
+
+    console.log(
+      `hero intro ${intro.name}: ${JSON.stringify({ deformed, end: await flag(page), ...result })}`
+    )
+    await context.close()
+  }
+
+  // Reduced motion: the original mark at once, no cursor.
+  {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: 'reduce'
+    })
+    const page = await context.newPage()
+
+    watch(page, 'hero-intro-reduced')
+    await page.goto(BASE)
+    await page.waitForLoadState('networkidle')
+    console.log(
+      `hero intro reduced: ${JSON.stringify({
+        flag: await flag(page),
+        intro: await page
+          .locator('main section')
+          .first()
+          .getAttribute('data-intro')
+      })}`
+    )
+    await context.close()
+  }
+
   // The construction hero: mid draw-in, measuring under the cursor, in dark
   // mode and touring the measurements on a phone.
   await hero('hero-draw', { width: 1440, height: 900, wait: 700 })
   await hero('hero-measure', {
     width: 1440,
     height: 900,
-    wait: 2600,
+    intro: true,
+    wait: 300,
     pointer: { x: 560, y: 300 }
   })
   await hero('hero-measure-flag', {
     width: 1440,
     height: 900,
-    wait: 2600,
+    intro: true,
+    wait: 300,
     pointer: { x: 960, y: 150 }
   })
   await hero('hero-dark-measure', {
     width: 1440,
     height: 900,
     dark: true,
-    wait: 2600,
+    intro: true,
+    wait: 300,
     pointer: { x: 760, y: 420 }
   })
   await hero('hero-mobile-tour', {
     width: 390,
     height: 844,
     mobile: true,
-    wait: 3200
+    intro: true,
+    wait: 1200
   })
 
   // Dragging a corner: held far out with its measurements, after release
-  // with the reset button, and on a phone with touch.
+  // with the reset button, and on a phone with touch. Both wait for the
+  // intro to end, since corners can't be grabbed while it runs.
   const corner = async (page: Page, index: number) => {
     const box = await page
       .locator(`[data-part="corner-${index}"] circle`)
@@ -263,7 +379,11 @@ try {
 
     watch(page, 'hero-drag')
     await page.goto(BASE, { waitUntil: 'domcontentloaded' })
-    await page.waitForTimeout(2600)
+    await page.waitForFunction(
+      () => !document.querySelector('main section')?.hasAttribute('data-intro'),
+      undefined,
+      { timeout: 15000 }
+    )
 
     const from = await corner(page, 2)
 
@@ -315,7 +435,11 @@ try {
 
     watch(page, 'hero-mobile-drag')
     await page.goto(BASE, { waitUntil: 'domcontentloaded' })
-    await page.waitForTimeout(3200)
+    await page.waitForFunction(
+      () => !document.querySelector('main section')?.hasAttribute('data-intro'),
+      undefined,
+      { timeout: 15000 }
+    )
 
     const from = await corner(page, 9)
 

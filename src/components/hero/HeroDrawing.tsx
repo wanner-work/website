@@ -1,6 +1,6 @@
+import LogoGeometry from '@/classes/brand/LogoGeometry'
 import HeroCorner from '@/components/hero/HeroCorner'
 import LOGO from '@/constants/LOGO'
-import getConstructionLines from '@/methods/brand/getConstructionLines'
 import getGridLines from '@/methods/brand/getGridLines'
 
 // Static class names for the draw-in sequence, so Tailwind can see them.
@@ -25,10 +25,16 @@ const outlines = [
 
 // The logo with its construction lines, in logo units. The lines run past the
 // SVG box and are cut off by the hero. Only the corners are exposed to
-// assistive technology, as handles that move them.
+// assistive technology, as handles that move them. It is drawn with the
+// corner of the intro dragged out, the same on the server and the client;
+// useConstruction drags it back after mount.
 export default function HeroDrawing() {
   const { left, top, right, bottom } = LOGO.reach
-  const paths = [LOGO.first, LOGO.second, LOGO.flag]
+  const geometry = new LogoGeometry()
+
+  geometry.move(LOGO.intro.vertex, LOGO.intro.from)
+
+  const paths = geometry.shapes.map((_, index) => geometry.getPath(index))
   const offsets = LOGO.shapes.map((_, index) =>
     LOGO.shapes
       .slice(0, index)
@@ -79,7 +85,7 @@ export default function HeroDrawing() {
         />
       </g>
       <g aria-hidden="true">
-        {getConstructionLines().map((line, index) => (
+        {geometry.getLines().map((line, index) => (
           <line
             key={`${line.x1} ${line.y1} ${line.x2} ${line.y2}`}
             data-part={`line-${index}`}
@@ -111,7 +117,7 @@ export default function HeroDrawing() {
             d={paths[index]}
             className={`fill-current motion-safe:animate-fill ${fills[index]}`}
           />
-          {shape.points.map((point, pointIndex) => (
+          {geometry.shapes[index].map((point, pointIndex) => (
             <HeroCorner
               key={`${point.x} ${point.y}`}
               point={point}

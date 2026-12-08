@@ -90,9 +90,10 @@ function createFigure(width: number, height: number) {
   const mix = (amount: number) =>
     `color-mix(in srgb, ${foreground} ${amount}%, ${background})`
   const shape = new geometry.default()
-  // The tip of the flag, dragged down and to the right.
-  const corner = 10
-  const target = { x: 845, y: 265 }
+  // The tip of the flag, dragged down and to the right, where the home hero
+  // starts its intro.
+  const corner = LOGO.intro.vertex
+  const target = LOGO.intro.from
   const origin = { ...shape.vertices[corner] }
   const x = 604
   const y = 232

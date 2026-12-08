@@ -4,16 +4,20 @@ import LOGO from '@/constants/LOGO'
 import type CornerDrag from '@/interfaces/brand/CornerDrag'
 import type CornerTween from '@/interfaces/brand/CornerTween'
 import type LogoPoint from '@/interfaces/brand/LogoPoint'
+import getIntroFrame from '@/methods/brand/getIntroFrame'
 import getNearestEdge from '@/methods/brand/getNearestEdge'
 import getNearestVertex from '@/methods/brand/getNearestVertex'
 import isInsidePolygon from '@/methods/brand/isInsidePolygon'
 import snapPoint from '@/methods/brand/snapPoint'
+import type IntroPhase from '@/types/IntroPhase'
 
 // Drives the construction hero after mount: measures the nearest edge and
 // vertex under the pointer, slides the shapes along their own slant, tours
 // the measurements on touch screens and lets the corners be dragged (or
-// moved with the arrow keys) to deform the shapes. Writes to the DOM
-// directly, so nothing re-renders and the prerendered markup stays as it is.
+// moved with the arrow keys) to deform the shapes. Opens with an intro: the
+// drawing comes in with one corner dragged out (see HeroDrawing), then a
+// cursor drags it home. Writes to the DOM directly, so nothing re-renders and
+// the prerendered markup stays as it is.
 export default function useConstruction(
   sectionRef: RefObject<HTMLElement | null>,
   markRef: RefObject<HTMLElement | null>
@@ -50,6 +54,9 @@ export default function useConstruction(
         y: (edge.to.y - edge.from.y) / length
       }
     })
+    // The drawing is prerendered with the corner of the intro dragged out.
+    geometry.move(LOGO.intro.vertex, LOGO.intro.from)
+
     const find = (name: string) =>
       section.querySelector<SVGElement | HTMLElement>(`[data-part="${name}"]`)
     const set = (name: string, attributes: Record<string, number | string>) => {
@@ -95,6 +102,15 @@ export default function useConstruction(
     let focused = -1
     // The touch tour waits until this time after the last interaction.
     let quiet = 0
+    // The intro: its step, when its cursor starts (performance.now()),
+    // whether the cursor holds the corner and the last pointer move over
+    // the hero, replayed once it is over.
+    let phase: IntroPhase | null = 'reveal'
+    let introStart = -1
+    let introHeld = false
+    let waiting: PointerEvent | null = null
+    let toured = false
+    let disposed = false
 
     const measure = () => {
       const outer = section.getBoundingClientRect()
@@ -264,8 +280,14 @@ export default function useConstruction(
       const centre = toPixel(geometry.centres[shape], shape)
       // Labels go towards the outside of the shape, but stay in the hero
       // when a corner is dragged close to its edge.
-      const right =
-        p.x < 120 ? true : p.x > box.width - 120 ? false : p.x >= centre.x
+      // The cursor of the intro sits below and right of its corner.
+      const right = introHeld
+        ? false
+        : p.x < 120
+          ? true
+          : p.x > box.width - 120
+            ? false
+            : p.x >= centre.x
       const below =
         p.y < 32 ? true : p.y > box.height - 32 ? false : p.y > centre.y
 
@@ -283,13 +305,15 @@ export default function useConstruction(
     // The guides of a drag: the way from where the corner was drawn and a
     // solid line on every axis it snapped to.
     const renderDrag = () => {
-      if (!drag) {
+      const held = drag ? drag.vertex : introHeld ? LOGO.intro.vertex : -1
+
+      if (held < 0) {
         return
       }
 
-      const shape = owners[drag.vertex]
-      const p = toPixel(geometry.vertices[drag.vertex], shape)
-      const o = toPixel(geometry.getOrigin(drag.vertex), shape)
+      const shape = owners[held]
+      const p = toPixel(geometry.vertices[held], shape)
+      const o = toPixel(geometry.getOrigin(held), shape)
 
       set('drag-path', { x1: o.x, y1: o.y, x2: p.x, y2: p.y })
       set('drag-origin', {
@@ -482,6 +506,113 @@ export default function useConstruction(
       return false
     }
 
+    // Shows the step of the intro on the hero, for styles and screenshots.
+    const stage = (next: IntroPhase | null) => {
+      if (next === phase) {
+        return
+      }
+
+      phase = next
+
+      if (next) {
+        section.setAttribute('data-intro', next)
+      } else {
+        section.removeAttribute('data-intro')
+      }
+    }
+
+    // The cursor presses or lets go of the corner of the intro, with the
+    // guides of a real drag.
+    const press = (held: boolean) => {
+      if (held === introHeld) {
+        return
+      }
+
+      const { vertex } = LOGO.intro
+
+      introHeld = held
+      corners[vertex]?.toggleAttribute('data-held', held)
+      toggle('drag', held)
+
+      if (held) {
+        show(pickEdge(vertex), vertex)
+        describe(vertex)
+
+        return
+      }
+
+      toggle('snap-x', false)
+      toggle('snap-y', false)
+      hide()
+      write('readout', 'x 0.0 y 0.0')
+    }
+
+    // One frame of the intro. Returns whether it runs on.
+    const play = (now: number) => {
+      if (introStart < 0) {
+        return false
+      }
+
+      if (now < introStart) {
+        return true
+      }
+
+      const frame = getIntroFrame(now - introStart)
+
+      if (frame.phase === 'done') {
+        finish()
+
+        return false
+      }
+
+      const { vertex } = LOGO.intro
+      const shape = owners[vertex]
+      const from = LOGO.intro.from
+      const to = geometry.getOrigin(vertex)
+      const distance = Math.hypot(to.x - from.x, to.y - from.y)
+      const u = { x: (to.x - from.x) / distance, y: (to.y - from.y) / distance }
+      // The hand runs a little past the origin and comes back onto it, on a
+      // slight arc.
+      const past = {
+        x: to.x + (u.x * 10) / box.scale,
+        y: to.y + (u.y * 10) / box.scale
+      }
+      const bow = Math.sin(Math.PI * frame.travel) * distance * 0.05
+      const hand =
+        frame.back > 0
+          ? {
+              x: past.x + (to.x - past.x) * frame.back,
+              y: past.y + (to.y - past.y) * frame.back
+            }
+          : {
+              x: from.x + (past.x - from.x) * frame.travel - u.y * bow,
+              y: from.y + (past.y - from.y) * frame.travel + u.x * bow
+            }
+      const home =
+        frame.travel > 0 &&
+        Math.hypot(hand.x - to.x, hand.y - to.y) <= 6 / box.scale
+
+      stage(frame.phase)
+      press(frame.held)
+      geometry.move(vertex, home ? to : hand)
+      paint()
+
+      if (introHeld) {
+        toggle('snap-x', home)
+        toggle('snap-y', home)
+        describe(vertex)
+      }
+
+      const tip = toPixel(hand, shape)
+
+      set('cursor', {
+        transform: `translate(${(tip.x + frame.offset.x).toFixed(2)} ${(tip.y + frame.offset.y).toFixed(2)}) scale(${frame.scale.toFixed(3)})`,
+        opacity: frame.opacity
+      })
+
+      return true
+    }
+
     const tick = (now: number) => {
       let moving = false
 
@@ -504,6 +635,7 @@ export default function useConstruction(
 
       follow()
       moving = ease(now) || moving
+      moving = play(now) || moving
       render()
       frame = moving ? requestAnimationFrame(tick) : 0
     }
@@ -524,6 +656,11 @@ export default function useConstruction(
     }
 
     const move = (event: PointerEvent) => {
+      if (phase) {
+        waiting = event
+        return
+      }
+
       if (drag) {
         return
       }
@@ -557,6 +694,11 @@ export default function useConstruction(
 
     const leave = () => {
       pointer = null
+      waiting = null
+
+      if (phase) {
+        return
+      }
 
       if (drag) {
         return
@@ -734,6 +876,12 @@ export default function useConstruction(
     }
 
     const focus = (vertex: number) => {
+      // Corners can't be focused while the intro runs.
+      if (phase) {
+        corners[vertex]?.blur()
+        return
+      }
+
       focused = vertex
 
       if (!drag) {
@@ -797,35 +945,101 @@ export default function useConstruction(
       step++
     }
 
+    // Starts the touch tour once the drawing is in and the intro is over.
+    const begin = () => {
+      if (hover || toured || phase || !section.hasAttribute('data-ready')) {
+        return
+      }
+
+      toured = true
+      tour()
+
+      if (reduced) {
+        return
+      }
+
+      timers.push(
+        window.setInterval(() => {
+          if (isBusy()) {
+            return
+          }
+
+          hide()
+          timers.push(window.setTimeout(tour, 360))
+        }, 3600)
+      )
+    }
+
     timers.push(
       window.setTimeout(
         () => {
           section.toggleAttribute('data-ready', true)
-
-          if (hover) {
-            return
-          }
-
-          tour()
-
-          if (reduced) {
-            return
-          }
-
-          timers.push(
-            window.setInterval(() => {
-              if (isBusy()) {
-                return
-              }
-
-              hide()
-              timers.push(window.setTimeout(tour, 360))
-            }, 3600)
-          )
+          begin()
         },
         reduced ? 0 : 2100
       )
     )
+
+    // Ends the intro, or skips it at any step: the corner goes home and the
+    // hero is ready for the visitor.
+    const finish = () => {
+      if (!phase) {
+        return
+      }
+
+      const { vertex } = LOGO.intro
+
+      introStart = -1
+      stage(null)
+      press(false)
+      set('cursor', { opacity: 0 })
+      geometry.move(vertex, geometry.getOrigin(vertex))
+      paint()
+      render()
+      settle()
+
+      if (focused >= 0) {
+        describe(focused)
+      }
+
+      if (waiting) {
+        move(waiting)
+        waiting = null
+      }
+
+      timers.push(window.setTimeout(begin, 600))
+    }
+
+    // The intro always plays to the end: nothing in the hero can be
+    // grabbed, nudged or focused until it is over.
+    const block = (event: Event) => {
+      if (!phase) {
+        return
+      }
+
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+
+    if (reduced) {
+      finish()
+    } else {
+      // The cursor comes once the shapes are filled.
+      const reveal = fills.flatMap((fill) => fill?.getAnimations() ?? [])
+
+      section.setAttribute('data-intro', 'reveal')
+      void Promise.allSettled(
+        reveal.map((animation) => animation.finished)
+      ).then(() => {
+        if (disposed || phase !== 'reveal') {
+          return
+        }
+
+        stage('rest')
+        introStart = performance.now() + 200
+        start()
+      })
+    }
 
     if (hover) {
       section.addEventListener('pointermove', move)
@@ -869,6 +1083,9 @@ export default function useConstruction(
       corner?.addEventListener('touchstart', hold, { passive: false })
     }
 
+    section.addEventListener('pointerdown', block, { capture: true })
+    section.addEventListener('dblclick', block, { capture: true })
+    section.addEventListener('keydown', block, { capture: true })
     section.addEventListener('pointermove', pull)
     section.addEventListener('pointerup', release)
     section.addEventListener('pointercancel', release)
@@ -876,6 +1093,7 @@ export default function useConstruction(
     reset?.addEventListener('click', onReset)
 
     return () => {
+      disposed = true
       observer.disconnect()
       cancelAnimationFrame(frame)
 
@@ -899,6 +1117,9 @@ export default function useConstruction(
         corner?.removeEventListener('touchstart', hold)
       }
 
+      section.removeEventListener('pointerdown', block, { capture: true })
+      section.removeEventListener('dblclick', block, { capture: true })
+      section.removeEventListener('keydown', block, { capture: true })
       section.removeEventListener('pointermove', pull)
       section.removeEventListener('pointerup', release)
       section.removeEventListener('pointercancel', release)

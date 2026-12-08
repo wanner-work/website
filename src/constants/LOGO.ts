@@ -40,6 +40,9 @@ const LOGO = {
   // enough to run off every edge of the hero on desktop and on phones.
   reach: { left: -720, top: -760, right: 1520, bottom: 1240 },
   grid: 40,
+  // The corner the home hero starts with dragged out, as in the social image,
+  // before a cursor drags it back: the tip of the flag.
+  intro: { vertex: 10, from: { x: 845, y: 265 } },
   // Edges (index into getLogoEdges) and vertices (index into the flattened
   // points) measured one after another on screens without a pointer.
   tour: [

@@ -26,6 +26,15 @@ runtime), TanStack Router with file-based routes in `src/routes/`, Tailwind v4.
   mapped by the prerender renderer and break hydration: use the utilities in
   `style.css` (`hairline`, `anchor-middle`, `baseline-central`, `crisp`,
   `stop-current`, `stop-clear`) instead.
+- Hero intro: `HeroDrawing` renders the logo with `LOGO.intro` (the flag tip
+  at 845, 265, the same corner as the social image) dragged out, on the
+  server and the client. After the CSS fill has finished, `useConstruction`
+  plays a cursor (in `HeroAnnotations`) that drags it home with the real
+  drag guides; timing in `src/methods/brand/getIntroFrame.ts`, curves in
+  `src/constants/MOTION.ts` (keep in sync with `--ease-*`). The step is
+  on the section as `data-intro` while it runs. It always plays to the end:
+  corners can't be grabbed, nudged or focused meanwhile; reduced motion starts original;
+  the touch tour starts after it.
 - Screenshots: `public/projects/<slug>/*.webp`. Brand files: `public/brand/`.
 - `pnpm build` builds the client, then the prerender bundle from
   `src/server.tsx`, then `scripts/prerender.ts` writes one HTML file per route

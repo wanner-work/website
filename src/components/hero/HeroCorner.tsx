@@ -17,7 +17,7 @@ export default function HeroCorner({ point, index }: Props) {
       role="button"
       tabIndex={0}
       aria-label={`Corner ${point.x.toFixed(1)}, ${point.y.toFixed(1)}`}
-      className="group/corner cursor-grab touch-none outline-none group-data-dragging/hero:cursor-grabbing"
+      className="group/corner cursor-grab touch-none outline-none group-data-dragging/hero:cursor-grabbing group-data-intro/hero:pointer-events-none"
     >
       <g
         aria-hidden="true"
