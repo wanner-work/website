@@ -17,7 +17,7 @@ export default function Footer() {
           </span>
           <p className="text-sm">
             {SITE.author}
-            <span className="text-muted">, from pixel to platform</span>
+            <span className="text-muted">, sharp edges, solid core</span>
           </p>
         </div>
         <div className="flex items-center gap-6 font-mono text-meta">

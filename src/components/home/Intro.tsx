@@ -11,9 +11,9 @@ export default function Intro() {
       </div>
       <div className="motion-safe:animate-rise-late md:col-span-8">
         <p className="max-w-2xl text-lead font-medium text-balance md:text-statement">
-          I build platforms, not just websites.{' '}
+          I build platforms with a clear shape.{' '}
           <span className="text-muted">
-            Precise software with sharp edges and nothing in the way.
+            Every line drawn on purpose, nothing in the way.
           </span>
         </p>
         <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 font-mono text-meta sm:grid-cols-4">

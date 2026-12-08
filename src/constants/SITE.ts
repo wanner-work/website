@@ -2,8 +2,8 @@ const SITE = {
   name: 'wanner.work',
   url: 'https://wanner.work',
   author: 'Jonas Wanner',
-  role: 'From pixel to platform',
-  title: 'Jonas Wanner · From pixel to platform',
+  role: 'Sharp edges, solid core',
+  title: 'Jonas Wanner · Sharp edges, solid core',
   description:
     'Jonas Wanner is a developer in Switzerland. He builds platforms, apps and tools: Rotion, wanner.work/rules, the FEG Gossau platform and more.',
   email: 'jonas@wanner.com',
