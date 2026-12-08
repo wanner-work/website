@@ -1,6 +1,8 @@
 // The measurements around the logo, in pixels of the hero. Everything is
 // hidden on the server and placed by useConstruction after mount, including
 // the guides shown while a corner is dragged and the cursor of the intro.
+// On touch screens the logo shows no numbers, and the dimension line and
+// angle only while the intro plays (see .hero-measure in style.css).
 export default function HeroAnnotations() {
   return (
     <svg
@@ -20,7 +22,7 @@ export default function HeroAnnotations() {
         className="opacity-0 transition-opacity duration-300 ease-glide data-on:opacity-100"
       >
         <line data-part="edge-rail" className="stroke-current opacity-40" />
-        <g className="stroke-muted">
+        <g className="hero-measure stroke-muted">
           <line data-part="edge-dimension" />
           <line data-part="edge-extension-from" className="opacity-60" />
           <line data-part="edge-extension-to" className="opacity-60" />
@@ -29,14 +31,14 @@ export default function HeroAnnotations() {
         </g>
         <text
           data-part="edge-length"
-          className="anchor-middle baseline-central halo fill-foreground tabular-nums"
+          className="anchor-middle baseline-central halo fill-foreground tabular-nums pointer-coarse:hidden"
         />
-        <g data-part="edge-angle">
+        <g data-part="edge-angle" className="hero-measure">
           <line data-part="edge-reference" className="stroke-muted" />
           <path data-part="edge-arc" className="fill-none stroke-muted" />
           <text
             data-part="edge-angle-label"
-            className="anchor-middle baseline-central halo fill-foreground tabular-nums"
+            className="anchor-middle baseline-central halo fill-foreground tabular-nums pointer-coarse:hidden"
           />
         </g>
       </g>
@@ -96,7 +98,7 @@ export default function HeroAnnotations() {
           />
           <text
             data-part="vertex-label"
-            className="baseline-central halo fill-foreground tabular-nums"
+            className="baseline-central halo fill-foreground tabular-nums pointer-coarse:hidden"
           />
         </g>
       </g>

@@ -246,3 +246,11 @@
     transition: none;
   }
 }
+
+/* On touch screens the dimension line and angle of an edge only show while
+   the intro plays. */
+@media (pointer: coarse) {
+  section:not([data-intro]) .hero-measure {
+    display: none;
+  }
+}
