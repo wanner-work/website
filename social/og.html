@@ -4,49 +4,67 @@
     <meta charset="utf-8" />
     {{BASE}}
     <style>
-      .row {
+      .text {
         position: absolute;
-        left: 56px;
+        left: 64px;
+        top: 60px;
+        width: 560px;
+      }
+      h1 {
+        font-size: 88px;
+        font-weight: 560;
+        letter-spacing: -0.045em;
+        line-height: 0.98;
+      }
+      p {
+        margin-top: 28px;
+        font-size: 26px;
+        letter-spacing: -0.015em;
+        color: color-mix(in srgb, {{FG}} 70%, {{BG}});
+      }
+      .word {
+        position: absolute;
+        left: 64px;
+        bottom: 58px;
+        font-size: 30px;
+        font-weight: 560;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      /* Small labels in the style of the hero: .label in the HTML, .note on
+         the hairlines of the drawing with a halo in the page colour. */
+      .label {
+        position: absolute;
         right: 56px;
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-      }
-      .top {
-        top: 46px;
-      }
-      .bottom {
-        bottom: 46px;
-      }
-      .row > span {
-        padding: 2px 6px;
-        margin: -2px -6px;
-        background: {{BG}};
+        top: 44px;
+        font-family: 'Geist Mono', monospace;
+        font-size: 15px;
+        letter-spacing: 0.01em;
+        font-variant-numeric: tabular-nums;
+        color: color-mix(in srgb, {{FG}} 62%, {{BG}});
       }
       .strong {
         color: {{FG}};
       }
-      .line {
-        font-size: 20px;
-        letter-spacing: -0.01em;
-        color: color-mix(in srgb, {{FG}} 70%, {{BG}});
-      }
-      .word {
-        font-size: 30px;
-        font-weight: 560;
-        letter-spacing: -0.03em;
+      .note {
+        font-family: 'Geist Mono', monospace;
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+        fill: currentColor;
+        stroke: {{BG}};
+        stroke-width: 6px;
+        stroke-linejoin: round;
+        paint-order: stroke;
       }
     </style>
   </head>
   <body>
     {{DRAWING}}
-    <div class="row top label">
-      <span><span class="strong">Fig. 1</span> Mark, construction</span>
-      <span>800 × 480 · Slant 63.1°</span>
+    <div class="text">
+      <h1>Sharp edges,<br />solid core.</h1>
+      <p>I build platforms with a clear shape.</p>
     </div>
-    <div class="row bottom">
-      <span class="word">wanner.work</span>
-      <span class="line">Platforms, apps and tools</span>
-    </div>
+    <div class="word">wanner.work</div>
+    <div class="label"><span class="strong">Fig. 3</span> Mark, deformed</div>
   </body>
 </html>

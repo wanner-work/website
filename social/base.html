@@ -42,21 +42,4 @@
   .drawing path {
     vector-effect: non-scaling-stroke;
   }
-  /* Small labels in the style of the hero: .note on the hairlines of the
-     drawing, with a halo in the page colour, .label in the HTML around it. */
-  .note,
-  .label {
-    font-family: 'Geist Mono', monospace;
-    font-size: 14px;
-    letter-spacing: 0.01em;
-    font-variant-numeric: tabular-nums;
-    color: color-mix(in srgb, {{FG}} 62%, {{BG}});
-  }
-  .note {
-    fill: currentColor;
-    stroke: {{BG}};
-    stroke-width: 5px;
-    stroke-linejoin: round;
-    paint-order: stroke;
-  }
 </style>

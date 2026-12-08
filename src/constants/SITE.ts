@@ -10,7 +10,8 @@ const SITE = {
   github: 'https://github.com/wanner-work',
   githubLabel: 'github.com/wanner-work',
   image: '/og.png',
-  imageAlt: 'The wanner.work logo, an angular W, on warm sand.',
+  imageAlt:
+    'The wanner.work mark, an angular W, drawn as a construction figure on a dark grid, the tip of its flag dragged to a new corner, next to the words "Sharp edges, solid core."',
   locale: 'en'
 }
 

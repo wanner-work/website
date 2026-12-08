@@ -6,10 +6,12 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { runnerImport } from 'vite'
+import type LogoGeometry from '../src/classes/brand/LogoGeometry.ts'
 import BRAND from '../src/constants/BRAND.ts'
 import LOGO from '../src/constants/LOGO.ts'
 import PROJECTS from '../src/constants/PROJECTS.ts'
-import type ConstructionLine from '../src/interfaces/brand/ConstructionLine.ts'
+import type LogoPoint from '../src/interfaces/brand/LogoPoint.ts'
+import type getGridLines from '../src/methods/brand/getGridLines.ts'
 
 interface Placement {
   // Top left corner of the mark and its scale, in pixels of the image.
@@ -18,12 +20,8 @@ interface Placement {
   scale: number
   width: number
   height: number
-  // Opacity of the whole drawing and whether to draw the mark and its corners.
+  // Opacity of the whole drawing.
   opacity: number
-  grid: boolean
-  mark: boolean
-  // Distance of the y 0 and y 480 labels from the left edge, 0 for none.
-  inset: number
 }
 
 interface Job {
@@ -38,23 +36,22 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const social = join(root, 'social')
 const publicDirectory = join(root, 'public')
 const source = join(root, 'src')
-// The brand methods import through the @ alias, so they load through vite.
+// The brand code imports through the @ alias, so it loads through vite.
 const options = {
   configFile: false as const,
   logLevel: 'silent' as const,
   resolve: { alias: { '@': source } }
 }
-const [{ module: constructionLines }, { module: gridLines }] =
-  await Promise.all([
-    runnerImport<{ default: () => ConstructionLine[] }>(
-      join(source, 'methods/brand/getConstructionLines.ts'),
-      options
-    ),
-    runnerImport<{ default: () => string }>(
-      join(source, 'methods/brand/getGridLines.ts'),
-      options
-    )
-  ])
+const [{ module: geometry }, { module: grid }] = await Promise.all([
+  runnerImport<{ default: typeof LogoGeometry }>(
+    join(source, 'classes/brand/LogoGeometry.ts'),
+    options
+  ),
+  runnerImport<{ default: typeof getGridLines }>(
+    join(source, 'methods/brand/getGridLines.ts'),
+    options
+  )
+])
 const logo = `<svg class="mark" viewBox="${LOGO.viewBox}"><path d="${LOGO.first}" /><path d="${LOGO.second}" /><path d="${LOGO.flag}" /></svg>`
 
 function escapeHtml(value: string) {
@@ -64,28 +61,84 @@ function escapeHtml(value: string) {
     .replaceAll('>', '&gt;')
 }
 
-// The construction drawing of the home hero (HeroDrawing) in its final state,
-// as an SVG the size of the image: the faded grid, the extended edges of the
-// mark, the mark itself and the hollow squares on its corners.
+// The construction lines of the home hero (HeroDrawing) without the mark, as
+// an SVG the size of the image.
 function createDrawing(placement: Placement) {
-  const { x, y, scale, width, height, opacity, grid, mark, inset } = placement
-  const { left, top, right, bottom } = LOGO.reach
-  const faint = `color-mix(in srgb, ${BRAND.ink} 42%, ${BRAND.paper})`
-  const lines = constructionLines
-    .default()
+  const { x, y, scale, width, height, opacity } = placement
+  const lines = new geometry.default()
+    .getLines()
     .map(
       (line) =>
         `<line x1="${line.x1}" y1="${line.y1}" x2="${line.x2}" y2="${line.y2}" opacity="${line.primary ? 0.25 : 0.12}" />`
     )
     .join('')
-  const paths = [LOGO.first, LOGO.second, LOGO.flag]
+
+  return `<svg class="drawing" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" opacity="${opacity}">
+  <g transform="translate(${x} ${y}) scale(${scale})" stroke="currentColor" stroke-width="1">
+    <g>${lines}</g>
+  </g>
+</svg>`
+}
+
+// The main social image as a figure of the home hero in the dark theme: the
+// mark on its grid with the tip of the flag dragged to a new corner, the
+// cursor on it and its coordinates. The grid and the construction lines fade
+// out towards the text on the left.
+function createFigure(width: number, height: number) {
+  const foreground = BRAND.sand
+  const background = BRAND.night
+  const mix = (amount: number) =>
+    `color-mix(in srgb, ${foreground} ${amount}%, ${background})`
+  const shape = new geometry.default()
+  // The tip of the flag, dragged down and to the right.
+  const corner = 10
+  const target = { x: 845, y: 265 }
+  const origin = { ...shape.vertices[corner] }
+  const x = 604
+  const y = 232
+  const scale = 528 / LOGO.width
+  const step = LOGO.grid
+  const toImage = (point: LogoPoint) => ({
+    x: x + point.x * scale,
+    y: y + point.y * scale
+  })
+
+  shape.move(corner, target)
+
+  const from = toImage(origin)
+  const to = toImage(target)
+  const transform = `transform="translate(${x} ${y}) scale(${scale})" stroke="currentColor" stroke-width="1"`
+  // The grid covers the whole image, in logo units.
+  const area = {
+    left: Math.floor(-x / scale / step) * step,
+    top: Math.floor(-y / scale / step) * step,
+    right: Math.ceil((width - x) / scale / step) * step,
+    bottom: Math.ceil((height - y) / scale / step) * step
+  }
+  // The construction lines, extended by 700 logo units at both ends so they
+  // run off every edge of the image.
+  const lines = shape
+    .getLines()
+    .map((line) => {
+      const x1 = Number(line.x1)
+      const y1 = Number(line.y1)
+      const x2 = Number(line.x2)
+      const y2 = Number(line.y2)
+      const dx = x2 - x1
+      const dy = y2 - y1
+      const extension = 700 / (Math.hypot(dx, dy) || 1)
+
+      return `<line x1="${x1 - dx * extension}" y1="${y1 - dy * extension}" x2="${x2 + dx * extension}" y2="${y2 + dy * extension}" opacity="${(line.primary ? 0.25 : 0.12) * 1.15}" />`
+    })
+    .join('')
+  const paths = shape.shapes
+    .map((_, index) => shape.getPath(index))
     .map(
       (path) =>
         `<path d="${path}" fill="none" opacity="0.6" /><path d="${path}" fill="currentColor" stroke="none" />`
     )
     .join('')
-  const corners = LOGO.shapes
-    .flatMap((shape) => shape.points)
+  const corners = shape.vertices
     .map((point) => {
       const cx = Math.round(x + point.x * scale)
       const cy = Math.round(y + point.y * scale)
@@ -93,24 +146,72 @@ function createDrawing(placement: Placement) {
       return `<rect x="${cx - 3.5}" y="${cy - 3.5}" width="7" height="7" />`
     })
     .join('')
+  // Soft holes in the lines behind the figure label, the coordinates and the
+  // cursor, in image pixels.
+  const holes = [
+    { x: 1010, y: 28, width: 150, height: 40 },
+    { x: to.x - 140, y: to.y + 9, width: 126, height: 24 },
+    { x: to.x + 6, y: to.y + 6, width: 20, height: 30 }
+  ]
+    .map(
+      (hole) =>
+        `<rect x="${hole.x}" y="${hole.y}" width="${hole.width}" height="${hole.height}" />`
+    )
+    .join('')
+  const crosshair = `stroke="${foreground}" stroke-dasharray="1 3" opacity="0.45" shape-rendering="crispEdges"`
 
-  return `<svg class="drawing" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" opacity="${opacity}">
+  return `<svg class="drawing" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <defs>
-    <radialGradient id="fade" gradientUnits="userSpaceOnUse" cx="400" cy="240" r="820">
+    <filter id="soften" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+    <linearGradient id="lines-fade" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="760" y2="0">
       <stop offset="0" stop-color="#000" />
-      <stop offset="1" stop-color="#000" stop-opacity="0" />
+      <stop offset="1" stop-color="#fff" />
+    </linearGradient>
+    <linearGradient id="grid-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="420" y2="0">
+      <stop offset="0" stop-color="#000" />
+      <stop offset="0.3" stop-color="#aaa" />
+      <stop offset="1" stop-color="#fff" />
+    </linearGradient>
+    <radialGradient id="grid-glow" gradientUnits="userSpaceOnUse" cx="560" cy="300" r="1500">
+      <stop offset="0" stop-color="#fff" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0.25" />
     </radialGradient>
-    <mask id="grid" maskUnits="userSpaceOnUse" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" style="mask-type: alpha">
-      <rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" fill="url(#fade)" />
+    <mask id="lines" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}">
+      <rect width="${width}" height="${height}" fill="url(#lines-fade)" />
+      <g filter="url(#soften)" fill="#000">${holes}</g>
+    </mask>
+    <mask id="grid" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}">
+      <rect width="${width}" height="${height}" fill="url(#grid-fade)" />
+    </mask>
+    <mask id="grid-area" maskUnits="userSpaceOnUse" x="${area.left}" y="${area.top}" width="${area.right - area.left}" height="${area.bottom - area.top}" style="mask-type: alpha">
+      <rect x="${area.left}" y="${area.top}" width="${area.right - area.left}" height="${area.bottom - area.top}" fill="url(#grid-glow)" />
     </mask>
   </defs>
-  <g transform="translate(${x} ${y}) scale(${scale})" stroke="currentColor" stroke-width="1">
-    ${grid ? `<g mask="url(#grid)"><path d="${gridLines.default()}" fill="none" opacity="0.07" /></g>` : ''}
-    <g>${lines}</g>
-    ${mark ? paths : ''}
+  <g mask="url(#grid)">
+    <g ${transform}>
+      <g mask="url(#grid-area)"><path d="${grid.default(area)}" fill="none" opacity="0.09" /></g>
+    </g>
   </g>
-  ${inset ? `<g class="note"><text x="${inset}" y="${y - 7}">y 0</text><text x="${inset}" y="${y + LOGO.height * scale - 7}">y ${LOGO.height}</text></g>` : ''}
-  ${mark ? `<g fill="${BRAND.paper}" stroke="${faint}" stroke-width="1" shape-rendering="crispEdges">${corners}</g>` : ''}
+  <g mask="url(#lines)">
+    <g ${transform}><g>${lines}</g></g>
+  </g>
+  <line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="${mix(62)}" stroke-dasharray="2 4" opacity="0.9" />
+  <rect x="${from.x - 4.5}" y="${from.y - 4.5}" width="9" height="9" fill="none" stroke="${mix(42)}" shape-rendering="crispEdges" />
+  <g ${transform}>${paths}</g>
+  <g fill="${background}" stroke="${mix(50)}" stroke-width="1" shape-rendering="crispEdges">${corners}</g>
+  <g mask="url(#lines)">
+    <g transform="translate(${to.x} ${to.y})">
+      <line x1="-4000" x2="4000" ${crosshair} />
+      <line y1="-4000" y2="4000" ${crosshair} />
+    </g>
+  </g>
+  <g transform="translate(${to.x} ${to.y})">
+    <rect x="-5.5" y="-5.5" width="11" height="11" fill="${background}" stroke="${foreground}" shape-rendering="crispEdges" />
+    <text class="note" x="-14" y="20" text-anchor="end" dominant-baseline="central">${target.x.toFixed(1)}, ${target.y.toFixed(1)}</text>
+  </g>
+  <path transform="translate(${to.x + 7} ${to.y + 7})" d="M0 0L0 22L6 16.5L10.2 25.5L14 23.8L9.8 15L17 15Z" fill="${foreground}" stroke="${background}" stroke-width="1.5" stroke-linejoin="miter" />
 </svg>`
 }
 
@@ -143,8 +244,6 @@ const brand = {
   FG: BRAND.ink,
   LOGO: logo
 }
-const markWidth = 520
-const markHeight = (markWidth / LOGO.width) * LOGO.height
 const icons = [16, 32, 48, 180, 192, 512]
 const jobs: Job[] = [
   {
@@ -153,18 +252,9 @@ const jobs: Job[] = [
     width: 1200,
     height: 630,
     values: {
-      ...brand,
-      DRAWING: createDrawing({
-        x: (1200 - markWidth) / 2,
-        y: (630 - markHeight) / 2,
-        scale: markWidth / LOGO.width,
-        width: 1200,
-        height: 630,
-        opacity: 1,
-        grid: true,
-        mark: true,
-        inset: 56
-      })
+      BG: BRAND.night,
+      FG: BRAND.sand,
+      DRAWING: createFigure(1200, 630)
     }
   },
   ...icons.map((size) => ({
@@ -193,10 +283,7 @@ const jobs: Job[] = [
           scale: 0.55,
           width: 1200,
           height: 630,
-          opacity: 0.6,
-          grid: false,
-          mark: false,
-          inset: 0
+          opacity: 0.6
         }),
         NAME: escapeHtml(project.name),
         // Long names get a smaller size so they fit the 400px column.

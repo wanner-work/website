@@ -1,8 +1,9 @@
 import LOGO from '@/constants/LOGO'
 
-// A grid in logo units, aligned to the corners of the mark.
-export default function getGridLines() {
-  const { left, top, right, bottom } = LOGO.reach
+// A grid in logo units, aligned to the corners of the mark, over an area in
+// logo units (the reach of the hero by default).
+export default function getGridLines(area = LOGO.reach) {
+  const { left, top, right, bottom } = area
   const step = LOGO.grid
   const lines: string[] = []
 
