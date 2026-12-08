@@ -31,3 +31,7 @@ pnpm typecheck && pnpm lint && pnpm format:check
 
 Projects live in `src/constants/PROJECTS.ts`, their screenshots in `public/projects/<slug>/`. See
 [AGENTS.md](AGENTS.md) for the structure and conventions.
+
+## License
+
+[MIT](LICENSE). The wanner.work logo and the project screenshots are not covered by the license.
