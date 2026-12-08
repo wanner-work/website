@@ -29,6 +29,8 @@ interface Job {
   out: string
   width: number
   height: number
+  // Device pixel ratio of the screenshot, 1 by default.
+  scale?: number
   values: Record<string, string>
 }
 
@@ -258,6 +260,19 @@ const jobs: Job[] = [
       DRAWING: createFigure(1200, 630)
     }
   },
+  // The same figure at twice the resolution for the README.
+  {
+    template: 'og.html',
+    out: join(root, 'docs', 'readme.png'),
+    width: 1200,
+    height: 630,
+    scale: 2,
+    values: {
+      BG: BRAND.night,
+      FG: BRAND.sand,
+      DRAWING: createFigure(1200, 630)
+    }
+  },
   ...icons.map((size) => ({
     template: 'icon.html',
     out: join(root, '.icons', `icon-${size}.png`),
@@ -321,7 +336,7 @@ try {
 
     const page = await browser.newPage({
       viewport: { width: job.width, height: job.height },
-      deviceScaleFactor: 1
+      deviceScaleFactor: job.scale ?? 1
     })
 
     await page.goto(`file://${file}`)
