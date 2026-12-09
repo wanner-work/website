@@ -1,14 +1,18 @@
 import { type RefObject, useEffect } from 'react'
 import LogoGeometry from '@/classes/brand/LogoGeometry'
 import LOGO from '@/constants/LOGO'
+import MOTION from '@/constants/MOTION'
 import type CornerDrag from '@/interfaces/brand/CornerDrag'
 import type CornerTween from '@/interfaces/brand/CornerTween'
+import type CursorMove from '@/interfaces/brand/CursorMove'
 import type LogoPoint from '@/interfaces/brand/LogoPoint'
-import getIntroFrame from '@/methods/brand/getIntroFrame'
+import getCursorFrame from '@/methods/brand/getCursorFrame'
 import getNearestEdge from '@/methods/brand/getNearestEdge'
 import getNearestVertex from '@/methods/brand/getNearestVertex'
+import getTidyMoves from '@/methods/brand/getTidyMoves'
 import isInsidePolygon from '@/methods/brand/isInsidePolygon'
 import snapPoint from '@/methods/brand/snapPoint'
+import type CursorPhase from '@/types/CursorPhase'
 import type IntroPhase from '@/types/IntroPhase'
 
 // Drives the construction hero after mount: measures the nearest edge and
@@ -16,8 +20,11 @@ import type IntroPhase from '@/types/IntroPhase'
 // the measurements on touch screens and lets the corners be dragged (or
 // moved with the arrow keys) to deform the shapes. Opens with an intro: the
 // drawing comes in with one corner dragged out (see HeroDrawing), then a
-// cursor drags it home. Writes to the DOM directly, so nothing re-renders and
-// the prerendered markup stays as it is.
+// cursor drags it home. When the visitor leaves the logo deformed and the
+// hero alone for a while, the same cursor tidies it up, one corner after
+// another; if the visitor moves another corner meanwhile, it waits for them
+// at the end of its move and tidies that one too. Writes to the DOM directly, so nothing
+// re-renders and the prerendered markup stays as it is.
 export default function useConstruction(
   sectionRef: RefObject<HTMLElement | null>,
   markRef: RefObject<HTMLElement | null>
@@ -102,13 +109,28 @@ export default function useConstruction(
     let focused = -1
     // The touch tour waits until this time after the last interaction.
     let quiet = 0
-    // The intro: its step, when its cursor starts (performance.now()),
-    // whether the cursor holds the corner and the last pointer move over
-    // the hero, replayed once it is over.
+    // The intro: its step and the last pointer move over the hero, replayed
+    // once it is over.
     let phase: IntroPhase | null = 'reveal'
-    let introStart = -1
-    let introHeld = false
     let waiting: PointerEvent | null = null
+    // The cursor of the intro and the tidy-up: the corners it drags home,
+    // when it starts (performance.now()) and the corner it holds.
+    let moves: CursorMove[] = []
+    let cursorStart = -1
+    let carried = -1
+    // The tidy-up: its step, the timer that waits for the hero to be left
+    // alone and whether the hero can be seen.
+    let tidy: CursorPhase | null = null
+    let idle = 0
+    // While it runs: how far the cursor was in its last frame, where it waits
+    // (-1 if it doesn't), the timer after the last arrow key on another
+    // corner, the corner it is busy with and the move it is at.
+    let shown = 0
+    let paused = -1
+    let wake = 0
+    let busy = -1
+    let turn = 0
+    let visible = true
     let toured = false
     let disposed = false
 
@@ -280,14 +302,15 @@ export default function useConstruction(
       const centre = toPixel(geometry.centres[shape], shape)
       // Labels go towards the outside of the shape, but stay in the hero
       // when a corner is dragged close to its edge.
-      // The cursor of the intro sits below and right of its corner.
-      const right = introHeld
-        ? false
-        : p.x < 120
-          ? true
-          : p.x > box.width - 120
-            ? false
-            : p.x >= centre.x
+      // The cursor sits below and right of the corner it holds.
+      const right =
+        active.vertex === carried && !drag
+          ? false
+          : p.x < 120
+            ? true
+            : p.x > box.width - 120
+              ? false
+              : p.x >= centre.x
       const below =
         p.y < 32 ? true : p.y > box.height - 32 ? false : p.y > centre.y
 
@@ -305,7 +328,7 @@ export default function useConstruction(
     // The guides of a drag: the way from where the corner was drawn and a
     // solid line on every axis it snapped to.
     const renderDrag = () => {
-      const held = drag ? drag.vertex : introHeld ? LOGO.intro.vertex : -1
+      const held = drag ? drag.vertex : carried
 
       if (held < 0) {
         return
@@ -499,9 +522,11 @@ export default function useConstruction(
       tween = null
       settle()
 
-      if (focused >= 0 && !pointer) {
+      if (focused >= 0 && !pointer && !tidy) {
         describe(focused)
       }
+
+      resume()
 
       return false
     }
@@ -521,85 +546,174 @@ export default function useConstruction(
       }
     }
 
-    // The cursor presses or lets go of the corner of the intro, with the
-    // guides of a real drag.
-    const press = (held: boolean) => {
-      if (held === introHeld) {
+    // Shows the step of the tidy-up on the hero, like stage for the intro.
+    const sweep = (next: CursorPhase | null) => {
+      if (next === tidy) {
         return
       }
 
-      const { vertex } = LOGO.intro
+      tidy = next
 
-      introHeld = held
-      corners[vertex]?.toggleAttribute('data-held', held)
-      toggle('drag', held)
+      if (next) {
+        section.setAttribute('data-tidy', next)
+      } else {
+        section.removeAttribute('data-tidy')
+      }
+    }
 
-      if (held) {
-        show(pickEdge(vertex), vertex)
-        describe(vertex)
+    // Marks the corner the cursor of the tidy-up is busy with (-1 for none):
+    // the visitor can't take it meanwhile, every other corner stays theirs.
+    const occupy = (vertex: number) => {
+      if (vertex === busy) {
+        return
+      }
+
+      corners[busy]?.toggleAttribute('data-busy', false)
+      corners[busy]?.removeAttribute('aria-disabled')
+      busy = vertex
+      corners[vertex]?.toggleAttribute('data-busy', true)
+      corners[vertex]?.setAttribute('aria-disabled', 'true')
+    }
+
+    // The visitor drags or nudges another corner while the tidy-up runs: the
+    // guides and the readout are theirs meanwhile.
+    const yields = () => drag !== null || wake !== 0
+
+    // Shows the guides of a real drag for the corner the cursor holds, or
+    // none.
+    const guide = () => {
+      if (carried >= 0) {
+        toggle('drag', true)
+        show(pickEdge(carried), carried)
+        describe(carried)
 
         return
       }
 
+      toggle('drag', false)
       toggle('snap-x', false)
       toggle('snap-y', false)
       hide()
       write('readout', 'x 0.0 y 0.0')
     }
 
-    // One frame of the intro. Returns whether it runs on.
+    // Gives the guides back to the cursor of the tidy-up once the visitor
+    // is done with them.
+    const reclaim = () => {
+      if (tidy && !yields()) {
+        guide()
+      }
+    }
+
+    // The cursor presses a corner or lets go of it (-1).
+    const press = (vertex: number) => {
+      if (vertex === carried) {
+        return
+      }
+
+      corners[carried]?.toggleAttribute('data-held', false)
+      carried = vertex
+      corners[vertex]?.toggleAttribute('data-held', true)
+
+      if (!yields()) {
+        guide()
+      }
+    }
+
+    // The tidy-up waits at the end of a move while the visitor holds another
+    // corner, rests between arrow keys or lets one ease home.
+    const holding = () => drag !== null || tween !== null || wake !== 0
+
+    // One frame of the cursor of the intro or the tidy-up. Returns whether
+    // it runs on.
     const play = (now: number) => {
-      if (introStart < 0) {
+      if (cursorStart < 0) {
         return false
       }
 
-      if (now < introStart) {
-        return true
+      if (now < cursorStart || paused >= 0) {
+        return paused < 0
       }
 
-      const frame = getIntroFrame(now - introStart)
+      let elapsed = now - cursorStart
+      let frame = getCursorFrame(elapsed, moves)
+
+      // A corner the cursor is done with ends exactly home, even if a frame
+      // was skipped, so the visitor can move it again. The tidy-up then waits
+      // there while the visitor is busy (see holding) and goes on with the
+      // corners out of place by then, the ones the visitor moved too.
+      while (
+        turn < moves.length &&
+        (frame.move > turn || frame.phase === 'leave' || frame.phase === 'done')
+      ) {
+        const { vertex, to } = moves[turn]
+
+        geometry.move(vertex, to)
+        paint()
+
+        if (!phase) {
+          if (holding()) {
+            paused = frame.since
+            elapsed = paused
+            frame = getCursorFrame(elapsed, moves)
+
+            break
+          }
+
+          moves = [...moves.slice(0, turn + 1), ...getTidyMoves(strays(), to)]
+        }
+
+        turn++
+        frame = getCursorFrame(elapsed, moves)
+      }
+
+      shown = elapsed
 
       if (frame.phase === 'done') {
-        finish()
+        if (phase) {
+          finish()
+        } else {
+          stop()
+        }
 
         return false
       }
 
-      const { vertex } = LOGO.intro
-      const shape = owners[vertex]
-      const from = LOGO.intro.from
-      const to = geometry.getOrigin(vertex)
-      const distance = Math.hypot(to.x - from.x, to.y - from.y)
-      const u = { x: (to.x - from.x) / distance, y: (to.y - from.y) / distance }
-      // The hand goes straight onto the origin, on a slight arc.
-      const bow = Math.sin(Math.PI * frame.travel) * distance * 0.05
-      const hand = {
-        x: from.x + (to.x - from.x) * frame.travel - u.y * bow,
-        y: from.y + (to.y - from.y) * frame.travel + u.x * bow
-      }
+      const { vertex, to } = moves[frame.move]
+      const { hand } = frame
       const home =
         frame.travel > 0 &&
         Math.hypot(hand.x - to.x, hand.y - to.y) <= 6 / box.scale
 
-      stage(frame.phase)
-      press(frame.held)
-      geometry.move(vertex, home ? to : hand)
-      paint()
+      if (phase) {
+        stage(frame.phase)
+      } else {
+        sweep(paused >= 0 ? 'hold' : frame.phase)
+        occupy(paused >= 0 || frame.phase === 'leave' ? -1 : vertex)
+      }
 
-      if (introHeld) {
+      press(frame.held ? vertex : -1)
+
+      // The corner only moves while the cursor holds it.
+      if (frame.held) {
+        geometry.move(vertex, home ? to : hand)
+        paint()
+      }
+
+      if (carried >= 0 && !yields()) {
         toggle('snap-x', home)
         toggle('snap-y', home)
         describe(vertex)
       }
 
-      const tip = toPixel(hand, shape)
+      const tip = toPixel(hand, owners[vertex])
 
       set('cursor', {
         transform: `translate(${(tip.x + frame.offset.x).toFixed(2)} ${(tip.y + frame.offset.y).toFixed(2)}) scale(${frame.scale.toFixed(3)})`,
         opacity: frame.opacity
       })
 
-      return true
+      return paused < 0
     }
 
     const tick = (now: number) => {
@@ -650,7 +764,7 @@ export default function useConstruction(
         return
       }
 
-      if (drag) {
+      if (drag || tidy) {
         return
       }
 
@@ -689,7 +803,7 @@ export default function useConstruction(
         return
       }
 
-      if (drag) {
+      if (drag || tidy) {
         return
       }
 
@@ -810,6 +924,9 @@ export default function useConstruction(
       toggle('snap-y', false)
       quiet = performance.now() + 4000
       settle()
+      arm()
+      reclaim()
+      resume()
     }
 
     const cancel = (event: KeyboardEvent) => {
@@ -858,6 +975,21 @@ export default function useConstruction(
         )
       )
       paint()
+
+      // Arrow keys repeat: while the tidy-up runs, the guides are the
+      // visitor's until they rest, without the drag of the cursor.
+      if (tidy) {
+        window.clearTimeout(wake)
+        wake = window.setTimeout(() => {
+          wake = 0
+          reclaim()
+          resume()
+        }, MOTION.tidy.wake)
+        toggle('drag', false)
+        toggle('snap-x', false)
+        toggle('snap-y', false)
+      }
+
       show(pickEdge(vertex), vertex)
       render()
       describe(vertex)
@@ -873,7 +1005,8 @@ export default function useConstruction(
 
       focused = vertex
 
-      if (!drag) {
+      // The cursor of the tidy-up keeps its guides.
+      if (!drag && !tidy) {
         show(pickEdge(vertex), vertex)
         describe(vertex)
       }
@@ -883,7 +1016,7 @@ export default function useConstruction(
       focused = -1
       quiet = performance.now() + 4000
 
-      if (!drag && !pointer) {
+      if (!drag && !pointer && !tidy) {
         hide()
         write('readout', 'x 0.0 y 0.0')
       }
@@ -915,7 +1048,10 @@ export default function useConstruction(
     // The tour pauses while a corner is held or focused, and for a moment
     // after.
     const isBusy = () =>
-      drag !== null || focused >= 0 || performance.now() < quiet
+      drag !== null ||
+      focused >= 0 ||
+      tidy !== null ||
+      performance.now() < quiet
     const tour = () => {
       if (isBusy()) {
         return
@@ -978,9 +1114,9 @@ export default function useConstruction(
 
       const { vertex } = LOGO.intro
 
-      introStart = -1
+      cursorStart = -1
       stage(null)
-      press(false)
+      press(-1)
       set('cursor', { opacity: 0 })
       geometry.move(vertex, geometry.getOrigin(vertex))
       paint()
@@ -999,10 +1135,158 @@ export default function useConstruction(
       timers.push(window.setTimeout(begin, 600))
     }
 
+    // The corners out of place, on their way home.
+    const strays = () =>
+      geometry.vertices
+        .map((_, vertex) => vertex)
+        .filter((vertex) => geometry.isMoved(vertex))
+        .map((vertex) => ({
+          vertex,
+          from: { ...geometry.vertices[vertex] },
+          to: geometry.getOrigin(vertex)
+        }))
+
+    // Tidies up a deformed logo with the cursor, once the hero has been left
+    // alone: not with reduced motion, during the intro, a drag or a reset,
+    // or while the hero can't be seen.
+    const tidyUp = () => {
+      idle = 0
+
+      if (
+        reduced ||
+        phase ||
+        cursorStart >= 0 ||
+        drag ||
+        tween ||
+        !visible ||
+        document.hidden ||
+        !geometry.isDeformed()
+      ) {
+        return
+      }
+
+      moves = getTidyMoves(strays())
+      shown = 0
+      paused = -1
+      turn = 0
+
+      // The shapes stop sliding, as when a corner is held.
+      for (const state of shift) {
+        state.target = 0
+      }
+
+      hide()
+      sweep('approach')
+      cursorStart = performance.now()
+      start()
+    }
+
+    // Ends the tidy-up, or stops it for the reset button: the cursor goes
+    // and every corner stays where it is.
+    const stop = () => {
+      if (!tidy) {
+        return
+      }
+
+      cursorStart = -1
+      paused = -1
+      occupy(-1)
+      sweep(null)
+      press(-1)
+      set('cursor', { opacity: 0 })
+      paint()
+      render()
+      settle()
+
+      if (focused >= 0 && !drag) {
+        describe(focused)
+      }
+    }
+
+    // Holds the tidy-up where it is while the hero can't be seen.
+    const pause = () => {
+      if (!tidy || paused >= 0) {
+        return
+      }
+
+      paused = shown
+    }
+
+    // Goes on with the tidy-up once the hero can be seen, right away when it
+    // waited for the visitor. If they are still busy, it waits on at the end
+    // of its move (see play).
+    const resume = () => {
+      if (paused < 0 || !visible || document.hidden) {
+        return
+      }
+
+      cursorStart = performance.now() - paused
+      paused = -1
+      start()
+    }
+
+    // Waits for the hero to be left alone before it tidies up.
+    const arm = () => {
+      window.clearTimeout(idle)
+      idle = reduced ? 0 : window.setTimeout(tidyUp, MOTION.tidy.delay)
+    }
+
+    // Only moving a corner starts the wait over: grabbing, nudging or
+    // resetting one. Hovering, focusing or other keys leave it alone. A
+    // tidy-up that runs meanwhile goes on and waits for the visitor at the
+    // end of its move, see play.
+    const keys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
+    const stir = (event: Event) => {
+      const target = event.target
+
+      if (
+        !(target instanceof Element) ||
+        !corners.some((corner) => corner?.contains(target))
+      ) {
+        return
+      }
+
+      if (event instanceof KeyboardEvent && !keys.has(event.key)) {
+        return
+      }
+
+      arm()
+    }
+
+    // The tidy-up holds when the hero goes out of sight and goes on once it
+    // is back, or the wait starts over.
+    const look = () => {
+      if (visible && !document.hidden) {
+        arm()
+        resume()
+
+        return
+      }
+
+      pause()
+      window.clearTimeout(idle)
+      idle = 0
+    }
+
+    const sight = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      look()
+    })
+
+    sight.observe(section)
+
     // The intro always plays to the end: nothing in the hero can be
-    // grabbed, nudged or focused until it is over.
+    // grabbed, nudged or focused until it is over. Neither can the corner
+    // the tidy-up is busy with.
     const block = (event: Event) => {
-      if (!phase) {
+      const target = event.target
+      const taken =
+        busy >= 0 &&
+        target instanceof Node &&
+        corners[busy]?.contains(target) === true &&
+        (!(event instanceof KeyboardEvent) || keys.has(event.key))
+
+      if (!phase && !taken) {
         return
       }
 
@@ -1025,10 +1309,21 @@ export default function useConstruction(
         }
 
         stage('rest')
-        introStart = performance.now() + 200
+        moves = [
+          {
+            vertex: LOGO.intro.vertex,
+            from: LOGO.intro.from,
+            to: geometry.getOrigin(LOGO.intro.vertex),
+            duration: MOTION.cursor.drag,
+            shift: 0
+          }
+        ]
+        cursorStart = performance.now() + 200
         start()
       })
     }
+
+    const stirs = ['pointerdown', 'keydown', 'dblclick']
 
     if (hover) {
       section.addEventListener('pointermove', move)
@@ -1039,7 +1334,9 @@ export default function useConstruction(
       '[data-part="reset"]'
     )
     const onReset = () => {
+      stop()
       restore()
+      arm()
     }
     // Stops the page from scrolling when a corner is touched.
     const hold = (event: TouchEvent) => {
@@ -1075,6 +1372,12 @@ export default function useConstruction(
     section.addEventListener('pointerdown', block, { capture: true })
     section.addEventListener('dblclick', block, { capture: true })
     section.addEventListener('keydown', block, { capture: true })
+
+    for (const type of stirs) {
+      section.addEventListener(type, stir, { capture: true })
+    }
+
+    document.addEventListener('visibilitychange', look)
     section.addEventListener('pointermove', pull)
     section.addEventListener('pointerup', release)
     section.addEventListener('pointercancel', release)
@@ -1084,7 +1387,11 @@ export default function useConstruction(
     return () => {
       disposed = true
       observer.disconnect()
+      sight.disconnect()
       cancelAnimationFrame(frame)
+      window.clearTimeout(idle)
+      window.clearTimeout(wake)
+      occupy(-1)
 
       for (const timer of timers) {
         window.clearTimeout(timer)
@@ -1109,6 +1416,12 @@ export default function useConstruction(
       section.removeEventListener('pointerdown', block, { capture: true })
       section.removeEventListener('dblclick', block, { capture: true })
       section.removeEventListener('keydown', block, { capture: true })
+
+      for (const type of stirs) {
+        section.removeEventListener(type, stir, { capture: true })
+      }
+
+      document.removeEventListener('visibilitychange', look)
       section.removeEventListener('pointermove', pull)
       section.removeEventListener('pointerup', release)
       section.removeEventListener('pointercancel', release)

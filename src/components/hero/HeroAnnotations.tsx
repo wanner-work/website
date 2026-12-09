@@ -1,8 +1,9 @@
 // The measurements around the logo, in pixels of the hero. Everything is
 // hidden on the server and placed by useConstruction after mount, including
-// the guides shown while a corner is dragged and the cursor of the intro.
-// On touch screens the logo shows no numbers, and the dimension line and
-// angle only while the intro plays (see .hero-measure in style.css).
+// the guides shown while a corner is dragged and the cursor of the intro and
+// the tidy-up. On touch screens the logo shows no numbers, and the dimension
+// line and angle only while that cursor plays (see .hero-measure in
+// style.css).
 export default function HeroAnnotations() {
   return (
     <svg

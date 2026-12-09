@@ -35,7 +35,7 @@ export default function Hero() {
           <button
             type="button"
             data-part="reset"
-            className="pointer-events-auto invisible cursor-pointer text-foreground underline decoration-faint underline-offset-4 opacity-0 transition-opacity duration-300 ease-glide hover:decoration-current data-on:visible data-on:opacity-100"
+            className="pointer-events-auto invisible cursor-pointer text-foreground underline decoration-faint underline-offset-4 opacity-0 transition-opacity duration-300 ease-glide hover:decoration-current data-on:visible data-on:opacity-100 group-data-tidy/hero:data-on:invisible group-data-tidy/hero:data-on:opacity-0"
           >
             Reset
           </button>

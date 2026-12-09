@@ -37,11 +37,27 @@ runtime), TanStack Router with file-based routes in `src/routes/`, Tailwind v4.
   at 845, 265, the same corner as the social image) dragged out, on the
   server and the client. After the CSS fill has finished, `useConstruction`
   plays a cursor (in `HeroAnnotations`) that drags it home with the real
-  drag guides; timing in `src/methods/brand/getIntroFrame.ts`, curves in
-  `src/constants/MOTION.ts` (keep in sync with `--ease-*`). The step is
+  drag guides; frames in `src/methods/brand/getCursorFrame.ts`, timing and
+  curves in `src/constants/MOTION.ts` (keep curves in sync with `--ease-*`). The step is
   on the section as `data-intro` while it runs. It always plays to the end:
   corners can't be grabbed, nudged or focused meanwhile; reduced motion starts original;
   the touch tour starts after it.
+- Tidy-up: when the logo is left deformed and no corner moved for
+  `MOTION.tidy.delay` (counted from the release), the same cursor drags the
+  moved corners home one by one (order and pace in
+  `src/methods/brand/getTidyMoves.ts`), with `data-tidy` on the section.
+  The corner it is busy with gets `data-busy` and `aria-disabled` and can't
+  be grabbed, nudged or double clicked; all others stay the visitor's. Moving
+  one of them doesn't stop the cursor: it finishes its move and lets go of
+  its corner, and only then waits there while a corner is held (or until
+  `MOTION.tidy.wake` after the last arrow key, or the tween of a double click
+  is over). It goes on right away after that, and at the end of every move
+  tidies whatever is out of place by then, the moved corners too. While the
+  visitor drags or nudges, the guides and readout are theirs; the cursor's
+  come back after. The reset button is hidden meanwhile.
+  Hovering is ignored and the hover guides wait until it is over. It never
+  runs with reduced motion, during the intro or a drag; it pauses while the
+  hero is out of sight. The touch tour pauses meanwhile.
 - Screenshots: `public/projects/<slug>/*.webp`. Brand files: `public/brand/`.
 - `pnpm build` builds the client, then the prerender bundle from
   `src/server.tsx`, then `scripts/prerender.ts` writes one HTML file per route

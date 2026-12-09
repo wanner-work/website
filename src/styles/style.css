@@ -273,9 +273,9 @@
 }
 
 /* On touch screens the dimension line and angle of an edge only show while
-   the intro plays. */
+   the cursor of the intro or the tidy-up plays. */
 @media (pointer: coarse) {
-  section:not([data-intro]) .hero-measure {
+  section:not([data-intro], [data-tidy]) .hero-measure {
     display: none;
   }
 }
