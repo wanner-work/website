@@ -147,7 +147,7 @@ const items: Project[] = [
   },
   {
     slug: 'rules',
-    name: 'wanner.work/rules',
+    name: 'Rules',
     year: 2026,
     kind: 'Developer tooling',
     summary:
@@ -174,13 +174,13 @@ const items: Project[] = [
         src: '/projects/rules/desktop.webp',
         width: 2880,
         height: 1800,
-        alt: 'The wanner.work/rules website: “Agents write a lot of code. Keep it in shape.”'
+        alt: 'The Rules website: “Agents write a lot of code. Keep it in shape.”'
       },
       mobile: {
         src: '/projects/rules/mobile.webp',
         width: 1170,
         height: 2532,
-        alt: 'The wanner.work/rules website on a phone.'
+        alt: 'The Rules website on a phone.'
       },
       page: {
         src: '/projects/rules/desktop-full.webp',

@@ -8,7 +8,7 @@ the wanner.work logo drawn as a construction figure.
 - **Construction hero:** the logo is drawn from its real geometry with hairlines, a grid and measurements. On load
   a cursor drags its deformed flag back into place, on hover the edges and corners are measured, and every corner
   can be dragged.
-- **Projects:** Hub, Rotion, wanner.work/rules and FEG Gossau, each with its own page, screenshots and social
+- **Projects:** Hub, Rotion, Rules and FEG Gossau, each with its own page, screenshots and social
   image.
 - **Static:** every route is prerendered to HTML with its own meta tags, then hydrated. Deployed on Vercel from
   `main`.
