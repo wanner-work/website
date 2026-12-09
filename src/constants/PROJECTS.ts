@@ -121,7 +121,7 @@ const items: Project[] = [
           src: '/projects/rotion/app-1.webp',
           width: 2880,
           height: 1800,
-          alt: 'Rotion showing a page with a sidebar, tabs and a checklist.'
+          alt: 'Rotion showing a page with a sidebar, tabs and an inline task database.'
         },
         {
           src: '/projects/rotion/app-2.webp',
