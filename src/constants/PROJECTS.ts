@@ -63,12 +63,6 @@ const items: Project[] = [
           alt: 'Meal registration: breakfast, lunch and dinner for the week.'
         },
         {
-          src: '/projects/hub/org-chart.webp',
-          width: 2850,
-          height: 1800,
-          alt: 'The org chart of the seminary.'
-        },
-        {
           src: '/projects/hub/chat.webp',
           width: 2880,
           height: 1800,

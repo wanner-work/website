@@ -1,3 +1,4 @@
+import ProjectScreenshot from '@/components/projects/ProjectScreenshot'
 import type Project from '@/interfaces/projects/Project'
 
 interface Props {
@@ -70,15 +71,7 @@ export default function ProjectGallery({ project }: Props) {
             data-reveal="wipe"
             className="relative aspect-card overflow-hidden bg-surface"
           >
-            <img
-              src={image.src}
-              alt={image.alt}
-              width={image.width}
-              height={image.height}
-              loading="lazy"
-              decoding="async"
-              className="absolute top-8 left-8 w-full max-w-none outline-1 outline-line md:top-16 md:left-16"
-            />
+            <ProjectScreenshot image={image} />
           </div>
           <figcaption className="px-8 py-3 font-mono text-meta text-muted md:px-16">
             {image.alt}
