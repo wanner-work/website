@@ -13,7 +13,7 @@ export default function Intro() {
         <p className="max-w-2xl text-lead font-medium text-balance md:text-statement">
           I build software with a clear shape.{' '}
           <span className="text-muted">
-            Tools, websites, apps and platforms, every line drawn on purpose.
+            Every line drawn on purpose, nothing in the way.
           </span>
         </p>
         <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 font-mono text-meta sm:grid-cols-4">
