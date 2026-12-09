@@ -3,6 +3,7 @@ import Footer from '@/components/layout/Footer'
 import Header from '@/components/layout/Header'
 import usePageMeta from '@/hooks/meta/usePageMeta'
 import useReveal from '@/hooks/motion/useReveal'
+import useScrollFocus from '@/hooks/motion/useScrollFocus'
 
 export default function Application() {
   const pathname = useRouterState({
@@ -11,6 +12,7 @@ export default function Application() {
 
   usePageMeta(pathname)
   useReveal(pathname)
+  useScrollFocus(pathname)
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-page flex-col border-line wide:border-x">

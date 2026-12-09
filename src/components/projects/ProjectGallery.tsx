@@ -38,7 +38,10 @@ export default function ProjectGallery({ project }: Props) {
             </figure>
           ) : null}
           {page ? (
-            <figure className="group border-t border-line sm:border-t-0">
+            <figure
+              data-scroll-focus
+              className="group border-t border-line sm:border-t-0"
+            >
               <div
                 data-reveal="wipe"
                 className="relative aspect-portrait overflow-hidden bg-surface"
@@ -51,7 +54,7 @@ export default function ProjectGallery({ project }: Props) {
                     height={page.height}
                     loading="lazy"
                     decoding="async"
-                    className="size-full object-cover object-top transition-all duration-6000 ease-in-out group-hover:object-bottom motion-reduce:transition-none"
+                    className="size-full object-cover object-top transition-all duration-6000 ease-in-out group-hover:object-bottom group-data-in-view:object-bottom motion-reduce:transition-none"
                   />
                 </div>
               </div>
