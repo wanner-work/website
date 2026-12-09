@@ -237,16 +237,10 @@ const items: Project[] = [
           alt: 'The YouTube area in the FEG Gossau admin: recent sermons with their generated thumbnails.'
         },
         {
-          src: '/projects/feg-gossau/admin-thumbnail.webp',
-          width: 2850,
-          height: 1800,
-          alt: 'Editing a sermon in the admin: title, description and thumbnail text, with the current thumbnail.'
-        },
-        {
-          src: '/projects/feg-gossau/desktop-2.webp',
+          src: '/projects/feg-gossau/sermons.webp',
           width: 2880,
           height: 1800,
-          alt: 'A section of the FEG Gossau website.'
+          alt: 'The sermons page: the latest sermon on top, older ones below, each with its generated thumbnail.'
         }
       ],
       social: '/og/feg-gossau.png'
