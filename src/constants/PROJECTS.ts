@@ -127,13 +127,7 @@ const items: Project[] = [
           src: '/projects/rotion/app-2.webp',
           width: 2880,
           height: 1800,
-          alt: 'Another page open in Rotion.'
-        },
-        {
-          src: '/projects/rotion/app-3.webp',
-          width: 2880,
-          height: 1800,
-          alt: 'Rotion with a third page open.'
+          alt: 'A task database in Rotion with status, owner and due date.'
         }
       ],
       social: '/og/rotion.png'
