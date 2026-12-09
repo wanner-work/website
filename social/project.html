@@ -4,60 +4,76 @@
     <meta charset="utf-8" />
     {{BASE}}
     <style>
-      /* The hairlines fill the quiet band between the brand and the text. */
-      .drawing {
-        mask-image: linear-gradient(
-          to bottom,
-          transparent 36px,
-          #000 112px,
-          #000 220px,
-          transparent 370px
-        );
-      }
-      .brand {
-        position: absolute;
-        left: 64px;
-        top: 60px;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        font-size: 22px;
-        font-weight: 560;
-        letter-spacing: -0.02em;
-      }
-      .brand .mark {
-        width: 44px;
-      }
       .text {
         position: absolute;
         left: 64px;
-        bottom: 64px;
-        width: 400px;
+        top: 60px;
+        width: 480px;
       }
       h1 {
-        font-size: 58px;
+        font-size: {{NAME_SIZE}}px;
         font-weight: 560;
         letter-spacing: -0.045em;
-        line-height: 1;
+        line-height: 0.98;
       }
       p {
-        margin-top: 18px;
-        font-size: 21px;
-        line-height: 1.4;
-        letter-spacing: -0.01em;
+        margin-top: 28px;
+        font-size: {{SUMMARY_SIZE}}px;
+        line-height: 1.38;
+        letter-spacing: -0.015em;
         color: color-mix(in srgb, {{FG}} 70%, {{BG}});
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
       }
-      .meta {
-        margin-top: 26px;
+      .word {
+        position: absolute;
+        left: 64px;
+        bottom: 58px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 30px;
+        font-weight: 560;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      /* Small labels in the style of the hero: .label in the HTML, .note on
+         the hairlines of the drawing with a halo in the page colour. */
+      .label {
+        position: absolute;
+        right: 56px;
+        top: 44px;
+        font-family: 'Geist Mono', monospace;
         font-size: 15px;
+        letter-spacing: 0.01em;
+        font-variant-numeric: tabular-nums;
         color: color-mix(in srgb, {{FG}} 62%, {{BG}});
+      }
+      .strong {
+        color: {{FG}};
+      }
+      .note {
+        font-family: 'Geist Mono', monospace;
+        font-size: 15px;
+        letter-spacing: 0.01em;
+        font-variant-numeric: tabular-nums;
+        fill: color-mix(in srgb, {{FG}} 62%, {{BG}});
+        stroke: {{BG}};
+        stroke-width: 6px;
+        stroke-linejoin: round;
+        paint-order: stroke;
+      }
+      .word .mark {
+        width: 44px;
+        fill: currentColor;
       }
       .shot {
         position: absolute;
-        left: 520px;
-        top: 96px;
-        width: 960px;
-        outline: 1px solid color-mix(in srgb, {{FG}} 16%, {{BG}});
+        left: {{SHOT_X}}px;
+        top: {{SHOT_Y}}px;
+        width: {{SHOT_W}}px;
       }
       .shot img {
         display: block;
@@ -67,12 +83,15 @@
   </head>
   <body>
     {{DRAWING}}
-    <div class="brand">{{LOGO}}<span>wanner.work</span></div>
-    <div class="text">
-      <h1 style="font-size: {{NAME_SIZE}}px">{{NAME}}</h1>
-      <p>{{SUMMARY}}</p>
-      <div class="meta mono">{{META}}</div>
-    </div>
     <div class="shot"><img src="{{IMAGE}}" /></div>
+    {{OVERLAY}}
+    <div class="text">
+      <h1>{{NAME}}</h1>
+      <p>{{SUMMARY}}</p>
+    </div>
+    <div class="word">{{LOGO}}wanner.work</div>
+    <div class="label">
+      <span class="strong">Fig. {{FIGURE}}</span> Project, {{SLUG}}
+    </div>
   </body>
 </html>

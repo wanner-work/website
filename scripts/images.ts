@@ -11,18 +11,8 @@ import BRAND from '../src/constants/BRAND.ts'
 import LOGO from '../src/constants/LOGO.ts'
 import PROJECTS from '../src/constants/PROJECTS.ts'
 import type LogoPoint from '../src/interfaces/brand/LogoPoint.ts'
+import type Project from '../src/interfaces/projects/Project.ts'
 import type getGridLines from '../src/methods/brand/getGridLines.ts'
-
-interface Placement {
-  // Top left corner of the mark and its scale, in pixels of the image.
-  x: number
-  y: number
-  scale: number
-  width: number
-  height: number
-  // Opacity of the whole drawing.
-  opacity: number
-}
 
 interface Job {
   template: string
@@ -63,53 +53,32 @@ function escapeHtml(value: string) {
     .replaceAll('>', '&gt;')
 }
 
-// The construction lines of the home hero (HeroDrawing) without the mark, as
-// an SVG the size of the image.
-function createDrawing(placement: Placement) {
-  const { x, y, scale, width, height, opacity } = placement
-  const lines = new geometry.default()
-    .getLines()
-    .map(
-      (line) =>
-        `<line x1="${line.x1}" y1="${line.y1}" x2="${line.x2}" y2="${line.y2}" opacity="${line.primary ? 0.25 : 0.12}" />`
-    )
-    .join('')
-
-  return `<svg class="drawing" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" opacity="${opacity}">
-  <g transform="translate(${x} ${y}) scale(${scale})" stroke="currentColor" stroke-width="1">
-    <g>${lines}</g>
-  </g>
-</svg>`
+interface Construction {
+  shape: LogoGeometry
+  // Top left corner of the mark and its scale, in pixels of the image.
+  x: number
+  y: number
+  scale: number
+  width: number
+  height: number
+  // Soft holes in the construction lines, in pixels of the image.
+  holes: Hole[]
 }
 
-// The main social image as a figure of the home hero in the dark theme: the
-// mark on its grid with the tip of the flag dragged to a new corner, the
-// cursor on it and its coordinates. The grid and the construction lines fade
-// out towards the text on the left.
-function createFigure(width: number, height: number) {
-  const foreground = BRAND.sand
-  const background = BRAND.night
-  const mix = (amount: number) =>
-    `color-mix(in srgb, ${foreground} ${amount}%, ${background})`
-  const shape = new geometry.default()
-  // The tip of the flag, dragged down and to the right, where the home hero
-  // starts its intro.
-  const corner = LOGO.intro.vertex
-  const target = LOGO.intro.from
-  const origin = { ...shape.vertices[corner] }
-  const x = 604
-  const y = 232
-  const scale = 528 / LOGO.width
+interface Hole {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+// The backdrop of the social images in the dark theme: the grid over the
+// whole image and the construction lines of the mark running off every edge.
+// The grid fades out towards the text on the left, the lines a bit later.
+// Returns the definitions (with the masks #lines and #grid) and both layers.
+function createConstruction(construction: Construction) {
+  const { shape, x, y, scale, width, height, holes } = construction
   const step = LOGO.grid
-  const toImage = (point: LogoPoint) => ({
-    x: x + point.x * scale,
-    y: y + point.y * scale
-  })
-
-  shape.move(corner, target)
-
-  const from = toImage(origin)
-  const to = toImage(target)
   const transform = `transform="translate(${x} ${y}) scale(${scale})" stroke="currentColor" stroke-width="1"`
   // The grid covers the whole image, in logo units.
   const area = {
@@ -134,38 +103,15 @@ function createFigure(width: number, height: number) {
       return `<line x1="${x1 - dx * extension}" y1="${y1 - dy * extension}" x2="${x2 + dx * extension}" y2="${y2 + dy * extension}" opacity="${(line.primary ? 0.25 : 0.12) * 1.15}" />`
     })
     .join('')
-  const paths = shape.shapes
-    .map((_, index) => shape.getPath(index))
-    .map(
-      (path) =>
-        `<path d="${path}" fill="none" opacity="0.6" /><path d="${path}" fill="currentColor" stroke="none" />`
-    )
-    .join('')
-  const corners = shape.vertices
-    .map((point) => {
-      const cx = Math.round(x + point.x * scale)
-      const cy = Math.round(y + point.y * scale)
-
-      return `<rect x="${cx - 3.5}" y="${cy - 3.5}" width="7" height="7" />`
-    })
-    .join('')
-  // Soft holes in the lines behind the figure label, the coordinates and the
-  // cursor, in image pixels.
-  const holes = [
-    { x: 1010, y: 28, width: 150, height: 40 },
-    { x: to.x - 140, y: to.y + 9, width: 126, height: 24 },
-    { x: to.x + 6, y: to.y + 6, width: 20, height: 30 }
-  ]
+  const rects = holes
     .map(
       (hole) =>
         `<rect x="${hole.x}" y="${hole.y}" width="${hole.width}" height="${hole.height}" />`
     )
     .join('')
-  const crosshair = `stroke="${foreground}" stroke-dasharray="1 3" opacity="0.45" shape-rendering="crispEdges"`
 
-  return `<svg class="drawing" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <defs>
-    <filter id="soften" x="-50%" y="-50%" width="200%" height="200%">
+  return {
+    defs: `<filter id="soften" x="-50%" y="-50%" width="200%" height="200%">
       <feGaussianBlur stdDeviation="5" />
     </filter>
     <linearGradient id="lines-fade" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="760" y2="0">
@@ -183,23 +129,90 @@ function createFigure(width: number, height: number) {
     </radialGradient>
     <mask id="lines" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}">
       <rect width="${width}" height="${height}" fill="url(#lines-fade)" />
-      <g filter="url(#soften)" fill="#000">${holes}</g>
+      <g filter="url(#soften)" fill="#000">${rects}</g>
     </mask>
     <mask id="grid" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}">
       <rect width="${width}" height="${height}" fill="url(#grid-fade)" />
     </mask>
     <mask id="grid-area" maskUnits="userSpaceOnUse" x="${area.left}" y="${area.top}" width="${area.right - area.left}" height="${area.bottom - area.top}" style="mask-type: alpha">
       <rect x="${area.left}" y="${area.top}" width="${area.right - area.left}" height="${area.bottom - area.top}" fill="url(#grid-glow)" />
-    </mask>
-  </defs>
-  <g mask="url(#grid)">
+    </mask>`,
+    grid: `<g mask="url(#grid)">
     <g ${transform}>
       <g mask="url(#grid-area)"><path d="${grid.default(area)}" fill="none" opacity="0.09" /></g>
     </g>
-  </g>
-  <g mask="url(#lines)">
+  </g>`,
+    lines: `<g mask="url(#lines)">
     <g ${transform}><g>${lines}</g></g>
-  </g>
+  </g>`
+  }
+}
+
+// The main social image as a figure of the home hero in the dark theme: the
+// mark on its grid with the tip of the flag dragged to a new corner, the
+// cursor on it and its coordinates.
+function createFigure(width: number, height: number) {
+  const foreground = BRAND.sand
+  const background = BRAND.night
+  const mix = (amount: number) =>
+    `color-mix(in srgb, ${foreground} ${amount}%, ${background})`
+  const shape = new geometry.default()
+  // The tip of the flag, dragged down and to the right, where the home hero
+  // starts its intro.
+  const corner = LOGO.intro.vertex
+  const target = LOGO.intro.from
+  const origin = { ...shape.vertices[corner] }
+  const x = 604
+  const y = 232
+  const scale = 528 / LOGO.width
+  const toImage = (point: LogoPoint) => ({
+    x: x + point.x * scale,
+    y: y + point.y * scale
+  })
+
+  shape.move(corner, target)
+
+  const from = toImage(origin)
+  const to = toImage(target)
+  const transform = `transform="translate(${x} ${y}) scale(${scale})" stroke="currentColor" stroke-width="1"`
+  // Soft holes in the lines behind the figure label, the coordinates and the
+  // cursor.
+  const construction = createConstruction({
+    shape,
+    x,
+    y,
+    scale,
+    width,
+    height,
+    holes: [
+      { x: 1010, y: 28, width: 150, height: 40 },
+      { x: to.x - 140, y: to.y + 9, width: 126, height: 24 },
+      { x: to.x + 6, y: to.y + 6, width: 20, height: 30 }
+    ]
+  })
+  const paths = shape.shapes
+    .map((_, index) => shape.getPath(index))
+    .map(
+      (path) =>
+        `<path d="${path}" fill="none" opacity="0.6" /><path d="${path}" fill="currentColor" stroke="none" />`
+    )
+    .join('')
+  const corners = shape.vertices
+    .map((point) => {
+      const cx = Math.round(x + point.x * scale)
+      const cy = Math.round(y + point.y * scale)
+
+      return `<rect x="${cx - 3.5}" y="${cy - 3.5}" width="7" height="7" />`
+    })
+    .join('')
+  const crosshair = `stroke="${foreground}" stroke-dasharray="1 3" opacity="0.45" shape-rendering="crispEdges"`
+
+  return `<svg class="drawing" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <defs>
+    ${construction.defs}
+  </defs>
+  ${construction.grid}
+  ${construction.lines}
   <line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="${mix(62)}" stroke-dasharray="2 4" opacity="0.9" />
   <rect x="${from.x - 4.5}" y="${from.y - 4.5}" width="9" height="9" fill="none" stroke="${mix(42)}" shape-rendering="crispEdges" />
   <g ${transform}>${paths}</g>
@@ -216,6 +229,66 @@ function createFigure(width: number, height: number) {
   </g>
   <path transform="translate(${to.x + 7} ${to.y + 7})" d="M0 0L0 22L6 16.5L10.2 25.5L14 23.8L9.8 15L17 15Z" fill="${foreground}" stroke="${background}" stroke-width="1.5" stroke-linejoin="miter" />
 </svg>`
+}
+
+// A project as a figure on the same backdrop as the main social image: the
+// construction lines of the mark (without the mark) and the cover screenshot
+// in a hairline frame whose top left corner sits on the top left corner of
+// the mark, with the corners of the mark marked along its top edge.
+function createProject(project: Project, width: number, height: number) {
+  const foreground = BRAND.sand
+  const background = BRAND.night
+  const mix = (amount: number) =>
+    `color-mix(in srgb, ${foreground} ${amount}%, ${background})`
+  const shape = new geometry.default()
+  const x = 604
+  const y = 232
+  const scale = 528 / LOGO.width
+  const cover = project.images.cover
+  const frame = {
+    x,
+    y,
+    width: 700,
+    height: cover ? Math.round((700 * cover.height) / cover.width) : 438
+  }
+  const meta = `${project.year} · ${project.kind}`
+  const construction = createConstruction({
+    shape,
+    x,
+    y,
+    scale,
+    width,
+    height,
+    holes: [
+      { x: 1010, y: 28, width: 150, height: 40 },
+      { x: x - 8, y: y - 40, width: meta.length * 9.2 + 16, height: 28 }
+    ]
+  })
+  // The corners of the mark on the top edge of the frame.
+  const corners = shape.vertices
+    .filter((point) => point.y === 0)
+    .map((point) => {
+      const cx = Math.round(x + point.x * scale)
+
+      return `<rect x="${cx - 3.5}" y="${y - 3.5}" width="7" height="7" />`
+    })
+    .join('')
+
+  return {
+    backdrop: `<svg class="drawing" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <defs>
+    ${construction.defs}
+  </defs>
+  ${construction.grid}
+  ${construction.lines}
+</svg>`,
+    frame,
+    overlay: `<svg class="drawing" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <rect x="${frame.x - 0.5}" y="${frame.y - 0.5}" width="${frame.width + 1}" height="${frame.height + 1}" fill="none" stroke="${mix(42)}" shape-rendering="crispEdges" />
+  <g fill="${background}" stroke="${mix(50)}" stroke-width="1" shape-rendering="crispEdges">${corners}</g>
+  <text class="note" x="${x}" y="${y - 22}" dominant-baseline="central">${escapeHtml(meta)}</text>
+</svg>`
+  }
 }
 
 function createIco(images: Buffer[], sizes: number[]) {
@@ -282,33 +355,35 @@ const jobs: Job[] = [
   })),
   ...PROJECTS.items
     .filter((project) => project.images.cover && project.images.social)
-    .map((project) => ({
-      template: 'project.html',
-      out: join(publicDirectory, project.images.social ?? ''),
-      width: 1200,
-      height: 630,
-      values: {
-        BG: BRAND.paper,
-        FG: BRAND.ink,
-        LOGO: logo,
-        // The construction lines without the mark, aligned to the text column
-        // and the top of the screenshot, behind both.
-        DRAWING: createDrawing({
-          x: 64,
-          y: 96,
-          scale: 0.55,
-          width: 1200,
-          height: 630,
-          opacity: 0.6
-        }),
-        NAME: escapeHtml(project.name),
-        // Long names get a smaller size so they fit the 400px column.
-        NAME_SIZE: String(project.name.length > 12 ? 46 : 58),
-        SUMMARY: escapeHtml(project.summary),
-        META: escapeHtml(`${project.year} · ${project.kind}`),
-        IMAGE: join(publicDirectory, project.images.cover?.src ?? '')
+    .map((project, index) => {
+      const figure = createProject(project, 1200, 630)
+
+      return {
+        template: 'project.html',
+        out: join(publicDirectory, project.images.social ?? ''),
+        width: 1200,
+        height: 630,
+        values: {
+          BG: BRAND.night,
+          FG: BRAND.sand,
+          LOGO: logo,
+          DRAWING: figure.backdrop,
+          OVERLAY: figure.overlay,
+          SHOT_X: String(figure.frame.x),
+          SHOT_Y: String(figure.frame.y),
+          SHOT_W: String(figure.frame.width),
+          NAME: escapeHtml(project.name),
+          // Long names get a smaller size so they fit the text column.
+          NAME_SIZE: String(project.name.length > 11 ? 68 : 88),
+          SUMMARY: escapeHtml(project.summary),
+          // Long summaries get a smaller size so they stay at three lines.
+          SUMMARY_SIZE: String(project.summary.length > 100 ? 22 : 24),
+          FIGURE: String(index + 1),
+          SLUG: escapeHtml(project.slug),
+          IMAGE: join(publicDirectory, project.images.cover?.src ?? '')
+        }
       }
-    }))
+    })
 ]
 
 const browser = await chromium.launch()
