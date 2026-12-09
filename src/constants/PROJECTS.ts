@@ -40,7 +40,7 @@ const items: Project[] = [
       page: {
         src: '/projects/hub/desktop-full.webp',
         width: 1425,
-        height: 2778,
+        height: 2730,
         alt: 'The full Hub dashboard from top to bottom: prayer request, overview, apps and the weekly timetable.'
       },
       gallery: [
@@ -66,7 +66,7 @@ const items: Project[] = [
           src: '/projects/hub/chat.webp',
           width: 2880,
           height: 1800,
-          alt: 'The AI chat of the Hub, ready for a question.'
+          alt: 'The Hub AI chat answering a question about the timetable.'
         }
       ],
       social: '/og/hub.png'
