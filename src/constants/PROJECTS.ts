@@ -113,7 +113,7 @@ const items: Project[] = [
       page: {
         src: '/projects/rotion/desktop-full.webp',
         width: 1440,
-        height: 4915,
+        height: 4558,
         alt: 'The full Rotion website from top to bottom.'
       },
       gallery: [
