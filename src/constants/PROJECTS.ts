@@ -102,7 +102,7 @@ const items: Project[] = [
         src: '/projects/rotion/desktop.webp',
         width: 2880,
         height: 1800,
-        alt: 'The Rotion website with the headline “Your Notion workspace, without the jumping around.”'
+        alt: 'The Rotion website with the headline “Notion, without the jumping around.”'
       },
       mobile: {
         src: '/projects/rotion/mobile.webp',
@@ -113,7 +113,7 @@ const items: Project[] = [
       page: {
         src: '/projects/rotion/desktop-full.webp',
         width: 1440,
-        height: 4996,
+        height: 4915,
         alt: 'The full Rotion website from top to bottom.'
       },
       gallery: [
