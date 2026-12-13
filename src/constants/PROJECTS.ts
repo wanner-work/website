@@ -134,6 +134,71 @@ const items: Project[] = [
     }
   },
   {
+    slug: 'notion',
+    name: 'Notion for React',
+    year: 2026,
+    kind: 'React library',
+    summary:
+      'A TypeScript library for fetching Notion pages and databases and rendering them with your own React components.',
+    description: [
+      'With @wanner.work/notion, writers can edit an article in Notion while developers control how it looks on the website.',
+      'A single query loads the page title, properties and nested blocks. For a blog index, the same API can filter a Notion database for published posts and sort them by date.',
+      'Paragraphs and headings render out of the box. You can map a quote to a pull quote or an image to a cover component, using the same components the rest of the site uses.'
+    ],
+    highlights: [
+      'Page properties and nested blocks in one call',
+      'Database filters and sorting',
+      'Custom React components per block type',
+      'Server rendering and static builds',
+      'Open source under the MIT licence'
+    ],
+    stack: ['TypeScript', 'React', 'Notion API'],
+    internal: false,
+    links: [
+      { label: 'notion.wanner.work', href: 'https://notion.wanner.work/' },
+      {
+        label: 'npm',
+        href: 'https://www.npmjs.com/package/@wanner.work/notion'
+      },
+      { label: 'Source', href: 'https://github.com/wanner-work/notion' }
+    ],
+    images: {
+      cover: {
+        src: '/projects/notion/desktop.webp',
+        width: 2880,
+        height: 1800,
+        alt: '“Write in Notion. Ship in React.” A Notion article alongside its published version.'
+      },
+      mobile: {
+        src: '/projects/notion/mobile.webp',
+        width: 780,
+        height: 1688,
+        alt: 'The library homepage on a phone with the install command and article preview.'
+      },
+      page: {
+        src: '/projects/notion/full.webp',
+        width: 1440,
+        height: 1676,
+        alt: 'The full homepage with React code and a preview of the article it renders.'
+      },
+      gallery: [
+        {
+          src: '/projects/notion/docs.webp',
+          width: 2880,
+          height: 1800,
+          alt: 'The quick start guide to installing the package and connecting a Notion page.'
+        },
+        {
+          src: '/projects/notion/custom.webp',
+          width: 2880,
+          height: 1800,
+          alt: 'The documentation showing how to render a quote with a custom React component.'
+        }
+      ],
+      social: '/og/notion.png'
+    }
+  },
+  {
     slug: 'rules',
     name: 'Rules',
     year: 2026,
