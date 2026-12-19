@@ -75,7 +75,7 @@ export default function EntryTable({
                     }
                   }}
                   className={cn(
-                    'group transition-colors',
+                    'group transition-colors outline-none focus-visible:bg-surface',
                     entry.endedAt && 'cursor-pointer hover:bg-surface'
                   )}
                 >
