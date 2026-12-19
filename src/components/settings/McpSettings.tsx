@@ -9,7 +9,7 @@ export default function McpSettings() {
     {
       label: 'OpenCode (opencode.json)',
       code: JSON.stringify(
-        { mcp: { worktime: { type: 'remote', url } } },
+        { mcp: { servers: { worktime: { type: 'remote', url } } } },
         null,
         2
       )

@@ -68,7 +68,9 @@ OpenCode (`opencode.json`):
 ```json
 {
   "mcp": {
-    "worktime": { "type": "remote", "url": "http://localhost:4310/mcp" }
+    "servers": {
+      "worktime": { "type": "remote", "url": "http://localhost:4310/mcp" }
+    }
   }
 }
 ```
