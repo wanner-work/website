@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { FileText, Play, Plus, Square, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import orpc from '@/api/orpc'
+import ArrowRightIcon from '@/components/icons/ArrowRightIcon'
 import EntryDialog from '@/components/worktime/entries/EntryDialog'
 import ProjectSelect from '@/components/worktime/projects/ProjectSelect'
 import Button from '@/components/worktime/ui/Button'
@@ -27,14 +28,22 @@ export default function TimerBar() {
 
   if (projects.isSuccess && projects.data.length === 0 && !running) {
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="text-sm text-muted">
-          Lege zuerst einen Kunden und ein Projekt an.
-        </p>
-        <Link to="/admin/worktime/projects">
-          <Button variant="primary" size="lg">
-            <Plus /> Projekt anlegen
-          </Button>
+      <div className="flex flex-col gap-4 border border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-mono text-meta text-faint">Erste Schritte</p>
+          <p className="mt-1 text-body">
+            Lege zuerst einen Kunden und ein Projekt an.
+          </p>
+        </div>
+        <Link
+          to="/admin/worktime/projects"
+          data-ruido="tap"
+          className="group/next inline-flex shrink-0 items-center gap-2 self-start border border-line px-3.5 py-2 text-sm transition-colors duration-200 hover:border-foreground sm:self-auto"
+        >
+          Projekt anlegen
+          <span className="size-3 transition-transform duration-300 ease-glide group-hover/next:translate-x-0.5">
+            <ArrowRightIcon className="size-full" />
+          </span>
         </Link>
       </div>
     )
@@ -147,10 +156,12 @@ export default function TimerBar() {
       <Button size="lg" onClick={() => setManual(true)}>
         <Plus /> Nachtragen
       </Button>
-      <Link to="/admin/worktime/reports">
-        <Button size="lg">
-          <FileText /> Rapport
-        </Button>
+      <Link
+        to="/admin/worktime/reports"
+        data-ruido="tap"
+        className="inline-flex h-11 shrink-0 items-center gap-2 border border-line px-5 text-sm transition-colors duration-200 hover:border-foreground [&_svg]:size-3.5"
+      >
+        <FileText /> Rapport
       </Link>
       <EntryDialog open={manual} onClose={() => setManual(false)} />
     </div>

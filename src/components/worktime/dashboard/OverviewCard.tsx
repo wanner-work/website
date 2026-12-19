@@ -4,7 +4,6 @@ import { ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
 import orpc from '@/api/orpc'
 import BarChart from '@/components/worktime/charts/BarChart'
-import Button from '@/components/worktime/ui/Button'
 import Card from '@/components/worktime/ui/Card'
 import CardHeader from '@/components/worktime/ui/CardHeader'
 import Segmented from '@/components/worktime/ui/Segmented'
@@ -58,10 +57,10 @@ export default function OverviewCard({ className }: Props) {
           to="/admin/worktime/reports"
           search={{ kind }}
           aria-label="Zur Auswertung"
+          data-ruido="tap"
+          className="inline-flex size-8 items-center justify-center border border-line transition-colors duration-200 hover:border-foreground [&_svg]:size-3.5"
         >
-          <Button size="icon-sm" variant="secondary">
-            <ArrowUpRight />
-          </Button>
+          <ArrowUpRight />
         </Link>
       </CardHeader>
       <div className="mb-6 text-center">
