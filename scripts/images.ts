@@ -1,0 +1,446 @@
+// Renders the social images and icons from the HTML templates in social/
+// with playwright: public/og.png, public/og/<slug>.png, the apple touch icon,
+// the manifest icons and favicon.ico. Run: pnpm images
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright'
+import { runnerImport } from 'vite'
+import type LogoGeometry from '../src/classes/brand/LogoGeometry.ts'
+import BRAND from '../src/constants/BRAND.ts'
+import LOGO from '../src/constants/LOGO.ts'
+import PROJECTS from '../src/constants/PROJECTS.ts'
+import type LogoPoint from '../src/interfaces/brand/LogoPoint.ts'
+import type Project from '../src/interfaces/projects/Project.ts'
+import type getGridLines from '../src/methods/brand/getGridLines.ts'
+
+interface Job {
+  template: string
+  out: string
+  width: number
+  height: number
+  // Device pixel ratio of the screenshot, 1 by default.
+  scale?: number
+  values: Record<string, string>
+}
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const social = join(root, 'social')
+const publicDirectory = join(root, 'public')
+const source = join(root, 'src')
+// The brand code imports through the @ alias, so it loads through vite.
+const options = {
+  configFile: false as const,
+  logLevel: 'silent' as const,
+  resolve: { alias: { '@': source } }
+}
+const [{ module: geometry }, { module: grid }] = await Promise.all([
+  runnerImport<{ default: typeof LogoGeometry }>(
+    join(source, 'classes/brand/LogoGeometry.ts'),
+    options
+  ),
+  runnerImport<{ default: typeof getGridLines }>(
+    join(source, 'methods/brand/getGridLines.ts'),
+    options
+  )
+])
+const logo = `<svg class="mark" viewBox="${LOGO.viewBox}"><path d="${LOGO.first}" /><path d="${LOGO.second}" /><path d="${LOGO.flag}" /></svg>`
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+}
+
+interface Construction {
+  shape: LogoGeometry
+  // Top left corner of the mark and its scale, in pixels of the image.
+  x: number
+  y: number
+  scale: number
+  width: number
+  height: number
+  // Soft holes in the construction lines, in pixels of the image.
+  holes: Hole[]
+}
+
+interface Hole {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+// The backdrop of the social images in the dark theme: the grid over the
+// whole image and the construction lines of the mark running off every edge.
+// The grid fades out towards the text on the left, the lines a bit later.
+// Returns the definitions (with the masks #lines and #grid) and both layers.
+function createConstruction(construction: Construction) {
+  const { shape, x, y, scale, width, height, holes } = construction
+  const step = LOGO.grid
+  const transform = `transform="translate(${x} ${y}) scale(${scale})" stroke="currentColor" stroke-width="1"`
+  // The grid covers the whole image, in logo units.
+  const area = {
+    left: Math.floor(-x / scale / step) * step,
+    top: Math.floor(-y / scale / step) * step,
+    right: Math.ceil((width - x) / scale / step) * step,
+    bottom: Math.ceil((height - y) / scale / step) * step
+  }
+  // The construction lines, extended by 700 logo units at both ends so they
+  // run off every edge of the image.
+  const lines = shape
+    .getLines()
+    .map((line) => {
+      const x1 = Number(line.x1)
+      const y1 = Number(line.y1)
+      const x2 = Number(line.x2)
+      const y2 = Number(line.y2)
+      const dx = x2 - x1
+      const dy = y2 - y1
+      const extension = 700 / (Math.hypot(dx, dy) || 1)
+
+      return `<line x1="${x1 - dx * extension}" y1="${y1 - dy * extension}" x2="${x2 + dx * extension}" y2="${y2 + dy * extension}" opacity="${(line.primary ? 0.25 : 0.12) * 1.15}" />`
+    })
+    .join('')
+  const rects = holes
+    .map(
+      (hole) =>
+        `<rect x="${hole.x}" y="${hole.y}" width="${hole.width}" height="${hole.height}" />`
+    )
+    .join('')
+
+  return {
+    defs: `<filter id="soften" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+    <linearGradient id="lines-fade" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="760" y2="0">
+      <stop offset="0" stop-color="#000" />
+      <stop offset="1" stop-color="#fff" />
+    </linearGradient>
+    <linearGradient id="grid-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="420" y2="0">
+      <stop offset="0" stop-color="#000" />
+      <stop offset="0.3" stop-color="#aaa" />
+      <stop offset="1" stop-color="#fff" />
+    </linearGradient>
+    <radialGradient id="grid-glow" gradientUnits="userSpaceOnUse" cx="560" cy="300" r="1500">
+      <stop offset="0" stop-color="#fff" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0.25" />
+    </radialGradient>
+    <mask id="lines" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}">
+      <rect width="${width}" height="${height}" fill="url(#lines-fade)" />
+      <g filter="url(#soften)" fill="#000">${rects}</g>
+    </mask>
+    <mask id="grid" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}">
+      <rect width="${width}" height="${height}" fill="url(#grid-fade)" />
+    </mask>
+    <mask id="grid-area" maskUnits="userSpaceOnUse" x="${area.left}" y="${area.top}" width="${area.right - area.left}" height="${area.bottom - area.top}" style="mask-type: alpha">
+      <rect x="${area.left}" y="${area.top}" width="${area.right - area.left}" height="${area.bottom - area.top}" fill="url(#grid-glow)" />
+    </mask>`,
+    grid: `<g mask="url(#grid)">
+    <g ${transform}>
+      <g mask="url(#grid-area)"><path d="${grid.default(area)}" fill="none" opacity="0.09" /></g>
+    </g>
+  </g>`,
+    lines: `<g mask="url(#lines)">
+    <g ${transform}><g>${lines}</g></g>
+  </g>`
+  }
+}
+
+// The main social image as a figure of the home hero in the dark theme: the
+// mark on its grid with the tip of the flag dragged to a new corner, the
+// cursor on it and its coordinates.
+function createFigure(width: number, height: number) {
+  const foreground = BRAND.sand
+  const background = BRAND.night
+  const mix = (amount: number) =>
+    `color-mix(in srgb, ${foreground} ${amount}%, ${background})`
+  const shape = new geometry.default()
+  // The tip of the flag, dragged down and to the right, where the home hero
+  // starts its intro.
+  const corner = LOGO.intro.vertex
+  const target = LOGO.intro.from
+  const origin = { ...shape.vertices[corner] }
+  const x = 604
+  const y = 232
+  const scale = 528 / LOGO.width
+  const toImage = (point: LogoPoint) => ({
+    x: x + point.x * scale,
+    y: y + point.y * scale
+  })
+
+  shape.move(corner, target)
+
+  const from = toImage(origin)
+  const to = toImage(target)
+  const transform = `transform="translate(${x} ${y}) scale(${scale})" stroke="currentColor" stroke-width="1"`
+  // Soft holes in the lines behind the figure label, the coordinates and the
+  // cursor.
+  const construction = createConstruction({
+    shape,
+    x,
+    y,
+    scale,
+    width,
+    height,
+    holes: [
+      { x: 1010, y: 28, width: 150, height: 40 },
+      { x: to.x - 140, y: to.y + 9, width: 126, height: 24 },
+      { x: to.x + 6, y: to.y + 6, width: 20, height: 30 }
+    ]
+  })
+  const paths = shape.shapes
+    .map((_, index) => shape.getPath(index))
+    .map(
+      (path) =>
+        `<path d="${path}" fill="none" opacity="0.6" /><path d="${path}" fill="currentColor" stroke="none" />`
+    )
+    .join('')
+  const corners = shape.vertices
+    .map((point) => {
+      const cx = Math.round(x + point.x * scale)
+      const cy = Math.round(y + point.y * scale)
+
+      return `<rect x="${cx - 3.5}" y="${cy - 3.5}" width="7" height="7" />`
+    })
+    .join('')
+  const crosshair = `stroke="${foreground}" stroke-dasharray="1 3" opacity="0.45" shape-rendering="crispEdges"`
+
+  return `<svg class="drawing" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <defs>
+    ${construction.defs}
+  </defs>
+  ${construction.grid}
+  ${construction.lines}
+  <line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="${mix(62)}" stroke-dasharray="2 4" opacity="0.9" />
+  <rect x="${from.x - 4.5}" y="${from.y - 4.5}" width="9" height="9" fill="none" stroke="${mix(42)}" shape-rendering="crispEdges" />
+  <g ${transform}>${paths}</g>
+  <g fill="${background}" stroke="${mix(50)}" stroke-width="1" shape-rendering="crispEdges">${corners}</g>
+  <g mask="url(#lines)">
+    <g transform="translate(${to.x} ${to.y})">
+      <line x1="-4000" x2="4000" ${crosshair} />
+      <line y1="-4000" y2="4000" ${crosshair} />
+    </g>
+  </g>
+  <g transform="translate(${to.x} ${to.y})">
+    <rect x="-5.5" y="-5.5" width="11" height="11" fill="${background}" stroke="${foreground}" shape-rendering="crispEdges" />
+    <text class="note" x="-14" y="20" text-anchor="end" dominant-baseline="central">${target.x.toFixed(1)}, ${target.y.toFixed(1)}</text>
+  </g>
+  <path transform="translate(${to.x + 7} ${to.y + 7})" d="M0 0L0 22L6 16.5L10.2 25.5L14 23.8L9.8 15L17 15Z" fill="${foreground}" stroke="${background}" stroke-width="1.5" stroke-linejoin="miter" />
+</svg>`
+}
+
+// A project as a figure on the same backdrop as the main social image: the
+// construction lines of the mark (without the mark) and the cover screenshot
+// in a hairline frame whose top left corner sits on the top left corner of
+// the mark, with the corners of the mark marked along its top edge.
+function createProject(project: Project, width: number, height: number) {
+  const foreground = BRAND.sand
+  const background = BRAND.night
+  const mix = (amount: number) =>
+    `color-mix(in srgb, ${foreground} ${amount}%, ${background})`
+  const shape = new geometry.default()
+  const x = 604
+  const y = 232
+  const scale = 528 / LOGO.width
+  const cover = project.images.cover
+  const frame = {
+    x,
+    y,
+    width: 700,
+    height: cover ? Math.round((700 * cover.height) / cover.width) : 438
+  }
+  const meta = `${project.year} · ${project.kind}`
+  const construction = createConstruction({
+    shape,
+    x,
+    y,
+    scale,
+    width,
+    height,
+    holes: [
+      { x: 1010, y: 28, width: 150, height: 40 },
+      { x: x - 8, y: y - 40, width: meta.length * 9.2 + 16, height: 28 }
+    ]
+  })
+  // The corners of the mark on the top edge of the frame.
+  const corners = shape.vertices
+    .filter((point) => point.y === 0)
+    .map((point) => {
+      const cx = Math.round(x + point.x * scale)
+
+      return `<rect x="${cx - 3.5}" y="${y - 3.5}" width="7" height="7" />`
+    })
+    .join('')
+
+  return {
+    backdrop: `<svg class="drawing" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <defs>
+    ${construction.defs}
+  </defs>
+  ${construction.grid}
+  ${construction.lines}
+</svg>`,
+    frame,
+    overlay: `<svg class="drawing" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <rect x="${frame.x - 0.5}" y="${frame.y - 0.5}" width="${frame.width + 1}" height="${frame.height + 1}" fill="none" stroke="${mix(42)}" shape-rendering="crispEdges" />
+  <g fill="${background}" stroke="${mix(50)}" stroke-width="1" shape-rendering="crispEdges">${corners}</g>
+  <text class="note" x="${x}" y="${y - 22}" dominant-baseline="central">${escapeHtml(meta)}</text>
+</svg>`
+  }
+}
+
+function createIco(images: Buffer[], sizes: number[]) {
+  const header = Buffer.alloc(6 + images.length * 16)
+  let offset = header.length
+
+  header.writeUInt16LE(0, 0)
+  header.writeUInt16LE(1, 2)
+  header.writeUInt16LE(images.length, 4)
+
+  for (const [index, image] of images.entries()) {
+    const entry = 6 + index * 16
+    const size = sizes[index]
+
+    header.writeUInt8(size >= 256 ? 0 : size, entry)
+    header.writeUInt8(size >= 256 ? 0 : size, entry + 1)
+    header.writeUInt16LE(1, entry + 4)
+    header.writeUInt16LE(32, entry + 6)
+    header.writeUInt32LE(image.length, entry + 8)
+    header.writeUInt32LE(offset, entry + 12)
+    offset += image.length
+  }
+
+  return Buffer.concat([header, ...images])
+}
+
+const brand = {
+  BG: BRAND.paper,
+  FG: BRAND.ink,
+  LOGO: logo
+}
+const icons = [16, 32, 48, 180, 192, 512]
+const jobs: Job[] = [
+  {
+    template: 'og.html',
+    out: join(publicDirectory, 'og.png'),
+    width: 1200,
+    height: 630,
+    values: {
+      BG: BRAND.night,
+      FG: BRAND.sand,
+      DRAWING: createFigure(1200, 630)
+    }
+  },
+  // The same figure at twice the resolution for the README.
+  {
+    template: 'og.html',
+    out: join(root, 'docs', 'readme.png'),
+    width: 1200,
+    height: 630,
+    scale: 2,
+    values: {
+      BG: BRAND.night,
+      FG: BRAND.sand,
+      DRAWING: createFigure(1200, 630)
+    }
+  },
+  ...icons.map((size) => ({
+    template: 'icon.html',
+    out: join(root, '.icons', `icon-${size}.png`),
+    width: size,
+    height: size,
+    values: brand
+  })),
+  ...PROJECTS.items
+    .filter((project) => project.images.cover && project.images.social)
+    .map((project, index) => {
+      const figure = createProject(project, 1200, 630)
+
+      return {
+        template: 'project.html',
+        out: join(publicDirectory, project.images.social ?? ''),
+        width: 1200,
+        height: 630,
+        values: {
+          BG: BRAND.night,
+          FG: BRAND.sand,
+          LOGO: logo,
+          DRAWING: figure.backdrop,
+          OVERLAY: figure.overlay,
+          SHOT_X: String(figure.frame.x),
+          SHOT_Y: String(figure.frame.y),
+          SHOT_W: String(figure.frame.width),
+          NAME: escapeHtml(project.name),
+          // Long names get a smaller size so they fit the text column.
+          NAME_SIZE: String(project.name.length > 11 ? 68 : 88),
+          SUMMARY: escapeHtml(project.summary),
+          // Long summaries get a smaller size so they stay at three lines.
+          SUMMARY_SIZE: String(project.summary.length > 100 ? 22 : 24),
+          FIGURE: String(index + 1),
+          SLUG: escapeHtml(project.slug),
+          IMAGE: join(publicDirectory, project.images.cover?.src ?? '')
+        }
+      }
+    })
+]
+
+const browser = await chromium.launch()
+
+try {
+  for (const job of jobs) {
+    const base = readFileSync(join(social, 'base.html'), 'utf8')
+    let html = readFileSync(join(social, job.template), 'utf8').replace(
+      '{{BASE}}',
+      base
+    )
+    const values: Record<string, string> = {
+      ...job.values,
+      W: String(job.width),
+      H: String(job.height)
+    }
+
+    for (const [key, value] of Object.entries(values)) {
+      html = html.replaceAll(`{{${key}}}`, value)
+    }
+
+    const file = join(social, `.render-${job.template}`)
+
+    writeFileSync(file, html)
+
+    const page = await browser.newPage({
+      viewport: { width: job.width, height: job.height },
+      deviceScaleFactor: job.scale ?? 1
+    })
+
+    await page.goto(`file://${file}`)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(async () => {
+      await document.fonts.ready
+    })
+    mkdirSync(dirname(job.out), { recursive: true })
+    await page.screenshot({ path: job.out })
+    await page.close()
+    rmSync(file)
+    console.log(`wrote ${job.out.replace(`${root}/`, '')}`)
+  }
+} finally {
+  await browser.close()
+}
+
+const iconDirectory = join(root, '.icons')
+const read = (size: number) =>
+  readFileSync(join(iconDirectory, `icon-${size}.png`))
+
+writeFileSync(join(publicDirectory, 'apple-touch-icon.png'), read(180))
+writeFileSync(join(publicDirectory, 'icon-192.png'), read(192))
+writeFileSync(join(publicDirectory, 'icon-512.png'), read(512))
+writeFileSync(
+  join(publicDirectory, 'favicon.ico'),
+  createIco([read(16), read(32), read(48)], [16, 32, 48])
+)
+rmSync(iconDirectory, { recursive: true, force: true })
+console.log(
+  'wrote apple-touch-icon.png, icon-192.png, icon-512.png, favicon.ico'
+)

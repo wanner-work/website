@@ -34,7 +34,7 @@ export default function createReportStyles() {
     },
     labelAccent: {
       fontSize: 7,
-      color: REPORT_COLORS.mint,
+      color: REPORT_COLORS.ink,
       textTransform: 'uppercase',
       letterSpacing: 0.6,
       marginBottom: 4
@@ -53,14 +53,12 @@ export default function createReportStyles() {
     stat: {
       flexGrow: 1,
       flexBasis: 0,
-      borderRadius: 8,
       backgroundColor: REPORT_COLORS.surface,
       padding: 12
     },
     statAccent: {
       flexGrow: 1.4,
       flexBasis: 0,
-      borderRadius: 8,
       backgroundColor: ink,
       color: '#FFFFFF',
       padding: 12
@@ -96,7 +94,7 @@ export default function createReportStyles() {
       paddingVertical: 3,
       fontWeight: 600
     },
-    dot: { width: 6, height: 6, borderRadius: 3, marginRight: 6 },
+    dot: { width: 6, height: 6, marginRight: 6 },
     total: {
       flexDirection: 'row',
       justifyContent: 'flex-end',

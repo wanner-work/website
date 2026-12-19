@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- Merge the wanner.work website: the portfolio is served at `/`, prerendered
+  by Nitro through an SSR service, with a real 404 status and a sitemap.
+- Admin area at `/admin` with an app overview; Worktime moves to
+  `/admin/worktime`.
+- Worktime takes on the look of the website: beige and charcoal palette,
+  hairlines, square corners, muted project colours, a tab bar instead of the
+  icon rail.
+
 ## 0.1.0
 
 - Clients, projects with curated colours, archiving.

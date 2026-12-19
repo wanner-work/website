@@ -5,7 +5,7 @@
     "module": "ESNext",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
-    "allowImportingTsExtensions": false,
+    "allowImportingTsExtensions": true,
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
     "verbatimModuleSyntax": true,
@@ -21,10 +21,14 @@
   "include": [
     "src",
     "server",
+    "scripts",
     "react.d.ts",
+    "router.d.ts",
     "global.d.ts",
     "vite.config.ts",
     "nitro.config.ts",
-    "drizzle.config.ts"
+    "drizzle.config.ts",
+    "oxlint.config.ts",
+    "oxfmt.config.ts"
   ]
 }

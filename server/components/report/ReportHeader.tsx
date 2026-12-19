@@ -22,12 +22,8 @@ export default function ReportHeader({ data }: Props) {
     <>
       <View style={REPORT.header}>
         <View style={REPORT.brand}>
-          <Svg
-            width={30}
-            height={18}
-            viewBox={`0 0 ${LOGO.width} ${LOGO.height}`}
-          >
-            {LOGO.paths.map((path) => (
+          <Svg width={30} height={18} viewBox={LOGO.viewBox}>
+            {[LOGO.first, LOGO.second, LOGO.flag].map((path) => (
               <Path key={path} d={path} fill={REPORT_COLORS.ink} />
             ))}
           </Svg>

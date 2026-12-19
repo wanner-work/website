@@ -1,20 +1,28 @@
 import LOGO from '@/constants/LOGO'
-import cn from '@/methods/ui/cn'
 
 interface Props {
-  className?: string
+  fallen?: boolean
 }
 
-export default function Logo({ className }: Props) {
+export default function Logo({ fallen = false }: Props) {
   return (
     <svg
-      viewBox={`0 0 ${LOGO.width} ${LOGO.height}`}
-      aria-hidden
-      className={cn('fill-current', className)}
+      viewBox={LOGO.viewBox}
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+      className="block h-auto w-full"
     >
-      {LOGO.paths.map((path) => (
-        <path key={path} d={path} />
-      ))}
+      <path d={LOGO.first} />
+      <path d={LOGO.second} />
+      <path
+        d={LOGO.flag}
+        className={
+          fallen
+            ? 'origin-center translate-x-6 translate-y-72 rotate-12 transform-fill'
+            : undefined
+        }
+      />
     </svg>
   )
 }

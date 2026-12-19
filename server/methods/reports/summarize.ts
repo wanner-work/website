@@ -1,7 +1,7 @@
 import { TZDate } from '@date-fns/tz'
 import { format } from 'date-fns'
-import TIME from '@/constants/TIME'
-import type Bucket from '@/types/Bucket'
+import TIME from '@/constants/worktime/TIME'
+import type Bucket from '@/types/worktime/Bucket'
 import type Entry from '../../types/Entry'
 import getBuckets from './getBuckets'
 

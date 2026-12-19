@@ -1,7 +1,7 @@
 import { Text, View } from '@react-pdf/renderer'
-import PALETTE from '@/constants/PALETTE'
-import formatDate from '@/methods/format/formatDate'
-import formatDuration from '@/methods/format/formatDuration'
+import PALETTE from '@/constants/worktime/PALETTE'
+import formatDate from '@/methods/worktime/format/formatDate'
+import formatDuration from '@/methods/worktime/format/formatDuration'
 import createReportStyles from '../../methods/reports/createReportStyles'
 import type Entry from '../../types/Entry'
 

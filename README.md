@@ -1,67 +1,65 @@
-# worktime · wanner.work
+![wanner.work: Sharp edges, solid core.](docs/readme.png)
 
-Persönliche Zeiterfassung: Kunden und Projekte anlegen, Zeit per Timer oder
-nachträglich erfassen, auswerten und als gebrandeten PDF-Rapport exportieren.
-Alles ist auch als MCP-Server für Agents erreichbar.
+# wanner.work
 
-Läuft lokal, ohne Authentifizierung.
+The portfolio of Jonas Wanner at [wanner.work](https://wanner.work) and the
+admin apps behind it, in one app.
+
+- **Website (`/`):** the logo drawn as a construction figure, the projects
+  Hub, Rotion, Notion for React, Rules and FEG Gossau, each with its own page.
+  Every page is prerendered to HTML with its own meta tags, then hydrated.
+- **Admin (`/admin`):** an overview of the apps. For now there is one,
+  **Worktime**, and there is no sign-in yet.
+- **Worktime (`/admin/worktime`):** time tracking (German UI). Clients →
+  projects → entries, a timer, manual entries with overlap warnings, rounding,
+  split at midnight, reports with a branded PDF, and all of it as an MCP
+  server for agents.
 
 ## Stack
 
 - [vite-starter](https://github.com/wanner-work/vite-starter): Vite 8,
   React 19 (TanStack Redact), TanStack Router, Tailwind v4, oxlint, oxfmt
-- [Nitro](https://nitro.build) v3 als Vite-Plugin fürs Backend (`server/`)
-- [oRPC](https://orpc.dev) v2 (Beta): RPC unter `/rpc`, typisierter Client
-  mit TanStack Query
-- [MCP](https://modelcontextprotocol.io): dieselben oRPC-Prozeduren als Tools
-  unter `/mcp` (Streamable HTTP, `@orpc/mcp`)
+- [Nitro](https://nitro.build) v3 as a Vite plugin: API, SSR service for the
+  website pages and prerendering
+- [oRPC](https://orpc.dev) v2 (beta): RPC on `/rpc`, typed client with
+  TanStack Query, the same procedures as MCP tools on `/mcp`
 - Postgres 17 in Docker, [Drizzle ORM](https://orm.drizzle.team)
-- PDF-Rapport mit [@react-pdf/renderer](https://react-pdf.org)
-- Interaktions-Sounds mit [ruido](https://ruido.ana.sh)
+- PDF reports with [@react-pdf/renderer](https://react-pdf.org), sounds with
+  [ruido](https://ruido.ana.sh)
 
-## Loslegen
+## Development
 
 ```sh
 pnpm install
-pnpm db:up        # Postgres auf 127.0.0.1:54310
-pnpm dev          # App auf http://localhost:4310
+pnpm db:up        # Postgres on 127.0.0.1:54310 (only needed for /admin)
+pnpm dev          # http://localhost:4310
 ```
 
-Migrationen laufen beim Start des Servers automatisch. Manuell:
-`pnpm db:migrate`. Nach Schemaänderungen in `server/database/schema/`:
-`pnpm db:generate`.
+Migrations run when the server starts. After schema changes in
+`server/database/schema/`: `pnpm db:generate`.
 
-| Script           | Zweck                                       |
-| ---------------- | ------------------------------------------- |
-| `pnpm dev`       | Dev-Server (App + API + MCP) auf Port 4310  |
-| `pnpm build`     | Produktions-Build nach `.output/`           |
-| `pnpm start`     | Build starten (`node .output/server/...`)   |
-| `pnpm db:up`     | Datenbank-Container starten                 |
-| `pnpm db:down`   | Datenbank-Container stoppen (Daten bleiben) |
-| `pnpm db:studio` | Drizzle Studio                              |
-| `pnpm typecheck` | TypeScript                                  |
-| `pnpm lint`      | oxlint                                      |
-| `pnpm format`    | oxfmt                                       |
+| Script           | Purpose                                                 |
+| ---------------- | ------------------------------------------------------- |
+| `pnpm dev`       | Dev server (website, admin, API, MCP) on port 4310      |
+| `pnpm build`     | Production build with prerendered pages into `.output/` |
+| `pnpm start`     | Run the build (`node .output/server/index.mjs`)         |
+| `pnpm images`    | Social images, icons and `docs/readme.png` (playwright) |
+| `pnpm screens`   | Review screenshots and hydration check (after a build)  |
+| `pnpm db:up`     | Start the database container                            |
+| `pnpm db:down`   | Stop the database container (data stays)                |
+| `pnpm db:studio` | Drizzle Studio                                          |
+| `pnpm typecheck` | TypeScript                                              |
+| `pnpm lint`      | oxlint                                                  |
+| `pnpm format`    | oxfmt                                                   |
 
-## Funktionen
-
-- **Kunden → Projekte → Einträge.** Projekte haben eine Farbe aus einer
-  kuratierten Palette. Archivierte Kunden und Projekte verschwinden aus der
-  Auswahl, bleiben aber in Auswertungen. Gelöscht werden kann nur, was leer
-  ist.
-- **Timer.** Es läuft immer höchstens einer; ein neuer Start stoppt den
-  laufenden. Die Laufzeit steht im Browser-Tab.
-- **Nachtragen** von abgeschlossenen Zeitblöcken (Von–Bis), mit
-  Live-Warnung bei Überschneidungen.
-- **Rundung** (aus, 5, 10, 15 Minuten; kaufmännisch, auf, ab) beim Speichern.
-- **Mitternacht:** Einträge über Mitternacht (Europe/Zurich) werden geteilt,
-  damit jeder Eintrag genau einem Tag gehört.
-- **Auswertung** nach Woche, Monat, Jahr oder freiem Zeitraum, gefiltert nach
-  Kunde und Projekten, mit Verlauf, Verteilung und PDF-Rapport.
+Projects of the website live in `src/constants/PROJECTS.ts`, their
+screenshots in `public/projects/<slug>/`. Apps of the admin live in
+`src/constants/APPS.ts`. See [AGENTS.md](AGENTS.md) for the structure and
+conventions.
 
 ## MCP
 
-Endpoint: `http://localhost:4310/mcp` (nur von localhost erreichbar).
+Endpoint: `http://localhost:4310/mcp` (localhost only).
 
 OpenCode (`opencode.json`):
 
@@ -81,6 +79,10 @@ Claude Code:
 claude mcp add --transport http worktime http://localhost:4310/mcp
 ```
 
-Tools heissen nach dem Router-Pfad, z. B. `timer_start`, `entries_create`,
-`reports_summary`, `reports_pdf`. Lesende Tools sind als `readOnly`,
-löschende als `destructive` markiert.
+Tools are named after the router path, e.g. `timer_start`, `entries_create`,
+`reports_summary`, `reports_pdf`.
+
+## License
+
+[MIT](LICENSE). The wanner.work logo and the project screenshots are not
+covered by the license.

@@ -1,7 +1,7 @@
 import { openapi } from '@orpc/openapi'
 import { ORPCError, os } from '@orpc/server'
 import * as z from 'zod'
-import formatDate from '@/methods/format/formatDate'
+import formatDate from '@/methods/worktime/format/formatDate'
 import database from '../../database/database'
 import findClients from '../../methods/clients/findClients'
 import findEntries from '../../methods/entries/findEntries'

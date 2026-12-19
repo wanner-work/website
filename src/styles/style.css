@@ -4,65 +4,41 @@
 
 :root {
   color-scheme: light dark;
-  --backdrop: #d9dfdb;
-  --glow: #9fc3ad;
-  --panel: #f5f7f5;
-  --card: #ffffff;
-  --raised: #eef1ee;
-  --line: #e0e5e1;
-  --foreground: #0d110f;
-  --muted: #5b645f;
-  --faint: #9aa29d;
-  --inverse: #0d110f;
-  --inverse-foreground: #ffffff;
-  --accent: #7cf29a;
-  --accent-strong: #2fbf71;
-  --accent-ink: #138a42;
-  --accent-foreground: #05130a;
-  --danger: #d93d42;
-  --warning: #b7791f;
-  --bar: #d3d9d5;
+  --background: #ede7da;
+  --foreground: #2b2927;
+  --muted: #625b52;
+  --faint: #978e80;
+  --line: #d8cfbd;
+  --surface: #e6dfcf;
+  --bar: #d8cfbd;
+  --danger: #a3402c;
+  --warning: #8f6a1c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --backdrop: #040504;
-    --glow: #58775f;
-    --panel: #0b0d0c;
-    --card: #111413;
-    --raised: #191d1b;
-    --line: #1e2321;
-    --foreground: #f2f5f3;
-    --muted: #8b948f;
-    --faint: #555d58;
-    --inverse: #ffffff;
-    --inverse-foreground: #0b0d0c;
-    --accent-ink: #7cf29a;
-    --danger: #ff6b6b;
-    --warning: #f2c14e;
-    --bar: #2a302d;
+    --background: #1d1b1a;
+    --foreground: #ece4d2;
+    --muted: #a59c8d;
+    --faint: #6f675d;
+    --line: #34312d;
+    --surface: #242220;
+    --bar: #3a3632;
+    --danger: #e0806a;
+    --warning: #d6b264;
   }
 }
 
 @theme inline {
-  --color-backdrop: var(--backdrop);
-  --color-glow: var(--glow);
-  --color-panel: var(--panel);
-  --color-card: var(--card);
-  --color-raised: var(--raised);
-  --color-line: var(--line);
+  --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
-  --color-inverse: var(--inverse);
-  --color-inverse-foreground: var(--inverse-foreground);
-  --color-accent: var(--accent);
-  --color-accent-strong: var(--accent-strong);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-bar: var(--bar);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
-  --color-bar: var(--bar);
 }
 
 @theme {
@@ -70,44 +46,76 @@
   --font-mono:
     'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Mirrors src/constants/PALETTE.ts. */
-  --color-project-mint: #7cf29a;
-  --color-project-emerald: #2fbf71;
-  --color-project-teal: #2bb5a6;
-  --color-project-sky: #5ab4f0;
-  --color-project-indigo: #8c8cf5;
-  --color-project-violet: #b57cf2;
-  --color-project-rose: #f27ca4;
-  --color-project-coral: #f2917c;
-  --color-project-amber: #f2c14e;
-  --color-project-sand: #d9c9a3;
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.125rem;
+  --text-meta--letter-spacing: 0.01em;
+  --text-note: 0.6875rem;
+  --text-note--line-height: 1rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.375rem;
+  --text-lead--line-height: 1.35;
+  --text-lead--letter-spacing: -0.02em;
+  --text-copy: 1.0625rem;
+  --text-copy--line-height: 1.65;
+  --text-statement: 2rem;
+  --text-statement--line-height: 1.15;
+  --text-statement--letter-spacing: -0.03em;
+  --text-title: 4.5rem;
+  --text-title--line-height: 0.95;
+  --text-title--letter-spacing: -0.05em;
+  --text-display: 2.75rem;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.045em;
 
-  --radius-shell: 2.25rem;
-  --radius-card: 1.25rem;
+  --breakpoint-wide: 74rem;
+
+  --container-page: 72rem;
+  --container-prose: 34rem;
+
+  --aspect-hero: 16 / 9;
+  --aspect-portrait: 4 / 5;
+  --aspect-card: 8 / 5;
+  --aspect-phone: 1170 / 2532;
+
+  --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-rise: rise 900ms 500ms var(--ease-glide) both;
+  --animate-rise-late: rise 900ms 700ms var(--ease-glide) both;
+  --animate-draw: draw 1400ms var(--ease-snap) both;
+  --animate-fill: fill 1000ms var(--ease-snap) both;
+  --animate-fade: fade 800ms var(--ease-glide) both;
+
+  /* Worktime. Project colours mirror src/constants/worktime/PALETTE.ts:
+     muted, earthy tones that sit on the beige and the charcoal. */
+  --color-project-mint: #8aa58f;
+  --color-project-emerald: #5f8068;
+  --color-project-teal: #5c8984;
+  --color-project-sky: #7894ab;
+  --color-project-indigo: #7d7ea4;
+  --color-project-violet: #957f9f;
+  --color-project-rose: #b2828b;
+  --color-project-coral: #c0876a;
+  --color-project-amber: #c2a05a;
+  --color-project-sand: #b3a385;
 
   --text-hero: 4.5rem;
   --text-hero--line-height: 1;
-  --text-hero--letter-spacing: -0.04em;
+  --text-hero--letter-spacing: -0.05em;
   --text-figure: 2.75rem;
   --text-figure--line-height: 1;
-  --text-figure--letter-spacing: -0.035em;
-  --text-note: 0.6875rem;
-  --text-note--line-height: 1rem;
+  --text-figure--letter-spacing: -0.045em;
 
-  --spacing-rail: 5.5rem;
-  --spacing-rail-wide: 13rem;
   --spacing-chart: 15rem;
   --spacing-ring: 17rem;
   --spacing-dialog: 34rem;
-  --spacing-page: 96rem;
 
-  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --animate-rise: rise 500ms var(--ease-glide) both;
+  --animate-enter: enter 500ms var(--ease-glide) both;
   --animate-grow: grow 700ms var(--ease-glide) both;
   --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
 
-  @keyframes rise {
+  @keyframes enter {
     from {
       opacity: 0;
       transform: translateY(0.5rem);
@@ -125,9 +133,131 @@
       opacity: 0.35;
     }
   }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* For strokes with pathLength="1". */
+  @keyframes draw {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Fills a shape from its top edge down, along its own slant. */
+  @keyframes fill {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
-/* Dynamic values set as custom properties on the element. */
+/* A photographed screen: perspective and a soft falloff outside the focal band.
+   A masked copy adds depth of field without changing the original assets. */
+@utility photo-plane {
+  transform: perspective(1100px) rotateX(8deg) rotateY(-26deg) rotateZ(2deg);
+  transform-origin: 40% 35%;
+  box-shadow:
+    0 2px 3px color-mix(in srgb, var(--foreground) 12%, transparent),
+    12px 28px 42px -14px color-mix(in srgb, var(--foreground) 24%, transparent);
+}
+
+@utility photo-plane-focus {
+  transform: perspective(1100px) rotateX(3deg) rotateY(-9deg) rotateZ(1deg)
+    translateY(-0.5rem);
+}
+
+@utility photo-focus {
+  mask-image: linear-gradient(
+    105deg,
+    transparent 0%,
+    black 32%,
+    black 52%,
+    transparent 92%
+  );
+}
+
+/* The flag of the logo, used as a corner marker. */
+@utility clip-flag {
+  clip-path: polygon(0 0, 100% 0, 50.93% 100%, 52.53% 30.12%);
+}
+
+@utility clip-slash-out {
+  clip-path: polygon(-6rem 0, -6rem 0, 0 100%, -6rem 100%);
+}
+
+@utility clip-slash-in {
+  clip-path: polygon(-6rem 0, 100% 0, calc(100% + 6rem) 100%, -6rem 100%);
+}
+
+/* Hairlines at atan(2) ≈ 63°, the angle of the slashes in the logo. */
+@utility hatch {
+  background-color: currentColor;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='20'%3E%3Cpath d='M-10 0L0 20M0 0L10 20M10 0L20 20' stroke='black' stroke-width='1'/%3E%3C/svg%3E");
+  mask-size: 10px 20px;
+}
+
+@utility animation-delay-* {
+  animation-delay: calc(--value(integer) * 1ms);
+}
+
+/* SVG presentation properties as utilities. The prerender renderer does not
+   map their camelCase JSX attributes, so they are set through CSS. */
+@utility hairline {
+  vector-effect: non-scaling-stroke;
+}
+
+@utility crisp {
+  shape-rendering: crispEdges;
+}
+
+@utility anchor-middle {
+  text-anchor: middle;
+}
+
+@utility baseline-central {
+  dominant-baseline: central;
+}
+
+@utility stop-current {
+  stop-color: currentColor;
+}
+
+@utility stop-clear {
+  stop-opacity: 0;
+}
+
+/* A halo in the page colour behind small labels that sit on hairlines. */
+@utility halo {
+  paint-order: stroke;
+  stroke: var(--background);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* Worktime: dynamic values set as custom properties on the element. */
 @utility h-bar {
   height: var(--bar-height, 0%);
 }
@@ -140,11 +270,11 @@
   bottom: var(--average, 0%);
 }
 
-/* The dense vertical hairlines behind the reference chart. */
+/* Dense vertical hairlines behind the history chart. */
 @utility bg-stripes {
   background-image: repeating-linear-gradient(
     90deg,
-    var(--bar) 0 1px,
+    var(--line) 0 1px,
     transparent 1px 7px
   );
   mask-image: linear-gradient(to top, black 10%, transparent 90%);
@@ -152,37 +282,28 @@
 
 @layer base {
   html {
-    @apply bg-backdrop text-foreground font-sans antialiased;
-    font-feature-settings: 'tnum' 1;
-  }
-
-  body {
-    min-height: 100dvh;
-    background:
-      radial-gradient(
-        60rem 30rem at 85% -10%,
-        color-mix(in oklab, var(--glow) 55%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        50rem 30rem at 0% 110%,
-        color-mix(in oklab, var(--glow) 45%, transparent),
-        transparent 70%
-      ),
-      var(--backdrop);
-    background-attachment: fixed;
+    @apply bg-background font-sans text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {
-    @apply bg-accent text-accent-foreground;
+    background-color: var(--foreground);
+    color: var(--background);
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  img {
+    -webkit-user-drag: none;
   }
 
   dialog::backdrop {
-    @apply bg-backdrop/70 backdrop-blur-sm;
+    background-color: color-mix(in srgb, var(--background) 75%, transparent);
   }
 
   input[type='date']::-webkit-calendar-picker-indicator,
@@ -195,5 +316,61 @@
     input[type='time']::-webkit-calendar-picker-indicator {
       filter: invert(1);
     }
+  }
+}
+
+/* Scroll reveals, set up by useReveal for elements below the fold. */
+
+[data-reveal-state] {
+  transition:
+    opacity 700ms var(--ease-glide),
+    transform 900ms var(--ease-glide),
+    clip-path 1100ms var(--ease-snap);
+}
+
+[data-reveal-step='1'] {
+  transition-delay: 80ms;
+}
+
+[data-reveal-step='2'] {
+  transition-delay: 160ms;
+}
+
+[data-reveal-step='3'] {
+  transition-delay: 240ms;
+}
+
+[data-reveal-step='4'] {
+  transition-delay: 320ms;
+}
+
+[data-reveal-step='5'] {
+  transition-delay: 400ms;
+}
+
+[data-reveal='rise'][data-reveal-state='hidden'] {
+  opacity: 0;
+  transform: translateY(1.25rem);
+}
+
+[data-reveal='wipe'][data-reveal-state='hidden'] {
+  clip-path: polygon(-40% 0, -40% 0, 0% 100%, -40% 100%);
+}
+
+[data-reveal='wipe'][data-reveal-state='shown'] {
+  clip-path: polygon(-40% 0, 100% 0, 140% 100%, -40% 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal-state] {
+    transition: none;
+  }
+}
+
+/* On touch screens the dimension line and angle of an edge only show while
+   the cursor of the intro or the tidy-up plays. */
+@media (pointer: coarse) {
+  section:not([data-intro], [data-tidy]) .hero-measure {
+    display: none;
   }
 }

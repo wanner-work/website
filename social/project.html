@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    {{BASE}}
+    <style>
+      .text {
+        position: absolute;
+        left: 64px;
+        top: 60px;
+        width: 480px;
+      }
+      h1 {
+        font-size: {{NAME_SIZE}}px;
+        font-weight: 560;
+        letter-spacing: -0.045em;
+        line-height: 0.98;
+      }
+      p {
+        margin-top: 28px;
+        font-size: {{SUMMARY_SIZE}}px;
+        line-height: 1.38;
+        letter-spacing: -0.015em;
+        color: color-mix(in srgb, {{FG}} 70%, {{BG}});
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+      }
+      .word {
+        position: absolute;
+        left: 64px;
+        bottom: 58px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 30px;
+        font-weight: 560;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      /* Small labels in the style of the hero: .label in the HTML, .note on
+         the hairlines of the drawing with a halo in the page colour. */
+      .label {
+        position: absolute;
+        right: 56px;
+        top: 44px;
+        font-family: 'Geist Mono', monospace;
+        font-size: 15px;
+        letter-spacing: 0.01em;
+        font-variant-numeric: tabular-nums;
+        color: color-mix(in srgb, {{FG}} 62%, {{BG}});
+      }
+      .strong {
+        color: {{FG}};
+      }
+      .note {
+        font-family: 'Geist Mono', monospace;
+        font-size: 15px;
+        letter-spacing: 0.01em;
+        font-variant-numeric: tabular-nums;
+        fill: color-mix(in srgb, {{FG}} 62%, {{BG}});
+        stroke: {{BG}};
+        stroke-width: 6px;
+        stroke-linejoin: round;
+        paint-order: stroke;
+      }
+      .word .mark {
+        width: 44px;
+        fill: currentColor;
+      }
+      .shot {
+        position: absolute;
+        left: {{SHOT_X}}px;
+        top: {{SHOT_Y}}px;
+        width: {{SHOT_W}}px;
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    {{DRAWING}}
+    <div class="shot"><img src="{{IMAGE}}" /></div>
+    {{OVERLAY}}
+    <div class="text">
+      <h1>{{NAME}}</h1>
+      <p>{{SUMMARY}}</p>
+    </div>
+    <div class="word">{{LOGO}}wanner.work</div>
+    <div class="label">
+      <span class="strong">Fig. {{FIGURE}}</span> Project, {{SLUG}}
+    </div>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-import type RoundingMode from '@/types/RoundingMode'
+import type RoundingMode from '@/types/worktime/RoundingMode'
 
 interface Options {
   minutes: number

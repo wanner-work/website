@@ -7,8 +7,8 @@ import {
   startOfHour,
   startOfMonth
 } from 'date-fns'
-import TIME from '@/constants/TIME'
-import type Bucket from '@/types/Bucket'
+import TIME from '@/constants/worktime/TIME'
+import type Bucket from '@/types/worktime/Bucket'
 
 const steps = {
   hour: { start: startOfHour, add: addHours },

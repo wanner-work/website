@@ -1,5 +1,5 @@
 import { index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
-import type ProjectColor from '@/types/ProjectColor'
+import type ProjectColor from '@/types/worktime/ProjectColor'
 import clients from './clients'
 
 const projects = pgTable(

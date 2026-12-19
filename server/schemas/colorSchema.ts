@@ -1,6 +1,6 @@
 import * as z from 'zod'
-import PALETTE from '@/constants/PALETTE'
-import type ProjectColor from '@/types/ProjectColor'
+import PALETTE from '@/constants/worktime/PALETTE'
+import type ProjectColor from '@/types/worktime/ProjectColor'
 
 const colorSchema = z
   .enum(Object.keys(PALETTE) as [ProjectColor, ...ProjectColor[]])

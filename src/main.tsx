@@ -1,31 +1,25 @@
-import { QueryClientProvider } from '@tanstack/react-query'
-import { createRouter, RouterProvider } from '@tanstack/react-router'
+import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import queryClient from './api/queryClient'
-import ToastProvider from './components/toast/ToastProvider'
-import applySoundSettings from './methods/sound/applySoundSettings'
-import loadSoundSettings from './methods/sound/loadSoundSettings'
-import { routeTree } from './routeTree.gen'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import createApplicationRouter from '@/methods/routing/createApplicationRouter'
 
 import './styles/style.css'
 
-const router = createRouter({ routeTree, defaultPreload: 'intent' })
-
-declare module '@tanstack/react-router' {
-  interface Register {
-    router: typeof router
-  }
-}
-
-applySoundSettings(loadSoundSettings())
-
-createRoot(document.getElementById('root')!).render(
+const router = createApplicationRouter()
+const root = document.getElementById('root')!
+const application = (
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        <RouterProvider router={router} />
-      </ToastProvider>
-    </QueryClientProvider>
+    <RouterProvider router={router} />
   </StrictMode>
 )
+
+await router.load()
+
+if (root.firstElementChild) {
+  // The page was rendered on the server (src/entry-server.tsx). Mark the
+  // router as server-rendered so it renders the same tree as the server did.
+  router.ssr = { manifest: undefined }
+  hydrateRoot(root, application)
+} else {
+  createRoot(root).render(application)
+}

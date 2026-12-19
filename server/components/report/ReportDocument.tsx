@@ -1,5 +1,5 @@
 import { Document, Page, Text, View } from '@react-pdf/renderer'
-import formatDate from '@/methods/format/formatDate'
+import formatDate from '@/methods/worktime/format/formatDate'
 import type ReportData from '../../interfaces/ReportData'
 import createReportStyles from '../../methods/reports/createReportStyles'
 import ReportEntries from './ReportEntries'

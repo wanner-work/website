@@ -1,24 +1,35 @@
 <!doctype html>
-<html lang="de-CH">
+<html lang="en">
   <head>
+    <script server>
+      // Nitro renders this template for every page request (and while
+      // prerendering). src/entry-server.tsx returns the markup and head tags of
+      // the website pages; for /admin it returns an empty shell for the client.
+      const page = await (await fetchService('ssr', $REQUEST)).json()
+      $RESPONSE.status = page.status
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <meta
       name="theme-color"
-      content="#050605"
-      media="(prefers-color-scheme: dark)"
+      media="(prefers-color-scheme: light)"
+      content="#ede7da"
     />
     <meta
       name="theme-color"
-      content="#dfe4e0"
-      media="(prefers-color-scheme: light)"
+      media="(prefers-color-scheme: dark)"
+      content="#1d1b1a"
     />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>worktime · wanner.work</title>
+    <meta name="author" content="Jonas Wanner" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    {{{ page.head }}}
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">{{{ page.html }}}</div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

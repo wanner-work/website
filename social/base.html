@@ -1,0 +1,45 @@
+<style>
+  @font-face {
+    font-family: 'Geist';
+    src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')
+      format('woff2');
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: 'Geist Mono';
+    src: url('../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2')
+      format('woff2');
+    font-weight: 100 900;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  html,
+  body {
+    width: {{W}}px;
+    height: {{H}}px;
+    overflow: hidden;
+    background: {{BG}};
+    color: {{FG}};
+    font-family: 'Geist', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  .mono {
+    font-family: 'Geist Mono', monospace;
+  }
+  .mark {
+    display: block;
+    fill: currentColor;
+  }
+  .drawing {
+    position: absolute;
+    inset: 0;
+    color: {{FG}};
+  }
+  .drawing line,
+  .drawing path {
+    vector-effect: non-scaling-stroke;
+  }
+</style>

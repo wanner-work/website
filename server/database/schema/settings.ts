@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { check, integer, pgTable, text } from 'drizzle-orm/pg-core'
-import type RoundingMode from '@/types/RoundingMode'
+import type RoundingMode from '@/types/worktime/RoundingMode'
 
 // A single row (id 1) with the preferences of the one user.
 const settings = pgTable(

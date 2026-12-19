@@ -1,12 +1,15 @@
 {
-  "name": "worktime",
-  "version": "0.1.0",
+  "name": "wanner-work",
+  "version": "0.2.0",
   "private": true,
+  "description": "wanner.work: the website of Jonas Wanner and the admin apps behind it.",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "images": "node scripts/images.ts",
+    "screens": "node scripts/screens.ts",
     "typecheck": "tsrs --noEmit --fast",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
@@ -60,6 +63,7 @@
     "oxc-transform-react": "^0.156.0",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
+    "playwright": "1.65.1",
     "tailwindcss": "^4.3.5",
     "tsrs": "7.1.0-rc.1",
     "vite": "8.4.1"

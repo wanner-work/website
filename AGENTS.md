@@ -13,23 +13,116 @@ one line, `type(scope)?: description` in lowercase English imperative, e.g.
 
 ## Project
 
-Personal time tracking of Jonas Wanner, branded wanner.work, running locally
-without authentication. UI language is German (de-CH, Swiss spelling without
-"ß"); all day boundaries are in `Europe/Zurich` (`src/constants/TIME.ts`).
+wanner.work in one app: the public website of Jonas Wanner at `/` and the
+admin apps at `/admin`. React 19 (TanStack Redact runtime), TanStack Router
+with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
+
+- `/` and `/projects/$slug` are the website (English). Their routes live
+  under the pathless layout `src/routes/_site/` (frame: `Application`).
+- `/admin` is the app overview (English), `/admin/worktime/*` the time
+  tracking (German, de-CH, Swiss spelling without "ß"). The admin renders on
+  the client only and has no authentication yet. Apps are listed in
+  `src/constants/APPS.ts`.
+- One look for everything: the calm palette of the website, derived from the
+  logo (beige, paper, warm charcoal, ink). Theme tokens in
+  `src/styles/style.css`: `background`, `foreground`, `muted`, `faint`,
+  `line`, `surface`, plus `bar`, `danger` and `warning` for Worktime. No
+  accent or saturated colours, square corners, hairlines instead of shadows.
+  The only per-item colours are the muted project colours of Worktime
+  (`src/constants/worktime/PALETTE.ts`, mirrored as `--color-project-*` and
+  in `PALETTE_CLASSES.ts`).
+- Worktime code lives in `worktime/` domain folders of every kind
+  (`src/components/worktime/`, `src/hooks/worktime/`, ...). Website code uses
+  the other domain folders (`hero`, `home`, `projects`, `brand`, `meta`, ...).
+
+## Rendering
+
+- `index.html` is the Nitro renderer template. Its `<script server>` block
+  calls the `ssr` service (`src/entry-server.tsx`, registered in
+  `nitro.config.ts`) for every page request and puts `head` and `html` into
+  the page; the response status comes from the service too (404 for unknown
+  paths).
+- The service renders website pages with the router and
+  `getPageMeta`/`renderHead`. For `/admin` it returns an empty root with a
+  `noindex` head; `src/main.tsx` hydrates when the root has markup and renders
+  from scratch otherwise.
+- `pnpm build` prerenders `/`, `/sitemap.xml` and every page linked from them
+  (`prerender` in `nitro.config.ts`). Every new website route must be listed
+  in `src/methods/meta/getStaticPaths.ts` (sitemap) and get meta in
+  `getPageMeta.ts`.
+- Hydration must keep the server DOM: no render output that differs between
+  server and client on website pages (no `useId`, `Date`, `window` or inline
+  `style` during render). SVG presentation attributes with camelCase names
+  (`vectorEffect`, `textAnchor`, `stopColor`, ...) are not mapped by the
+  server renderer and break hydration: use the utilities in `style.css`
+  (`hairline`, `anchor-middle`, `baseline-central`, `crisp`, `stop-current`,
+  `stop-clear`) instead. `pnpm screens` reports kept nodes per route.
+- The `ssr` environment bundles every dependency (`noExternal` in
+  `vite.config.ts`) so the router renders through the redact runtime.
+
+## Website
+
+- Projects live in `src/constants/PROJECTS.ts`; every project frame uses
+  `bg-surface` with hairlines. `src/constants/BRAND.ts` holds the two logo
+  colours for the social images. Screenshots: `public/projects/<slug>/*.webp`,
+  brand files: `public/brand/`.
+- The home hero is a construction drawing of the logo
+  (`src/components/hero/`). Geometry comes from `src/constants/LOGO.ts`
+  (paths, corner points, reach of the lines, touch tour) and
+  `src/methods/brand/`. `HeroDrawing` is static SVG in logo units animated
+  with CSS only; `HeroAnnotations` is empty markup in hero pixels that
+  `src/hooks/brand/useConstruction.ts` fills after mount (pointer
+  measurements, shape slide, touch tour).
+- Hero intro: `HeroDrawing` renders the logo with `LOGO.intro` (the flag tip
+  at 845, 265, the same corner as the social image) dragged out, on the
+  server and the client. After the CSS fill has finished, `useConstruction`
+  plays a cursor (in `HeroAnnotations`) that drags it home with the real
+  drag guides; frames in `src/methods/brand/getCursorFrame.ts`, timing and
+  curves in `src/constants/MOTION.ts` (keep curves in sync with `--ease-*`).
+  The step is on the section as `data-intro` while it runs. It always plays
+  to the end: corners can't be grabbed, nudged or focused meanwhile; reduced
+  motion starts original; the touch tour starts after it.
+- Tidy-up: when the logo is left deformed and no corner moved for
+  `MOTION.tidy.delay` (counted from the release), the same cursor drags the
+  moved corners home one by one (order and pace in
+  `src/methods/brand/getTidyMoves.ts`), with `data-tidy` on the section.
+  The corner it is busy with gets `data-busy` and `aria-disabled` and can't
+  be grabbed, nudged or double clicked; all others stay the visitor's. Moving
+  one of them doesn't stop the cursor: it finishes its move and lets go of
+  its corner, and only then waits there while a corner is held (or until
+  `MOTION.tidy.wake` after the last arrow key, or the tween of a double click
+  is over). It goes on right away after that, and at the end of every move
+  tidies whatever is out of place by then, the moved corners too. While the
+  visitor drags or nudges, the guides and readout are theirs; the cursor's
+  come back after. The reset button is hidden meanwhile. Hovering is ignored
+  and the hover guides wait until it is over. It never runs with reduced
+  motion, during the intro or a drag; it pauses while the hero is out of
+  sight. The touch tour pauses meanwhile.
+- `pnpm images` renders `public/og.png`, `public/og/<slug>.png` and the icons
+  from `social/*.html` with playwright. Run it after changing projects or the
+  logo, and commit the output.
+- `pnpm screens` writes review screenshots to `.screens/` (needs a build; it
+  starts `.output/server/index.mjs`), including the hero mid draw-in, under
+  the cursor, in dark mode and on a phone, and checks hydration.
+
+## Worktime
 
 - Data model: clients → projects → entries. An entry without `endedAt` is the
-  running timer; a partial unique index allows only one.
+  running timer; a partial unique index allows only one. All day boundaries
+  are in `Europe/Zurich` (`src/constants/worktime/TIME.ts`).
 - Every write that stores time goes through
   `server/methods/entries/storeInterval.ts`: it rounds the duration
   (settings), splits at midnight and returns overlapping entries.
-- Look: the dark dashboard reference with a mint accent (`--accent`), light
-  and dark theme by system preference. Theme tokens live in
-  `src/styles/style.css`; project colours are the curated palette in
-  `src/constants/PALETTE.ts`, mirrored as `--color-project-*` tokens and as
-  class names in `src/constants/PALETTE_CLASSES.ts`.
-- Sounds: ruido. `useBind()` in the shell plays the cue in `data-ruido` on
+- Frame: `AdminLayout` (admin header with breadcrumb and the running timer,
+  query client, toasts) → `Shell` (tab bar, sounds, timer in the tab title).
+- Sounds: ruido. `useBind()` in `Shell` plays the cue in `data-ruido` on
   buttons and inputs; outcomes (`success`, `warning`, `error`) are played by
   toasts. Preferences are per browser (`useSoundSettings`).
+- `src/api/` holds the oRPC client (`client.ts`), the TanStack Query utils
+  (`orpc.ts`) and the query client. It is the one folder outside the
+  CODESTYLE kinds: module instances, not constants or methods.
+- Response types come from the router: `src/types/worktime/Outputs.ts` and
+  the item types next to it.
 
 ## Server
 
@@ -37,7 +130,8 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
 
 - `server/routes/rpc/[...path].ts` serves the oRPC router over RPC,
   `server/routes/mcp.ts` the same router as MCP tools (`@orpc/mcp`,
-  Streamable HTTP, localhost only).
+  Streamable HTTP, localhost only), `server/routes/sitemap.xml.ts` the
+  sitemap of the website.
 - `server/router.ts` assembles the procedures in `server/procedures/`, one
   per file. Every procedure has `openapi()` meta (method, summary,
   description) and zod input/output schemas: they become the MCP tool
@@ -50,31 +144,27 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
   `server/database/migrations/` and applied on server start
   (`server/plugins/migrate.ts`). Never edit generated migrations.
 - The PDF report is rendered with react-pdf (`server/components/report/`,
-  styles in `server/methods/reports/createReportStyles.ts`). It has no CSS,
-  so `shadcn/no-inline-styles` is off for that folder only.
+  styles in `server/methods/reports/createReportStyles.ts`, colours in
+  `server/constants/REPORT_COLORS.ts`). It has no CSS, so
+  `shadcn/no-inline-styles` is off for that folder only. react-pdf stays an
+  external, traced package (`traceDeps`), because pdfkit reads its fonts from
+  its package directory.
 - Shared code (constants, types, formatting) lives in `src/` and is imported
   by the server through `@/`.
 
-## Client
-
-- `src/api/` holds the oRPC client (`client.ts`), the TanStack Query utils
-  (`orpc.ts`) and the query client. It is the one folder outside the
-  CODESTYLE kinds: module instances, not constants or methods.
-- Response types come from the router: `src/types/Outputs.ts` and the item
-  types next to it.
-
 ## Routing
 
-- Use TanStack Router with file-based routing in `src/routes/`.
-- `__root.tsx` defines the root layout; `index.tsx` is the home route.
-- Keep route files thin: export the framework-required named `Route` using
+- Use TanStack Router with file-based routing in `src/routes/`. Keep route
+  files thin: export the framework-required named `Route` using
   `createFileRoute`, and put page components in `src/components/` following
   CODESTYLE.md. Use `Outlet` in layouts for nested routes.
-- Use TanStack Router's `Link` and navigation APIs for internal navigation.
-- `src/main.tsx` creates and registers the typed router.
+- `__root.tsx` renders an `Outlet` and the website 404 (`NotFoundFrame`);
+  `_site/route.tsx` is the website frame, `admin/route.tsx` the admin frame,
+  `admin/worktime/route.tsx` the Worktime shell.
+- `src/methods/routing/createApplicationRouter.ts` creates the router for the
+  client and the server; `router.d.ts` registers its type.
 - The Vite plugin runs before the React plugin and enables automatic code
   splitting. `pnpm dev` and `pnpm build` regenerate `src/routeTree.gen.ts`.
-- Commit the generated route tree, but never edit or format it manually.
-  It is excluded from linting and formatting because it is generated code.
+  Commit it, but never edit or format it manually.
 - After adding or renaming routes, run `pnpm build` before typechecking or
   linting so the generated route types are up to date.
