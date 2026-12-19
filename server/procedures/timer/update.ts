@@ -1,0 +1,56 @@
+import { openapi } from '@orpc/openapi'
+import { ORPCError, os } from '@orpc/server'
+import { isNull } from 'drizzle-orm'
+import * as z from 'zod'
+import database from '../../database/database'
+import { entries } from '../../database/schema'
+import findEntries from '../../methods/entries/findEntries'
+import requireProject from '../../methods/projects/requireProject'
+import entrySchema from '../../schemas/entrySchema'
+
+const update = os
+  .meta(
+    openapi({
+      method: 'PATCH',
+      summary: 'Update the running timer',
+      description:
+        'Change project, description or start time of the running timer.'
+    })
+  )
+  .input(
+    z.object({
+      projectId: z.uuid().optional(),
+      description: z.string().optional(),
+      startedAt: z.date().optional().describe('Must be in the past.')
+    })
+  )
+  .output(entrySchema)
+  .handler(({ input }) =>
+    database.transaction(async (executor) => {
+      if (input.startedAt && input.startedAt > new Date()) {
+        throw new ORPCError('BAD_REQUEST', {
+          message: 'Der Start darf nicht in der Zukunft liegen.'
+        })
+      }
+
+      if (input.projectId) {
+        await requireProject(executor, input.projectId, { active: true })
+      }
+
+      const [row] = await executor
+        .update(entries)
+        .set(input)
+        .where(isNull(entries.endedAt))
+        .returning({ id: entries.id })
+
+      if (!row) {
+        throw new ORPCError('NOT_FOUND', { message: 'Kein Timer läuft.' })
+      }
+
+      const [running] = await findEntries(executor, { ids: [row.id] })
+
+      return running!
+    })
+  )
+
+export default update

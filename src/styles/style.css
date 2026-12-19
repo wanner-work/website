@@ -1,0 +1,199 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+:root {
+  color-scheme: light dark;
+  --backdrop: #d9dfdb;
+  --glow: #9fc3ad;
+  --panel: #f5f7f5;
+  --card: #ffffff;
+  --raised: #eef1ee;
+  --line: #e0e5e1;
+  --foreground: #0d110f;
+  --muted: #5b645f;
+  --faint: #9aa29d;
+  --inverse: #0d110f;
+  --inverse-foreground: #ffffff;
+  --accent: #7cf29a;
+  --accent-strong: #2fbf71;
+  --accent-ink: #138a42;
+  --accent-foreground: #05130a;
+  --danger: #d93d42;
+  --warning: #b7791f;
+  --bar: #d3d9d5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --backdrop: #040504;
+    --glow: #58775f;
+    --panel: #0b0d0c;
+    --card: #111413;
+    --raised: #191d1b;
+    --line: #1e2321;
+    --foreground: #f2f5f3;
+    --muted: #8b948f;
+    --faint: #555d58;
+    --inverse: #ffffff;
+    --inverse-foreground: #0b0d0c;
+    --accent-ink: #7cf29a;
+    --danger: #ff6b6b;
+    --warning: #f2c14e;
+    --bar: #2a302d;
+  }
+}
+
+@theme inline {
+  --color-backdrop: var(--backdrop);
+  --color-glow: var(--glow);
+  --color-panel: var(--panel);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-bar: var(--bar);
+}
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Mirrors src/constants/PALETTE.ts. */
+  --color-project-mint: #7cf29a;
+  --color-project-emerald: #2fbf71;
+  --color-project-teal: #2bb5a6;
+  --color-project-sky: #5ab4f0;
+  --color-project-indigo: #8c8cf5;
+  --color-project-violet: #b57cf2;
+  --color-project-rose: #f27ca4;
+  --color-project-coral: #f2917c;
+  --color-project-amber: #f2c14e;
+  --color-project-sand: #d9c9a3;
+
+  --radius-shell: 2.25rem;
+  --radius-card: 1.25rem;
+
+  --text-hero: 4.5rem;
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.04em;
+  --text-figure: 2.75rem;
+  --text-figure--line-height: 1;
+  --text-figure--letter-spacing: -0.035em;
+  --text-note: 0.6875rem;
+  --text-note--line-height: 1rem;
+
+  --spacing-rail: 5.5rem;
+  --spacing-rail-wide: 13rem;
+  --spacing-chart: 15rem;
+  --spacing-ring: 17rem;
+  --spacing-dialog: 34rem;
+  --spacing-page: 96rem;
+
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-rise: rise 500ms var(--ease-glide) both;
+  --animate-grow: grow 700ms var(--ease-glide) both;
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes pulse-dot {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+/* Dynamic values set as custom properties on the element. */
+@utility h-bar {
+  height: var(--bar-height, 0%);
+}
+
+@utility w-share {
+  width: var(--share, 0%);
+}
+
+@utility bottom-average {
+  bottom: var(--average, 0%);
+}
+
+/* The dense vertical hairlines behind the reference chart. */
+@utility bg-stripes {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--bar) 0 1px,
+    transparent 1px 7px
+  );
+  mask-image: linear-gradient(to top, black 10%, transparent 90%);
+}
+
+@layer base {
+  html {
+    @apply bg-backdrop text-foreground font-sans antialiased;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(
+        60rem 30rem at 85% -10%,
+        color-mix(in oklab, var(--glow) 55%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        50rem 30rem at 0% 110%,
+        color-mix(in oklab, var(--glow) 45%, transparent),
+        transparent 70%
+      ),
+      var(--backdrop);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  dialog::backdrop {
+    @apply bg-backdrop/70 backdrop-blur-sm;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='time']::-webkit-calendar-picker-indicator {
+    opacity: 0.5;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    input[type='date']::-webkit-calendar-picker-indicator,
+    input[type='time']::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+  }
+}

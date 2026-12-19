@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@wanner.work/oxfmt-rules@1.0.1'
+  - '@wanner.work/oxlint-rules@1.1.2 || 1.2.0'
+  - '@anaarsonist/ruido@0.1.0'

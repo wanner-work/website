@@ -1,0 +1,77 @@
+import { openapi } from '@orpc/openapi'
+import { ORPCError, os } from '@orpc/server'
+import * as z from 'zod'
+import formatDate from '@/methods/format/formatDate'
+import database from '../../database/database'
+import findClients from '../../methods/clients/findClients'
+import findEntries from '../../methods/entries/findEntries'
+import renderReport from '../../methods/reports/renderReport'
+import summarize from '../../methods/reports/summarize'
+import getSettings from '../../methods/settings/getSettings'
+import slugify from '../../methods/text/slugify'
+
+const pdf = os
+  .meta(
+    openapi({
+      method: 'GET',
+      summary: 'Create a PDF report',
+      description:
+        'Render a branded PDF time report (wanner.work) for a period, usually one client and one month: sender, client address, totals per project and every entry grouped by day. The running timer is left out.'
+    })
+  )
+  .input(
+    z.object({
+      from: z.date().describe('Start of the period (inclusive).'),
+      to: z.date().describe('End of the period (exclusive).'),
+      clientId: z
+        .uuid()
+        .optional()
+        .describe('Report for this client, with its address. Omit for all.'),
+      projectIds: z.array(z.uuid()).optional()
+    })
+  )
+  .output(z.file())
+  .handler(async ({ input }) => {
+    const [client] = input.clientId
+      ? await findClients(database, {
+          ids: [input.clientId],
+          includeArchived: true
+        })
+      : [null]
+
+    if (client === undefined) {
+      throw new ORPCError('NOT_FOUND', { message: 'Kunde nicht gefunden.' })
+    }
+
+    const entries = (
+      await findEntries(database, {
+        from: input.from,
+        to: input.to,
+        clientIds: input.clientId ? [input.clientId] : undefined,
+        projectIds: input.projectIds
+      })
+    )
+      .filter((entry) => entry.endedAt)
+      .reverse()
+    const bytes = await renderReport({
+      settings: await getSettings(database),
+      client,
+      summary: summarize(entries, { ...input, bucket: 'day' }),
+      entries,
+      createdAt: new Date()
+    })
+    const name = [
+      'stundenrapport',
+      client && slugify(client.name),
+      formatDate(input.from, 'yyyy-MM-dd'),
+      formatDate(input.to.getTime() - 1, 'yyyy-MM-dd')
+    ]
+      .filter(Boolean)
+      .join('-')
+
+    return new File([new Uint8Array(bytes)], `${name}.pdf`, {
+      type: 'application/pdf'
+    })
+  })
+
+export default pdf

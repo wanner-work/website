@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <style>
+    rect { fill: #0b0d0c; }
+    path { fill: #7cf29a; }
+  </style>
+  <rect width="1000" height="1000" rx="220" />
+  <g transform="translate(140 284) scale(0.9)">
+    <path d="M0 0H148.187L322 339.675L244.007 480L0 0Z" />
+    <path d="M289 0H437.187L611 339.675L533.007 480L289 0Z" />
+    <path d="M591 0H800L697.451 185L700.795 55.7229L591 0Z" />
+  </g>
+</svg>
