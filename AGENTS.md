@@ -144,8 +144,9 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
   `server/database/migrations/` and applied on server start
   (`server/plugins/migrate.ts`). Never edit generated migrations.
 - The PDF report is rendered with react-pdf (`server/components/report/`,
-  styles in `server/methods/reports/createReportStyles.ts`, colours in
-  `server/constants/REPORT_COLORS.ts`). It has no CSS, so
+  styles in `server/methods/reports/createReportStyles.ts`). It is text and
+  hairlines only, in neutral greys (`server/constants/REPORT_COLORS.ts`): no
+  project colours, no filled areas. It has no CSS, so
   `shadcn/no-inline-styles` is off for that folder only. react-pdf stays an
   external, traced package (`traceDeps`), because pdfkit reads its fonts from
   its package directory.

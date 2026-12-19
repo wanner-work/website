@@ -13,12 +13,12 @@ interface Props {
 export default function ReportStats({ summary }: Props) {
   return (
     <View style={REPORT.stats}>
-      <View style={REPORT.statAccent}>
-        <Text style={REPORT.labelAccent}>Total</Text>
+      <View style={REPORT.statFirst}>
+        <Text style={REPORT.label}>Total</Text>
         <Text style={REPORT.statValue}>
           {formatDuration(summary.seconds)} h
         </Text>
-        <Text style={REPORT.faint}>
+        <Text style={REPORT.muted}>
           {formatHours(summary.seconds)} Stunden dezimal
         </Text>
       </View>

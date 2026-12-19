@@ -39,14 +39,20 @@ export default function EntryTable({
             <col className="w-24" />
           </colgroup>
           <thead className={cn(compact && 'sr-only')}>
-            <tr className="text-left text-muted">
-              <th className="bg-surface py-2.5 pl-4 font-normal">Projekt</th>
-              <th className="bg-surface py-2.5 font-normal">Beschreibung</th>
+            <tr className="text-left font-mono text-meta text-faint">
+              <th className="border-b border-line py-2.5 pl-2 font-normal">
+                Projekt
+              </th>
+              <th className="border-b border-line py-2.5 font-normal">
+                Beschreibung
+              </th>
               {showDate && (
-                <th className="bg-surface py-2.5 font-normal">Datum</th>
+                <th className="border-b border-line py-2.5 font-normal">
+                  Datum
+                </th>
               )}
-              <th className="bg-surface py-2.5 font-normal">Zeit</th>
-              <th className="bg-surface py-2.5 pr-4 text-right font-normal">
+              <th className="border-b border-line py-2.5 font-normal">Zeit</th>
+              <th className="border-b border-line py-2.5 pr-2 text-right font-normal">
                 Dauer
               </th>
             </tr>
@@ -70,27 +76,28 @@ export default function EntryTable({
                   }}
                   className={cn(
                     'group transition-colors',
-                    entry.endedAt && 'cursor-pointer hover:bg-surface/60'
+                    entry.endedAt && 'cursor-pointer hover:bg-surface'
                   )}
                 >
-                  <td className="truncate py-2 pl-2">
+                  <td className="border-b border-line py-3 pr-4 pl-2">
                     <ProjectPill
                       name={entry.project.name}
                       color={entry.project.color}
                       client={entry.client.name}
+                      stacked
                     />
                   </td>
-                  <td className="truncate py-2 pr-4">
+                  <td className="truncate border-b border-line py-3 pr-4">
                     {entry.description || (
                       <span className="text-faint">Ohne Beschreibung</span>
                     )}
                   </td>
                   {showDate && (
-                    <td className="py-2 pr-4 whitespace-nowrap text-muted">
+                    <td className="border-b border-line py-3 pr-4 whitespace-nowrap text-muted">
                       {formatDate(entry.startedAt, 'EEE d. MMM')}
                     </td>
                   )}
-                  <td className="py-2 pr-4 whitespace-nowrap text-muted tabular-nums">
+                  <td className="border-b border-line py-3 pr-4 whitespace-nowrap text-muted tabular-nums">
                     <span className="inline-flex items-center gap-2">
                       {formatDate(entry.startedAt, 'HH:mm')}–
                       {entry.endedAt ? (
@@ -109,7 +116,7 @@ export default function EntryTable({
                       )}
                     </span>
                   </td>
-                  <td className="py-2 pr-4 text-right text-base tabular-nums">
+                  <td className="border-b border-line py-3 pr-2 text-right tabular-nums">
                     {formatDuration(seconds)}
                   </td>
                 </tr>

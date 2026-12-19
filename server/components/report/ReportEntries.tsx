@@ -1,5 +1,4 @@
 import { Text, View } from '@react-pdf/renderer'
-import PALETTE from '@/constants/worktime/PALETTE'
 import formatDate from '@/methods/worktime/format/formatDate'
 import formatDuration from '@/methods/worktime/format/formatDuration'
 import createReportStyles from '../../methods/reports/createReportStyles'
@@ -48,12 +47,6 @@ export default function ReportEntries({ entries }: Props) {
           {day.map((entry) => (
             <View key={entry.id} style={REPORT.row} wrap={false}>
               <View style={REPORT.columnProject}>
-                <View
-                  style={{
-                    ...REPORT.dot,
-                    backgroundColor: PALETTE[entry.project.color].hex
-                  }}
-                />
                 <Text>{entry.project.name}</Text>
               </View>
               <Text style={REPORT.columnDescription}>
