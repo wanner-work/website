@@ -21,7 +21,6 @@ export default function createReportStyles() {
       alignItems: 'flex-start'
     },
     brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    brandName: { fontSize: 12, fontWeight: 600, letterSpacing: -0.2 },
     sender: { alignItems: 'flex-end', color: muted, fontSize: 8 },
     recipient: { marginTop: 40, minHeight: 56 },
     recipientName: { fontSize: 10, fontWeight: 600 },
@@ -46,7 +45,7 @@ export default function createReportStyles() {
       flexDirection: 'row',
       marginTop: 20,
       borderTopWidth: 0.5,
-      borderTopColor: ink,
+      borderTopColor: line,
       borderBottomWidth: 0.5,
       borderBottomColor: line
     },
@@ -83,7 +82,7 @@ export default function createReportStyles() {
     head: {
       flexDirection: 'row',
       borderBottomWidth: 0.5,
-      borderBottomColor: ink,
+      borderBottomColor: line,
       paddingVertical: 4,
       color: muted,
       fontSize: 7.5
@@ -98,9 +97,6 @@ export default function createReportStyles() {
     total: {
       flexDirection: 'row',
       justifyContent: 'flex-end',
-      borderTopWidth: 0.5,
-      borderTopColor: ink,
-      marginTop: -0.5,
       paddingVertical: 6,
       fontWeight: 600
     },

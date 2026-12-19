@@ -27,7 +27,6 @@ export default function ReportHeader({ data }: Props) {
               <Path key={path} d={path} fill={REPORT_COLORS.ink} />
             ))}
           </Svg>
-          <Text style={REPORT.brandName}>wanner.work</Text>
         </View>
         <View style={REPORT.sender}>
           {sender.map((line, index) => (
