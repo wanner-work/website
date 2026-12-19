@@ -1,24 +1,24 @@
-import Card from '@/components/worktime/ui/Card'
-import CardHeader from '@/components/worktime/ui/CardHeader'
 import Segmented from '@/components/worktime/ui/Segmented'
 import ROUNDING from '@/constants/worktime/ROUNDING'
 import useSettings from '@/hooks/worktime/useSettings'
 import type RoundingMode from '@/types/worktime/RoundingMode'
+import SettingsRow from './SettingsRow'
+import SettingsSection from './SettingsSection'
 
 export default function RoundingSettings() {
   const { settings, update } = useSettings()
 
   return (
-    <Card>
-      <CardHeader title="Rundung" />
-      <p className="mb-5 text-sm text-muted">
-        Gilt für alles, was ab jetzt gespeichert wird: beim Stoppen des Timers
-        und beim Nachtragen. Die Dauer wird gerundet, der Start bleibt.
-      </p>
+    <SettingsSection
+      title="Rundung"
+      description="Gilt für alles, was ab jetzt gespeichert wird: beim Stoppen des Timers und beim Nachtragen. Die Dauer wird gerundet, der Start bleibt."
+    >
       {settings && (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm">Schritt</span>
+        <>
+          <SettingsRow
+            label="Schritt"
+            description="Auf wie viele Minuten die Dauer gerundet wird."
+          >
             <Segmented
               label="Rundungsschritt"
               value={settings.roundingMinutes}
@@ -28,9 +28,11 @@ export default function RoundingSettings() {
                 label: step === 0 ? 'Aus' : `${step} Min.`
               }))}
             />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm">Art</span>
+          </SettingsRow>
+          <SettingsRow
+            label="Art"
+            description="Kaufmännisch rundet zum nächsten Schritt."
+          >
             <Segmented
               label="Rundungsart"
               value={settings.roundingMode}
@@ -40,9 +42,9 @@ export default function RoundingSettings() {
                 label
               }))}
             />
-          </div>
-        </div>
+          </SettingsRow>
+        </>
       )}
-    </Card>
+    </SettingsSection>
   )
 }

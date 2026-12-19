@@ -1,72 +1,63 @@
-import Button from '@/components/worktime/ui/Button'
-import Card from '@/components/worktime/ui/Card'
-import CardHeader from '@/components/worktime/ui/CardHeader'
-import Field from '@/components/worktime/ui/Field'
 import Input from '@/components/worktime/ui/Input'
 import Textarea from '@/components/worktime/ui/Textarea'
 import useSettings from '@/hooks/worktime/useSettings'
+import type SenderField from '@/types/worktime/SenderField'
+import SettingsRow from './SettingsRow'
+import SettingsSection from './SettingsSection'
 
-// The sender block of the PDF report.
+// The sender block of the PDF report. Every field saves when it loses focus.
 export default function SenderSettings() {
   const { settings, update } = useSettings()
 
+  if (!settings) {
+    return <SettingsSection title="Absender">{null}</SettingsSection>
+  }
+
+  const save = (field: SenderField, value: string) => {
+    if (value !== settings[field]) {
+      update.mutate({ [field]: value })
+    }
+  }
+
   return (
-    <Card>
-      <CardHeader title="Absender auf dem Rapport" />
-      {settings && (
-        <form
-          key={JSON.stringify(settings)}
-          className="grid grid-cols-2 gap-4"
-          onSubmit={(event) => {
-            event.preventDefault()
-
-            const form = new FormData(event.currentTarget)
-            const read = (name: string) => {
-              const value = form.get(name)
-
-              return typeof value === 'string' ? value : ''
-            }
-
-            update.mutate({
-              senderName: read('senderName'),
-              senderAddress: read('senderAddress'),
-              senderEmail: read('senderEmail'),
-              senderWebsite: read('senderWebsite')
-            })
-          }}
-        >
-          <Field label="Name">
-            <Input name="senderName" defaultValue={settings.senderName} />
-          </Field>
-          <Field label="Website">
-            <Input name="senderWebsite" defaultValue={settings.senderWebsite} />
-          </Field>
-          <Field label="Adresse" className="col-span-2">
-            <Textarea
-              name="senderAddress"
-              defaultValue={settings.senderAddress}
-              placeholder={'Strasse 1\n9000 St. Gallen'}
-            />
-          </Field>
-          <Field label="E-Mail" className="col-span-2">
-            <Input
-              type="email"
-              name="senderEmail"
-              defaultValue={settings.senderEmail}
-            />
-          </Field>
-          <div className="col-span-2 flex justify-end">
-            <Button
-              type="submit"
-              variant="primary"
-              sound=""
-              disabled={update.isPending}
-            >
-              Speichern
-            </Button>
-          </div>
-        </form>
-      )}
-    </Card>
+    <SettingsSection
+      title="Absender"
+      description="Steht oben rechts auf jedem PDF-Rapport. Felder werden beim Verlassen gespeichert."
+    >
+      <SettingsRow label="Name">
+        <Input
+          aria-label="Name"
+          defaultValue={settings.senderName}
+          onBlur={(event) => save('senderName', event.target.value)}
+          className="sm:w-72"
+        />
+      </SettingsRow>
+      <SettingsRow label="Website">
+        <Input
+          aria-label="Website"
+          defaultValue={settings.senderWebsite}
+          onBlur={(event) => save('senderWebsite', event.target.value)}
+          className="sm:w-72"
+        />
+      </SettingsRow>
+      <SettingsRow label="E-Mail">
+        <Input
+          type="email"
+          aria-label="E-Mail"
+          defaultValue={settings.senderEmail}
+          onBlur={(event) => save('senderEmail', event.target.value)}
+          className="sm:w-72"
+        />
+      </SettingsRow>
+      <SettingsRow label="Adresse" description="Eine Zeile pro Zeile im PDF.">
+        <Textarea
+          aria-label="Adresse"
+          defaultValue={settings.senderAddress}
+          placeholder={'Strasse 1\n9000 St. Gallen'}
+          onBlur={(event) => save('senderAddress', event.target.value)}
+          className="sm:w-72"
+        />
+      </SettingsRow>
+    </SettingsSection>
   )
 }

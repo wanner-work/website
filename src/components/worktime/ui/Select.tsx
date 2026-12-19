@@ -3,7 +3,7 @@ import type { SelectHTMLAttributes } from 'react'
 import cn from '@/methods/ui/cn'
 
 interface Props extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
-  size?: 'sm' | 'md'
+  size?: 'sm' | 'md' | 'lg'
 }
 
 export default function Select({
@@ -17,8 +17,12 @@ export default function Select({
       <select
         data-ruido="select"
         className={cn(
-          'w-full min-w-0 cursor-pointer appearance-none border border-line bg-surface pr-9 text-foreground transition outline-none focus:border-foreground/60 focus:ring-2 focus:ring-foreground/20',
-          size === 'sm' ? 'h-8 pl-3 text-xs' : 'h-10 pl-3.5 text-sm'
+          'w-full min-w-0 cursor-pointer appearance-none border border-line bg-transparent pr-9 text-foreground transition outline-none hover:border-faint focus:border-foreground',
+          {
+            sm: 'h-8 pl-3 text-xs',
+            md: 'h-10 pl-3.5 text-sm',
+            lg: 'h-11 pl-4 text-sm'
+          }[size]
         )}
         {...props}
       >

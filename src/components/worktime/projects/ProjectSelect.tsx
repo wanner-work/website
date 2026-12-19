@@ -5,7 +5,7 @@ import Select from '@/components/worktime/ui/Select'
 interface Props {
   value: string
   onChange: (projectId: string) => void
-  size?: 'sm' | 'md'
+  size?: 'sm' | 'md' | 'lg'
   includeArchived?: boolean
   placeholder?: string
   className?: string

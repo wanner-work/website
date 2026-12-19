@@ -1,36 +1,33 @@
 import { Check, Copy } from 'lucide-react'
 import { useState } from 'react'
-import Button from '@/components/worktime/ui/Button'
 
 interface Props {
-  label: string
   code: string
 }
 
-export default function CopyBlock({ label, code }: Props) {
+export default function CopyBlock({ code }: Props) {
   const [copied, setCopied] = useState(false)
 
   return (
-    <div className="bg-surface p-3">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs text-muted">{label}</span>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          aria-label="Kopieren"
-          onClick={() => {
-            void navigator.clipboard.writeText(code).then(() => {
-              setCopied(true)
-              window.setTimeout(() => setCopied(false), 1500)
-            })
-          }}
-        >
-          {copied ? <Check /> : <Copy />}
-        </Button>
-      </div>
-      <pre className="overflow-x-auto font-mono text-xs whitespace-pre-wrap">
+    <div className="flex items-start justify-between gap-4 border border-line px-4 py-3">
+      <pre className="min-w-0 overflow-x-auto font-mono text-meta whitespace-pre-wrap">
         {code}
       </pre>
+      <button
+        type="button"
+        aria-label="Kopieren"
+        data-ruido="tap"
+        onClick={() => {
+          void navigator.clipboard.writeText(code).then(() => {
+            setCopied(true)
+            window.setTimeout(() => setCopied(false), 1500)
+          })
+        }}
+        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-mono text-meta text-muted transition-colors duration-200 hover:text-foreground [&_svg]:size-3"
+      >
+        {copied ? <Check /> : <Copy />}
+        {copied ? 'Kopiert' : 'Kopieren'}
+      </button>
     </div>
   )
 }

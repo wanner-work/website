@@ -6,9 +6,9 @@ import SoundSettingsCard from './SoundSettingsCard'
 
 export default function SettingsPage() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-10">
       <PageHeader title="Einstellungen" />
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+      <div className="border-b border-line">
         <RoundingSettings />
         <SenderSettings />
         <SoundSettingsCard />

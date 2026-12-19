@@ -62,7 +62,7 @@ export default function TimerBar() {
           >
             <Square fill="currentColor" /> Stopp
           </Button>
-          <div className="flex min-w-0 items-center gap-3 border border-line bg-surface py-1.5 pr-4 pl-1.5">
+          <div className="flex h-11 min-w-0 items-center gap-3 border border-line bg-surface pr-4 pl-1">
             <ProjectPill
               name={running.project.name}
               color={running.project.color}
@@ -140,6 +140,7 @@ export default function TimerBar() {
           <ProjectSelect
             value={projectId}
             onChange={rememberProject}
+            size="lg"
             className="w-56"
           />
           <input
@@ -149,7 +150,7 @@ export default function TimerBar() {
             placeholder="Woran arbeitest du?"
             aria-label="Beschreibung"
             data-ruido="type"
-            className="h-10 w-64 min-w-0 border border-line bg-surface px-4 text-sm outline-none placeholder:text-faint focus:border-foreground/60"
+            className="h-11 w-64 min-w-0 border border-line bg-transparent px-4 text-sm outline-none placeholder:text-faint hover:border-faint focus:border-foreground"
           />
         </form>
       )}
