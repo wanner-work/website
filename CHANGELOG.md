@@ -2,7 +2,7 @@
 
 ## 0.3.0
 
-- Sign-in for the admin with Better Auth: one account with username and
+- Sign-in for the admin with Better Auth: username or e-mail with a
   password, plus passkeys. The first start creates the account, then sign-up
   is closed.
 - Account page under `/admin/account`: profile, passkeys and API keys.

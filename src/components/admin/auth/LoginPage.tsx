@@ -43,7 +43,7 @@ export default function LoginPage() {
         <p className="mt-5 max-w-xl text-lead text-pretty text-muted motion-safe:animate-rise-late">
           {setup.data
             ? 'Create the first account. After that, only signed-in users can add more.'
-            : 'With your username and password, or a passkey.'}
+            : 'With your username or e-mail and password, or a passkey.'}
         </p>
       </header>
       <section className="flex-1 border-t border-line px-4 py-10 md:px-6">

@@ -47,23 +47,29 @@ export default function SignInForm({ onDone }: Props) {
         setPending(true)
         setError(undefined)
 
-        const result = await authClient.signIn.username({
-          username: readText(form, 'username').trim(),
-          password: readText(form, 'password')
-        })
+        // One field for both: an @ means the e-mail address.
+        const login = readText(form, 'login').trim()
+        const password = readText(form, 'password')
+        const result = login.includes('@')
+          ? await authClient.signIn.email({ email: login, password })
+          : await authClient.signIn.username({ username: login, password })
 
         setPending(false)
 
         if (result.error) {
-          setError(result.error.message ?? 'Sign-in failed.')
+          setError(
+            result.error.status === 401
+              ? 'Wrong username, e-mail or password.'
+              : (result.error.message ?? 'Sign-in failed.')
+          )
         } else {
           await onDone()
         }
       }}
     >
-      <Field label="Username">
+      <Field label="Username or e-mail">
         <Input
-          name="username"
+          name="login"
           size="lg"
           required
           autoComplete="username webauthn"

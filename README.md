@@ -9,7 +9,7 @@ admin apps behind it, in one app.
   Hub, Rotion, Notion for React, Rules and FEG Gossau, each with its own page.
   Every page is prerendered to HTML with its own meta tags, then hydrated.
 - **Admin (`/admin`):** an overview of the apps, behind a sign-in with
-  username and password or a passkey. For now there is one app, **Worktime**.
+  username or e-mail and password, or a passkey. For now there is one app, **Worktime**.
 - **Worktime (`/admin/worktime`):** time tracking (German UI). Clients →
   projects → entries, a timer, manual entries with overlap warnings, rounding,
   split at midnight, reports with a branded PDF, and all of it as an MCP
