@@ -9,8 +9,7 @@ admin apps behind it, in one app.
   Hub, Rotion, Notion for React, Rules and FEG Gossau, each with its own page.
   Every page is prerendered to HTML with its own meta tags, then hydrated.
 - **Admin (`/admin`):** an overview of the apps, behind a sign-in with
-  username and password or a passkey (one account). For now there is one app,
-  **Worktime**.
+  username and password or a passkey. For now there is one app, **Worktime**.
 - **Worktime (`/admin/worktime`):** time tracking (German UI). Clients →
   projects → entries, a timer, manual entries with overlap warnings, rounding,
   split at midnight, reports with a branded PDF, and all of it as an MCP
@@ -41,8 +40,13 @@ Copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET`
 (`openssl rand -base64 32`). Online, `BETTER_AUTH_URL` is the public URL:
 passkeys are bound to its host name.
 
-On the first start `/admin/login` creates the one admin account; after that
-sign-up is closed. Passkeys and API keys are managed under `/admin/account`.
+On the first start `/admin/login` creates the first account; after that
+there is no sign-up, signed-in users add others under `/admin/account`, where
+passkeys and API keys are managed too.
+
+Every time entry belongs to a user. Everyone sees and edits all entries;
+the timer, new entries and overlap warnings are per user. Clients, projects
+and settings are shared.
 
 Migrations run when the server starts. After schema changes in
 `server/database/schema/`: `pnpm db:generate`.

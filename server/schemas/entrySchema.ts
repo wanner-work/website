@@ -11,7 +11,11 @@ const entrySchema = z.object({
     .int()
     .describe('Duration in seconds, up to now for the running timer.'),
   project: z.object({ id: z.uuid(), name: z.string(), color: colorSchema }),
-  client: z.object({ id: z.uuid(), name: z.string() })
+  client: z.object({ id: z.uuid(), name: z.string() }),
+  user: z
+    .object({ id: z.string(), name: z.string() })
+    .nullable()
+    .describe('Who worked the time.')
 })
 
 export default entrySchema

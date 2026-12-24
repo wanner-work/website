@@ -2,17 +2,19 @@ import { openapi } from '@orpc/openapi'
 import { ORPCError, os } from '@orpc/server'
 import * as z from 'zod'
 import database from '../../database/database'
+import type Context from '../../interfaces/Context'
 import storeInterval from '../../methods/entries/storeInterval'
 import requireProject from '../../methods/projects/requireProject'
 import savedSchema from '../../schemas/savedSchema'
 
 const create = os
+  .$context<Context>()
   .meta(
     openapi({
       method: 'POST',
       summary: 'Log time manually',
       description:
-        'Log a finished block of time on a project. The duration is rounded with the rounding setting and split at midnight (Europe/Zurich). Overlapping entries are returned as a warning; tell the user about them.'
+        'Log a finished block of time on a project for the current user. The duration is rounded with the rounding setting and split at midnight (Europe/Zurich). Overlapping entries of the same user are returned as a warning; tell the user about them.'
     })
   )
   .input(
@@ -24,7 +26,7 @@ const create = os
     })
   )
   .output(savedSchema)
-  .handler(async ({ input }) => {
+  .handler(async ({ input, context }) => {
     if (input.endedAt <= input.startedAt) {
       throw new ORPCError('BAD_REQUEST', {
         message: 'Das Ende muss nach dem Start liegen.'
@@ -35,6 +37,7 @@ const create = os
       await requireProject(executor, input.projectId)
 
       const stored = await storeInterval(executor, {
+        userId: context.user.id,
         projectId: input.projectId,
         description: input.description ?? '',
         startedAt: input.startedAt,

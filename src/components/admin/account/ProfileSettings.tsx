@@ -13,7 +13,7 @@ export default function ProfileSettings() {
   return (
     <SettingsSection
       title="Profile"
-      description="The one account of this admin. Sign-up is closed."
+      description="The account you are signed in with."
       action={
         <Button
           size="sm"

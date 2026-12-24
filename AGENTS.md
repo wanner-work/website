@@ -138,11 +138,20 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
   definitions, so describe them for a model. Mark destructive tools with
   `mcp.tool({ annotations: { destructiveHint: true } })`.
 - Authentication: Better Auth in `server/handlers/auth.ts`, served on
-  `/api/auth/*` (`server/routes/api/auth/[...all].ts`). One account with
-  username and password plus passkeys; a database hook rejects every sign-up
-  once a user exists (`/api/setup` tells the login page). `/rpc` needs a
-  session cookie (`hasSession`), `/mcp` an API key (`hasApiKey`, header
-  `x-api-key` or `Authorization: Bearer`). The client is `src/api/authClient.ts`;
+  `/api/auth/*` (`server/routes/api/auth/[...all].ts`). Accounts with
+  username and password plus passkeys. A database hook rejects a sign-up over
+  HTTP once a user exists (`/api/setup` tells the login page); further
+  accounts come from the `users.create` procedure, which calls Better Auth on
+  the server. `users.create` and `users.remove` are not MCP tools. `/rpc` needs a
+  session cookie (`findSessionUser`), `/mcp` an API key (`findApiKeyUser`,
+  header `x-api-key` or `Authorization: Bearer`). Both put the user into the
+  procedure context (`server/interfaces/Context.ts`); procedures that need it
+  use `os.$context<Context>()`.
+- Entries belong to a user (`entries.user_id`). Everyone sees and edits all
+  entries, updates keep the owner. Timer procedures, new entries and overlap
+  checks act on `context.user`; the partial unique index allows one running
+  timer per user. Entries without a user (from before the first account) are
+  adopted by the first account (`adoptEntries`, on start and after sign-up). The client is `src/api/authClient.ts`;
   `src/routes/admin/route.tsx` redirects to `/admin/login` without a session
   and the RPC client does the same on a 401. Auth tables are in
   `server/database/schema/` (user, session, account, verification, passkey,

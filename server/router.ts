@@ -20,9 +20,13 @@ import discardTimer from './procedures/timer/discard'
 import startTimer from './procedures/timer/start'
 import stopTimer from './procedures/timer/stop'
 import updateTimer from './procedures/timer/update'
+import createUser from './procedures/users/create'
+import listUsers from './procedures/users/list'
+import removeUser from './procedures/users/remove'
 
-// Every procedure is served to the app over RPC (/rpc) and to agents as an
-// MCP tool (/mcp), named by its path, e.g. `timer_start`.
+// Every procedure is served to the app over RPC (/rpc) and, except managing
+// users, to agents as an MCP tool (/mcp), named by its path, e.g.
+// `timer_start`.
 const router = {
   clients: {
     list: listClients,
@@ -57,6 +61,11 @@ const router = {
   settings: {
     get: getSettings,
     update: updateSettings
+  },
+  users: {
+    list: listUsers,
+    create: createUser,
+    remove: removeUser
   }
 }
 

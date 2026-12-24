@@ -1,11 +1,13 @@
 import { defineHandler } from 'nitro'
 import mcp from '../handlers/mcp'
-import hasApiKey from '../methods/auth/hasApiKey'
+import findApiKeyUser from '../methods/auth/findApiKeyUser'
 
 // Streamable HTTP MCP endpoint, reachable from anywhere with an API key
 // (created in the admin under Account).
 export default defineHandler(async (event) => {
-  if (!(await hasApiKey(event.req))) {
+  const user = await findApiKeyUser(event.req)
+
+  if (!user) {
     return Response.json(
       {
         jsonrpc: '2.0',
@@ -16,5 +18,9 @@ export default defineHandler(async (event) => {
     )
   }
 
-  return mcp.fetch(event.req)
+  // The MCP handler hands `authInfo` to the server factory, which passes the
+  // user on to the procedures.
+  return mcp.fetch(event.req, {
+    authInfo: { token: '', clientId: user.id, scopes: [], extra: { user } }
+  })
 })

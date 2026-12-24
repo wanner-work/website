@@ -2,6 +2,7 @@ import { AlertTriangle } from 'lucide-react'
 import { useState } from 'react'
 import ProjectPill from '@/components/worktime/ui/ProjectPill'
 import useNow from '@/hooks/worktime/useNow'
+import useUsers from '@/hooks/worktime/useUsers'
 import cn from '@/methods/ui/cn'
 import formatDate from '@/methods/worktime/format/formatDate'
 import formatDuration from '@/methods/worktime/format/formatDuration'
@@ -26,6 +27,7 @@ export default function EntryTable({
   const [editing, setEditing] = useState<EntryItem>()
   const running = entries.some((entry) => !entry.endedAt)
   const now = useNow(running)
+  const { several } = useUsers()
 
   return (
     <>
@@ -34,6 +36,7 @@ export default function EntryTable({
           <colgroup>
             <col className="w-1/4" />
             <col />
+            {several && <col className="w-36" />}
             {showDate && <col className="w-32" />}
             <col className="w-40" />
             <col className="w-24" />
@@ -46,6 +49,11 @@ export default function EntryTable({
               <th className="border-b border-line py-2.5 font-normal">
                 Beschreibung
               </th>
+              {several && (
+                <th className="border-b border-line py-2.5 font-normal">
+                  Person
+                </th>
+              )}
               {showDate && (
                 <th className="border-b border-line py-2.5 font-normal">
                   Datum
@@ -92,6 +100,11 @@ export default function EntryTable({
                       <span className="text-faint">Ohne Beschreibung</span>
                     )}
                   </td>
+                  {several && (
+                    <td className="truncate border-b border-line py-3 pr-4 text-muted">
+                      {entry.user?.name ?? '–'}
+                    </td>
+                  )}
                   {showDate && (
                     <td className="border-b border-line py-3 pr-4 whitespace-nowrap text-muted">
                       {formatDate(entry.startedAt, 'EEE d. MMM')}
@@ -111,7 +124,7 @@ export default function EntryTable({
                       {overlapping?.has(entry.id) && (
                         <AlertTriangle
                           className="size-3.5 text-warning"
-                          aria-label="Überschneidet sich mit einem anderen Eintrag"
+                          aria-label="Überschneidet sich mit einem anderen Eintrag derselben Person"
                         />
                       )}
                     </span>

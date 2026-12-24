@@ -12,7 +12,7 @@ const list = os
       method: 'GET',
       summary: 'List time entries',
       description:
-        'List time entries, newest first, optionally limited to a period, clients, projects or a search text. Includes the running timer.'
+        'List time entries of all users, newest first, optionally limited to a period, clients, projects, users or a search text. Includes running timers.'
     })
   )
   .input(

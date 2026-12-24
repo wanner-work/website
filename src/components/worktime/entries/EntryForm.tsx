@@ -63,7 +63,12 @@ export default function EntryForm({ entry, onDone }: Props) {
 
   const overlaps = useQuery(
     orpc.entries.overlaps.queryOptions({
-      input: { startedAt, endedAt, excludeId: entry?.id },
+      input: {
+        startedAt,
+        endedAt,
+        excludeId: entry?.id,
+        userId: entry?.user?.id
+      },
       enabled: valid
     })
   )

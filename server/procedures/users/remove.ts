@@ -1,0 +1,56 @@
+import { openapi } from '@orpc/openapi'
+import { ORPCError, os } from '@orpc/server'
+import { count, eq } from 'drizzle-orm'
+import * as z from 'zod'
+import database from '../../database/database'
+import { apikey, entries, user } from '../../database/schema'
+import type Context from '../../interfaces/Context'
+
+const remove = os
+  .$context<Context>()
+  .meta(
+    openapi({
+      method: 'DELETE',
+      summary: 'Delete a user',
+      description:
+        'Delete another account with its sessions, passkeys and API keys. Not possible while time entries belong to it.'
+    })
+  )
+  .input(z.object({ id: z.string() }))
+  .output(z.object({ id: z.string() }))
+  .handler(({ input, context }) =>
+    database.transaction(async (executor) => {
+      if (input.id === context.user.id) {
+        throw new ORPCError('BAD_REQUEST', {
+          message: 'You cannot delete your own account.'
+        })
+      }
+
+      const [row] = await executor
+        .select({ entries: count() })
+        .from(entries)
+        .where(eq(entries.userId, input.id))
+
+      if ((row?.entries ?? 0) > 0) {
+        throw new ORPCError('CONFLICT', {
+          message: 'Time entries still belong to this user.'
+        })
+      }
+
+      // API keys refer to their owner without a foreign key.
+      await executor.delete(apikey).where(eq(apikey.referenceId, input.id))
+
+      const [removed] = await executor
+        .delete(user)
+        .where(eq(user.id, input.id))
+        .returning({ id: user.id })
+
+      if (!removed) {
+        throw new ORPCError('NOT_FOUND', { message: 'User not found.' })
+      }
+
+      return removed
+    })
+  )
+
+export default remove

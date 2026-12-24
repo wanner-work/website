@@ -8,6 +8,7 @@ import findEntries from './findEntries'
 
 interface Options {
   id?: string
+  userId: string | null
   projectId: string
   description: string
   startedAt: Date
@@ -15,7 +16,7 @@ interface Options {
 }
 
 // Stores a finished interval the way every write does: rounds its duration,
-// splits it at midnight and reports the entries it overlaps. With `id` the
+// splits it at midnight and reports the entries of the same user it overlaps. With `id` the
 // first part replaces that entry. Returns null when nothing is left after
 // rounding.
 export default async function storeInterval(
@@ -37,6 +38,7 @@ export default async function storeInterval(
 
   for (const [index, part] of parts.entries()) {
     const values = {
+      userId: options.userId,
       projectId: options.projectId,
       description: options.description,
       ...part
@@ -63,7 +65,8 @@ export default async function storeInterval(
     overlaps: await findEntries(executor, {
       from: options.startedAt,
       to: endedAt,
-      excludeIds: ids
+      excludeIds: ids,
+      userIds: options.userId ? [options.userId] : undefined
     }),
     discarded: false
   }

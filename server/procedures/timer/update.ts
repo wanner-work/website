@@ -1,20 +1,22 @@
 import { openapi } from '@orpc/openapi'
 import { ORPCError, os } from '@orpc/server'
-import { isNull } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import * as z from 'zod'
 import database from '../../database/database'
 import { entries } from '../../database/schema'
+import type Context from '../../interfaces/Context'
 import findEntries from '../../methods/entries/findEntries'
 import requireProject from '../../methods/projects/requireProject'
 import entrySchema from '../../schemas/entrySchema'
 
 const update = os
+  .$context<Context>()
   .meta(
     openapi({
       method: 'PATCH',
       summary: 'Update the running timer',
       description:
-        'Change project, description or start time of the running timer.'
+        'Change project, description or start time of the running timer of the current user.'
     })
   )
   .input(
@@ -25,7 +27,7 @@ const update = os
     })
   )
   .output(entrySchema)
-  .handler(({ input }) =>
+  .handler(({ input, context }) =>
     database.transaction(async (executor) => {
       if (input.startedAt && input.startedAt > new Date()) {
         throw new ORPCError('BAD_REQUEST', {
@@ -40,7 +42,9 @@ const update = os
       const [row] = await executor
         .update(entries)
         .set(input)
-        .where(isNull(entries.endedAt))
+        .where(
+          and(eq(entries.userId, context.user.id), isNull(entries.endedAt))
+        )
         .returning({ id: entries.id })
 
       if (!row) {

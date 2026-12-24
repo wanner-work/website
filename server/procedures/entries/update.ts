@@ -14,7 +14,7 @@ const update = os
       method: 'PATCH',
       summary: 'Update a time entry',
       description:
-        'Change project, description or times of a finished entry. Times are rounded and split at midnight again. For the running timer use timer_update.'
+        'Change project, description or times of a finished entry of any user; it keeps its user. Times are rounded and split at midnight again. For the running timer use timer_update.'
     })
   )
   .input(
@@ -58,6 +58,7 @@ const update = os
 
       const stored = await storeInterval(executor, {
         id: entry.id,
+        userId: entry.userId,
         projectId,
         description: input.description ?? entry.description,
         startedAt,

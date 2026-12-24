@@ -11,7 +11,7 @@ import {
   or,
   type SQL
 } from 'drizzle-orm'
-import { clients, entries, projects } from '../../database/schema'
+import { clients, entries, projects, user } from '../../database/schema'
 import type Executor from '../../types/Executor'
 
 interface Options {
@@ -21,6 +21,7 @@ interface Options {
   to?: Date
   clientIds?: string[]
   projectIds?: string[]
+  userIds?: string[]
   search?: string
   running?: boolean
   limit?: number
@@ -64,6 +65,10 @@ export default async function findEntries(
     conditions.push(inArray(projects.id, options.projectIds))
   }
 
+  if (options.userIds?.length) {
+    conditions.push(inArray(entries.userId, options.userIds))
+  }
+
   if (options.search?.trim()) {
     const pattern = `%${options.search.trim()}%`
 
@@ -90,11 +95,14 @@ export default async function findEntries(
       projectName: projects.name,
       projectColor: projects.color,
       clientId: clients.id,
-      clientName: clients.name
+      clientName: clients.name,
+      userId: user.id,
+      userName: user.name
     })
     .from(entries)
     .innerJoin(projects, eq(entries.projectId, projects.id))
     .innerJoin(clients, eq(projects.clientId, clients.id))
+    .leftJoin(user, eq(entries.userId, user.id))
     .where(and(...conditions))
     .orderBy(desc(entries.startedAt))
     .$dynamic()
@@ -118,6 +126,7 @@ export default async function findEntries(
       name: row.projectName,
       color: row.projectColor
     },
-    client: { id: row.clientId, name: row.clientName }
+    client: { id: row.clientId, name: row.clientName },
+    user: row.userId ? { id: row.userId, name: row.userName ?? '' } : null
   }))
 }

@@ -8,6 +8,11 @@
 - Account page under `/admin/account`: profile, passkeys and API keys.
 - `/rpc` needs a session; `/mcp` needs an API key and is reachable from
   anywhere.
+- Entries belong to a user: every user has their own timer, new entries and
+  overlap warnings are per user, while everyone sees and edits all entries.
+  A person column and filter appear when there is more than one account.
+- Signed-in users add and remove other accounts under Account; existing
+  entries go to the first account.
 
 ## 0.2.0
 

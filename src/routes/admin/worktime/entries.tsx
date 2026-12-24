@@ -7,7 +7,8 @@ export const Route = createFileRoute('/admin/worktime/entries')({
     search: z.string().optional(),
     kind: z.enum(['week', 'month']).optional(),
     offset: z.number().int().optional(),
-    projectId: z.string().optional()
+    projectId: z.string().optional(),
+    userId: z.string().optional()
   }),
   component: EntriesPage
 })

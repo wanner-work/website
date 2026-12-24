@@ -8,12 +8,15 @@ import { count } from 'drizzle-orm'
 import AUTH from '../constants/AUTH'
 import database from '../database/database'
 import * as schema from '../database/schema'
+import adoptEntries from '../methods/entries/adoptEntries'
 
 const baseURL = process.env.BETTER_AUTH_URL ?? AUTH.url
 
-// Authentication of the admin: one account with username and password, plus
-// passkeys. Sign-up is open only while no account exists (the setup page);
-// after that every new user is rejected. API keys authenticate MCP clients.
+// Authentication of the admin: accounts with username and password, plus
+// passkeys. Sign-up over HTTP is open only while no account exists (the setup
+// page). After that, accounts are created only by a signed-in user through the
+// `users.create` procedure, which calls the API on the server (no request).
+// API keys authenticate MCP clients.
 const auth = betterAuth({
   baseURL,
   secret: process.env.BETTER_AUTH_SECRET,
@@ -22,17 +25,22 @@ const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        before: async () => {
+        before: async (_user, context) => {
+          if (!context?.request) {
+            return
+          }
+
           const [row] = await database
             .select({ users: count() })
             .from(schema.user)
 
           if ((row?.users ?? 0) > 0) {
             throw new APIError('FORBIDDEN', {
-              message: 'Es gibt schon ein Konto.'
+              message: 'Sign-up is closed. Ask a user to create an account.'
             })
           }
-        }
+        },
+        after: () => adoptEntries()
       }
     }
   },

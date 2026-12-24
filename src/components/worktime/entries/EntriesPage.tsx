@@ -10,7 +10,9 @@ import Empty from '@/components/worktime/ui/Empty'
 import PageHeader from '@/components/worktime/ui/PageHeader'
 import PeriodNav from '@/components/worktime/ui/PeriodNav'
 import Segmented from '@/components/worktime/ui/Segmented'
+import Select from '@/components/worktime/ui/Select'
 import useNow from '@/hooks/worktime/useNow'
+import useUsers from '@/hooks/worktime/useUsers'
 import findOverlapping from '@/methods/worktime/entries/findOverlapping'
 import formatDate from '@/methods/worktime/format/formatDate'
 import formatDuration from '@/methods/worktime/format/formatDuration'
@@ -30,19 +32,16 @@ export default function EntriesPage() {
   const searching = Boolean(search.search?.trim())
   const now = useNow(false)
   const range = getRange(kind, now, offset)
+  const { users, several } = useUsers()
+  const filters = {
+    projectIds: search.projectId ? [search.projectId] : undefined,
+    userIds: search.userId ? [search.userId] : undefined
+  }
   const entries = useQuery(
     orpc.entries.list.queryOptions({
       input: searching
-        ? {
-            search: search.search,
-            projectIds: search.projectId ? [search.projectId] : undefined,
-            limit: 300
-          }
-        : {
-            from: range.from,
-            to: range.to,
-            projectIds: search.projectId ? [search.projectId] : undefined
-          },
+        ? { search: search.search, ...filters, limit: 300 }
+        : { from: range.from, to: range.to, ...filters },
       placeholderData: (previous) => previous
     })
   )
@@ -113,11 +112,31 @@ export default function EntriesPage() {
           placeholder="Alle Projekte"
           className="w-48"
         />
-        {search.projectId && (
+        {several && (
+          <Select
+            size="sm"
+            value={search.userId ?? ''}
+            onChange={(event) =>
+              setSearch({ userId: event.target.value || undefined })
+            }
+            aria-label="Person"
+            className="w-44"
+          >
+            <option value="">Alle Personen</option>
+            {users.map((user) => (
+              <option key={user.id} value={user.id}>
+                {user.name}
+              </option>
+            ))}
+          </Select>
+        )}
+        {(search.projectId || search.userId) && (
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => setSearch({ projectId: undefined })}
+            onClick={() =>
+              setSearch({ projectId: undefined, userId: undefined })
+            }
           >
             Filter zurücksetzen
           </Button>

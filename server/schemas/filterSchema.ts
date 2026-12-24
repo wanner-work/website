@@ -10,7 +10,11 @@ const filterSchema = z.object({
   projectIds: z
     .array(z.uuid())
     .optional()
-    .describe('Only these projects. Omit for all.')
+    .describe('Only these projects. Omit for all.'),
+  userIds: z
+    .array(z.string())
+    .optional()
+    .describe('Only entries of these users (see users_list). Omit for all.')
 })
 
 export default filterSchema

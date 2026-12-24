@@ -42,7 +42,7 @@ export default function LoginPage() {
         </h1>
         <p className="mt-5 max-w-xl text-lead text-pretty text-muted motion-safe:animate-rise-late">
           {setup.data
-            ? 'Create the one account of this admin. Sign-up closes after it.'
+            ? 'Create the first account. After that, only signed-in users can add more.'
             : 'With your username and password, or a passkey.'}
         </p>
       </header>
