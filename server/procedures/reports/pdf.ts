@@ -16,7 +16,7 @@ const pdf = os
       method: 'GET',
       summary: 'Create a PDF report',
       description:
-        'Render a branded PDF time report (wanner.work) for a period, usually one client and one month: sender, client address, totals per project and every entry grouped by day. The running timer is left out.'
+        'Render a branded PDF time report (wanner.work) for a period, usually one client and one month: sender, client address, totals per project and every entry grouped by day, with the person who worked it. The running timer is left out.'
     })
   )
   .input(
@@ -27,7 +27,11 @@ const pdf = os
         .uuid()
         .optional()
         .describe('Report for this client, with its address. Omit for all.'),
-      projectIds: z.array(z.uuid()).optional()
+      projectIds: z.array(z.uuid()).optional(),
+      userIds: z
+        .array(z.string())
+        .optional()
+        .describe('Only entries of these users (see users_list). Omit for all.')
     })
   )
   .output(z.file())
@@ -48,21 +52,27 @@ const pdf = os
         from: input.from,
         to: input.to,
         clientIds: input.clientId ? [input.clientId] : undefined,
-        projectIds: input.projectIds
+        projectIds: input.projectIds,
+        userIds: input.userIds
       })
     )
       .filter((entry) => entry.endedAt)
       .reverse()
+    const people = [
+      ...new Set(entries.map((entry) => entry.user?.name).filter(Boolean))
+    ] as string[]
     const bytes = await renderReport({
       settings: await getSettings(database),
       client,
       summary: summarize(entries, { ...input, bucket: 'day' }),
       entries,
+      people,
       createdAt: new Date()
     })
     const name = [
       'stundenrapport',
       client && slugify(client.name),
+      input.userIds?.length === 1 && people[0] && slugify(people[0]),
       formatDate(input.from, 'yyyy-MM-dd'),
       formatDate(input.to.getTime() - 1, 'yyyy-MM-dd')
     ]

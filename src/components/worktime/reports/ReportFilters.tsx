@@ -6,6 +6,7 @@ import PeriodNav from '@/components/worktime/ui/PeriodNav'
 import ProjectDot from '@/components/worktime/ui/ProjectDot'
 import Segmented from '@/components/worktime/ui/Segmented'
 import Select from '@/components/worktime/ui/Select'
+import useUsers from '@/hooks/worktime/useUsers'
 import cn from '@/methods/ui/cn'
 import formatDate from '@/methods/worktime/format/formatDate'
 import formatRange from '@/methods/worktime/time/formatRange'
@@ -31,6 +32,7 @@ export default function ReportFilters({ range }: Props) {
     })
   )
   const selected = new Set(search.projectIds ?? [])
+  const { users, several } = useUsers()
 
   const setSearch = (patch: Partial<typeof search>) => {
     void navigate({ search: (current) => ({ ...current, ...patch }) })
@@ -110,6 +112,24 @@ export default function ReportFilters({ range }: Props) {
             </option>
           ))}
         </Select>
+        {several && (
+          <Select
+            size="sm"
+            value={search.userId ?? ''}
+            onChange={(event) =>
+              setSearch({ userId: event.target.value || undefined })
+            }
+            aria-label="Person"
+            className="w-44"
+          >
+            <option value="">Alle Personen</option>
+            {users.map((user) => (
+              <option key={user.id} value={user.id}>
+                {user.name}
+              </option>
+            ))}
+          </Select>
+        )}
       </div>
       {projects.data && projects.data.length > 1 && (
         <div className="flex flex-wrap gap-2" aria-label="Projekte">

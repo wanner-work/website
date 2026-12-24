@@ -10,7 +10,10 @@
   anywhere.
 - Entries belong to a user: every user has their own timer, new entries and
   overlap warnings are per user, while everyone sees and edits all entries.
-  A person column and filter appear when there is more than one account.
+  A person column and filter appear when there is more than one account,
+  on the entries and the reports page.
+- The PDF report names the person: in the subtitle when it covers one, in a
+  column of the entries when it covers several.
 - Signed-in users add and remove other accounts under Account; existing
   entries go to the first account.
 

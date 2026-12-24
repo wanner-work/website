@@ -8,9 +8,11 @@ const REPORT = createReportStyles()
 
 interface Props {
   entries: Entry[]
+  // A column with the person, when the report covers more than one.
+  showPerson?: boolean
 }
 
-export default function ReportEntries({ entries }: Props) {
+export default function ReportEntries({ entries, showPerson }: Props) {
   const days = Map.groupBy(entries, (entry) =>
     formatDate(entry.startedAt, 'yyyy-MM-dd')
   )
@@ -29,8 +31,13 @@ export default function ReportEntries({ entries }: Props) {
     <View style={REPORT.section}>
       <Text style={REPORT.sectionTitle}>Einträge</Text>
       <View style={REPORT.head}>
-        <Text style={REPORT.columnProject}>Projekt</Text>
+        <Text
+          style={showPerson ? REPORT.columnProjectNarrow : REPORT.columnProject}
+        >
+          Projekt
+        </Text>
         <Text style={REPORT.columnDescription}>Beschreibung</Text>
+        {showPerson && <Text style={REPORT.columnPerson}>Person</Text>}
         <Text style={REPORT.columnTime}>Zeit</Text>
         <Text style={REPORT.columnHours}>Dauer</Text>
       </View>
@@ -46,12 +53,21 @@ export default function ReportEntries({ entries }: Props) {
           </View>
           {day.map((entry) => (
             <View key={entry.id} style={REPORT.row} wrap={false}>
-              <View style={REPORT.columnProject}>
+              <View
+                style={
+                  showPerson ? REPORT.columnProjectNarrow : REPORT.columnProject
+                }
+              >
                 <Text>{entry.project.name}</Text>
               </View>
               <Text style={REPORT.columnDescription}>
                 {entry.description || '–'}
               </Text>
+              {showPerson && (
+                <Text style={REPORT.columnPerson}>
+                  {entry.user?.name ?? '–'}
+                </Text>
+              )}
               <Text style={REPORT.columnTime}>
                 {formatDate(entry.startedAt, 'HH:mm')}–
                 {entry.endedAt ? formatDate(entry.endedAt, 'HH:mm') : ''}

@@ -7,5 +7,7 @@ export default interface ReportData {
   client: { name: string; address: string } | null
   summary: ReturnType<typeof summarize>
   entries: Entry[]
+  // Names of the people whose entries are in the report.
+  people: string[]
   createdAt: Date
 }

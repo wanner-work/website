@@ -112,6 +112,8 @@ export default function createReportStyles() {
     },
     columnName: { flexGrow: 1, flexBasis: 0, paddingRight: 8 },
     columnProject: { width: 160, paddingRight: 8 },
+    columnProjectNarrow: { width: 120, paddingRight: 8 },
+    columnPerson: { width: 90, paddingRight: 8, color: muted },
     columnDescription: { flexGrow: 1, flexBasis: 0, paddingRight: 8 },
     columnTime: { width: 70, color: muted },
     columnHours: { width: 52, textAlign: 'right' },

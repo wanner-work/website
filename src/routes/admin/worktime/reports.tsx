@@ -9,7 +9,8 @@ export const Route = createFileRoute('/admin/worktime/reports')({
     from: z.string().optional(),
     to: z.string().optional(),
     clientId: z.string().optional(),
-    projectIds: z.array(z.string()).optional()
+    projectIds: z.array(z.string()).optional(),
+    userId: z.string().optional()
   }),
   component: ReportsPage
 })

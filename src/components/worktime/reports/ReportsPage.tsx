@@ -39,7 +39,8 @@ export default function ReportsPage() {
     from: range.from,
     to: range.to,
     clientIds: search.clientId ? [search.clientId] : undefined,
-    projectIds: search.projectIds?.length ? search.projectIds : undefined
+    projectIds: search.projectIds?.length ? search.projectIds : undefined,
+    userIds: search.userId ? [search.userId] : undefined
   }
   const summary = useQuery(
     orpc.reports.summary.queryOptions({
@@ -55,7 +56,8 @@ export default function ReportsPage() {
         from: range.from,
         to: range.to,
         clientId: search.clientId,
-        projectIds: filter.projectIds
+        projectIds: filter.projectIds,
+        userIds: filter.userIds
       }),
     onSuccess: (file) => {
       const url = URL.createObjectURL(file)

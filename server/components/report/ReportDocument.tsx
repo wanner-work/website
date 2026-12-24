@@ -29,10 +29,15 @@ export default function ReportDocument({ data }: Props) {
       <Page size="A4" style={REPORT.page}>
         <ReportHeader data={data} />
         <Text style={REPORT.title}>Stundenrapport</Text>
-        <Text style={REPORT.subtitle}>{period}</Text>
+        <Text style={REPORT.subtitle}>
+          {data.people.length === 1 ? `${period} · ${data.people[0]}` : period}
+        </Text>
         <ReportStats summary={data.summary} />
         <ReportProjects summary={data.summary} />
-        <ReportEntries entries={data.entries} />
+        <ReportEntries
+          entries={data.entries}
+          showPerson={data.people.length > 1}
+        />
         <View style={REPORT.footer} fixed>
           <Text>
             {data.settings.senderName} · {data.settings.senderWebsite} ·
