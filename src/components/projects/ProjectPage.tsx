@@ -9,7 +9,7 @@ import getNextProject from '@/methods/projects/getNextProject'
 import getProject from '@/methods/projects/getProject'
 
 export default function ProjectPage() {
-  const { slug } = useParams({ from: '/projects/$slug' })
+  const { slug } = useParams({ from: '/_site/projects/$slug' })
   const project = getProject(slug)
 
   if (!project) {

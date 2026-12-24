@@ -9,68 +9,326 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as ProjectsSlugRouteImport } from './routes/projects/$slug'
+import { Route as SiteRouteRouteImport } from './routes/_site/route'
+import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as SiteIndexRouteImport } from './routes/_site/index'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAccountRouteImport } from './routes/admin/account'
+import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminWorktimeRouteRouteImport } from './routes/admin/worktime/route'
+import { Route as SiteProjectsSlugRouteImport } from './routes/_site/projects/$slug'
+import { Route as AdminWorktimeIndexRouteImport } from './routes/admin/worktime/index'
+import { Route as AdminWorktimeEntriesRouteImport } from './routes/admin/worktime/entries'
+import { Route as AdminWorktimeProjectsRouteImport } from './routes/admin/worktime/projects'
+import { Route as AdminWorktimeReportsRouteImport } from './routes/admin/worktime/reports'
+import { Route as AdminWorktimeSettingsRouteImport } from './routes/admin/worktime/settings'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const SiteRouteRoute = SiteRouteRouteImport.update({
+  id: '/_site',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
+const AdminRouteRoute = AdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SiteRouteRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminAccountRoute = AdminAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminWorktimeRouteRoute = AdminWorktimeRouteRouteImport.update({
+  id: '/worktime',
+  path: '/worktime',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const SiteProjectsSlugRoute = SiteProjectsSlugRouteImport.update({
   id: '/projects/$slug',
   path: '/projects/$slug',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SiteRouteRoute,
+} as any)
+const AdminWorktimeIndexRoute = AdminWorktimeIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminWorktimeRouteRoute,
+} as any)
+const AdminWorktimeEntriesRoute = AdminWorktimeEntriesRouteImport.update({
+  id: '/entries',
+  path: '/entries',
+  getParentRoute: () => AdminWorktimeRouteRoute,
+} as any)
+const AdminWorktimeProjectsRoute = AdminWorktimeProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => AdminWorktimeRouteRoute,
+} as any)
+const AdminWorktimeReportsRoute = AdminWorktimeReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminWorktimeRouteRoute,
+} as any)
+const AdminWorktimeSettingsRoute = AdminWorktimeSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminWorktimeRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/projects/$slug': typeof ProjectsSlugRoute
+  '/': typeof SiteIndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
+  '/admin/worktime': typeof AdminWorktimeRouteRouteWithChildren
+  '/admin/account': typeof AdminAccountRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/': typeof AdminIndexRoute
+  '/projects/$slug': typeof SiteProjectsSlugRoute
+  '/admin/worktime/entries': typeof AdminWorktimeEntriesRoute
+  '/admin/worktime/projects': typeof AdminWorktimeProjectsRoute
+  '/admin/worktime/reports': typeof AdminWorktimeReportsRoute
+  '/admin/worktime/settings': typeof AdminWorktimeSettingsRoute
+  '/admin/worktime/': typeof AdminWorktimeIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/projects/$slug': typeof ProjectsSlugRoute
+  '/admin/account': typeof AdminAccountRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/': typeof SiteIndexRoute
+  '/admin': typeof AdminIndexRoute
+  '/projects/$slug': typeof SiteProjectsSlugRoute
+  '/admin/worktime/entries': typeof AdminWorktimeEntriesRoute
+  '/admin/worktime/projects': typeof AdminWorktimeProjectsRoute
+  '/admin/worktime/reports': typeof AdminWorktimeReportsRoute
+  '/admin/worktime/settings': typeof AdminWorktimeSettingsRoute
+  '/admin/worktime': typeof AdminWorktimeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/projects/$slug': typeof ProjectsSlugRoute
+  '/_site': typeof SiteRouteRouteWithChildren
+  '/admin': typeof AdminRouteRouteWithChildren
+  '/admin/worktime': typeof AdminWorktimeRouteRouteWithChildren
+  '/admin/account': typeof AdminAccountRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/_site/': typeof SiteIndexRoute
+  '/admin/': typeof AdminIndexRoute
+  '/_site/projects/$slug': typeof SiteProjectsSlugRoute
+  '/admin/worktime/entries': typeof AdminWorktimeEntriesRoute
+  '/admin/worktime/projects': typeof AdminWorktimeProjectsRoute
+  '/admin/worktime/reports': typeof AdminWorktimeReportsRoute
+  '/admin/worktime/settings': typeof AdminWorktimeSettingsRoute
+  '/admin/worktime/': typeof AdminWorktimeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/projects/$slug'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/admin/worktime'
+    | '/admin/account'
+    | '/admin/login'
+    | '/admin/'
+    | '/projects/$slug'
+    | '/admin/worktime/entries'
+    | '/admin/worktime/projects'
+    | '/admin/worktime/reports'
+    | '/admin/worktime/settings'
+    | '/admin/worktime/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/projects/$slug'
-  id: '__root__' | '/' | '/projects/$slug'
+  to:
+    | '/admin/account'
+    | '/admin/login'
+    | '/'
+    | '/admin'
+    | '/projects/$slug'
+    | '/admin/worktime/entries'
+    | '/admin/worktime/projects'
+    | '/admin/worktime/reports'
+    | '/admin/worktime/settings'
+    | '/admin/worktime'
+  id:
+    | '__root__'
+    | '/_site'
+    | '/admin'
+    | '/admin/worktime'
+    | '/admin/account'
+    | '/admin/login'
+    | '/_site/'
+    | '/admin/'
+    | '/_site/projects/$slug'
+    | '/admin/worktime/entries'
+    | '/admin/worktime/projects'
+    | '/admin/worktime/reports'
+    | '/admin/worktime/settings'
+    | '/admin/worktime/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  ProjectsSlugRoute: typeof ProjectsSlugRoute
+  SiteRouteRoute: typeof SiteRouteRouteWithChildren
+  AdminRouteRoute: typeof AdminRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_site': {
+      id: '/_site'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof SiteRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/projects/$slug': {
-      id: '/projects/$slug'
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_site/': {
+      id: '/_site/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRouteRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/account': {
+      id: '/admin/account'
+      path: '/account'
+      fullPath: '/admin/account'
+      preLoaderRoute: typeof AdminAccountRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/worktime': {
+      id: '/admin/worktime'
+      path: '/worktime'
+      fullPath: '/admin/worktime'
+      preLoaderRoute: typeof AdminWorktimeRouteRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/_site/projects/$slug': {
+      id: '/_site/projects/$slug'
       path: '/projects/$slug'
       fullPath: '/projects/$slug'
-      preLoaderRoute: typeof ProjectsSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SiteProjectsSlugRouteImport
+      parentRoute: typeof SiteRouteRoute
+    }
+    '/admin/worktime/': {
+      id: '/admin/worktime/'
+      path: '/'
+      fullPath: '/admin/worktime/'
+      preLoaderRoute: typeof AdminWorktimeIndexRouteImport
+      parentRoute: typeof AdminWorktimeRouteRoute
+    }
+    '/admin/worktime/entries': {
+      id: '/admin/worktime/entries'
+      path: '/entries'
+      fullPath: '/admin/worktime/entries'
+      preLoaderRoute: typeof AdminWorktimeEntriesRouteImport
+      parentRoute: typeof AdminWorktimeRouteRoute
+    }
+    '/admin/worktime/projects': {
+      id: '/admin/worktime/projects'
+      path: '/projects'
+      fullPath: '/admin/worktime/projects'
+      preLoaderRoute: typeof AdminWorktimeProjectsRouteImport
+      parentRoute: typeof AdminWorktimeRouteRoute
+    }
+    '/admin/worktime/reports': {
+      id: '/admin/worktime/reports'
+      path: '/reports'
+      fullPath: '/admin/worktime/reports'
+      preLoaderRoute: typeof AdminWorktimeReportsRouteImport
+      parentRoute: typeof AdminWorktimeRouteRoute
+    }
+    '/admin/worktime/settings': {
+      id: '/admin/worktime/settings'
+      path: '/settings'
+      fullPath: '/admin/worktime/settings'
+      preLoaderRoute: typeof AdminWorktimeSettingsRouteImport
+      parentRoute: typeof AdminWorktimeRouteRoute
     }
   }
 }
 
+interface SiteRouteRouteChildren {
+  SiteIndexRoute: typeof SiteIndexRoute
+  SiteProjectsSlugRoute: typeof SiteProjectsSlugRoute
+}
+
+const SiteRouteRouteChildren: SiteRouteRouteChildren = {
+  SiteIndexRoute: SiteIndexRoute,
+  SiteProjectsSlugRoute: SiteProjectsSlugRoute,
+}
+
+const SiteRouteRouteWithChildren = SiteRouteRoute._addFileChildren(
+  SiteRouteRouteChildren,
+)
+
+interface AdminWorktimeRouteRouteChildren {
+  AdminWorktimeEntriesRoute: typeof AdminWorktimeEntriesRoute
+  AdminWorktimeProjectsRoute: typeof AdminWorktimeProjectsRoute
+  AdminWorktimeReportsRoute: typeof AdminWorktimeReportsRoute
+  AdminWorktimeSettingsRoute: typeof AdminWorktimeSettingsRoute
+  AdminWorktimeIndexRoute: typeof AdminWorktimeIndexRoute
+}
+
+const AdminWorktimeRouteRouteChildren: AdminWorktimeRouteRouteChildren = {
+  AdminWorktimeEntriesRoute: AdminWorktimeEntriesRoute,
+  AdminWorktimeProjectsRoute: AdminWorktimeProjectsRoute,
+  AdminWorktimeReportsRoute: AdminWorktimeReportsRoute,
+  AdminWorktimeSettingsRoute: AdminWorktimeSettingsRoute,
+  AdminWorktimeIndexRoute: AdminWorktimeIndexRoute,
+}
+
+const AdminWorktimeRouteRouteWithChildren =
+  AdminWorktimeRouteRoute._addFileChildren(AdminWorktimeRouteRouteChildren)
+
+interface AdminRouteRouteChildren {
+  AdminWorktimeRouteRoute: typeof AdminWorktimeRouteRouteWithChildren
+  AdminAccountRoute: typeof AdminAccountRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminWorktimeRouteRoute: AdminWorktimeRouteRouteWithChildren,
+  AdminAccountRoute: AdminAccountRoute,
+  AdminLoginRoute: AdminLoginRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
+  AdminRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  ProjectsSlugRoute: ProjectsSlugRoute,
+  SiteRouteRoute: SiteRouteRouteWithChildren,
+  AdminRouteRoute: AdminRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

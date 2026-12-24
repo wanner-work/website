@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script server>
+      // Nitro renders this template for every page request (and while
+      // prerendering). src/entry-server.tsx returns the markup and head tags of
+      // the website pages; for /admin it returns an empty shell for the client.
+      const page = await (await fetchService('ssr', $REQUEST)).json()
+      $RESPONSE.status = page.status
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
@@ -19,10 +26,10 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <!--app-head-->
+    {{{ page.head }}}
   </head>
   <body>
-    <div id="root"><!--app-html--></div>
+    <div id="root">{{{ page.html }}}</div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

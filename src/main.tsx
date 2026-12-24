@@ -16,8 +16,8 @@ const application = (
 await router.load()
 
 if (root.firstElementChild) {
-  // The page was prerendered (scripts/prerender.ts). Mark the router as
-  // server-rendered so it renders the same tree as the server did.
+  // The page was rendered on the server (src/entry-server.tsx). Mark the
+  // router as server-rendered so it renders the same tree as the server did.
   router.ssr = { manifest: undefined }
   hydrateRoot(root, application)
 } else {

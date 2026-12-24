@@ -1,8 +1,7 @@
-import { createRootRoute } from '@tanstack/react-router'
-import Application from '@/components/Application'
-import NotFoundPage from '@/components/layout/NotFoundPage'
+import { createRootRoute, Outlet } from '@tanstack/react-router'
+import NotFoundFrame from '@/components/layout/NotFoundFrame'
 
 export const Route = createRootRoute({
-  component: Application,
-  notFoundComponent: NotFoundPage
+  component: Outlet,
+  notFoundComponent: NotFoundFrame
 })

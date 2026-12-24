@@ -1,11 +1,16 @@
 import { Outlet, useRouterState } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import Footer from '@/components/layout/Footer'
 import Header from '@/components/layout/Header'
 import usePageMeta from '@/hooks/meta/usePageMeta'
 import useReveal from '@/hooks/motion/useReveal'
 import useScrollFocus from '@/hooks/motion/useScrollFocus'
 
-export default function Application() {
+interface Props {
+  children?: ReactNode
+}
+
+export default function Application({ children }: Props) {
   const pathname = useRouterState({
     select: (state) => state.resolvedLocation?.pathname
   })
@@ -24,7 +29,7 @@ export default function Application() {
       </a>
       <Header />
       <main id="content" className="flex-1">
-        <Outlet />
+        {children ?? <Outlet />}
       </main>
       <Footer />
     </div>

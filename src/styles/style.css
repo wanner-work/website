@@ -10,6 +10,9 @@
   --faint: #978e80;
   --line: #d8cfbd;
   --surface: #e6dfcf;
+  --bar: #d8cfbd;
+  --danger: #a3402c;
+  --warning: #8f6a1c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,6 +23,9 @@
     --faint: #6f675d;
     --line: #34312d;
     --surface: #242220;
+    --bar: #3a3632;
+    --danger: #e0806a;
+    --warning: #d6b264;
   }
 }
 
@@ -30,6 +36,9 @@
   --color-faint: var(--faint);
   --color-line: var(--line);
   --color-surface: var(--surface);
+  --color-bar: var(--bar);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
 }
 
 @theme {
@@ -77,6 +86,53 @@
   --animate-draw: draw 1400ms var(--ease-snap) both;
   --animate-fill: fill 1000ms var(--ease-snap) both;
   --animate-fade: fade 800ms var(--ease-glide) both;
+
+  /* Worktime. Project colours mirror src/constants/worktime/PALETTE.ts:
+     muted, earthy tones that sit on the beige and the charcoal. */
+  --color-project-mint: #8aa58f;
+  --color-project-emerald: #5f8068;
+  --color-project-teal: #5c8984;
+  --color-project-sky: #7894ab;
+  --color-project-indigo: #7d7ea4;
+  --color-project-violet: #957f9f;
+  --color-project-rose: #b2828b;
+  --color-project-coral: #c0876a;
+  --color-project-amber: #c2a05a;
+  --color-project-sand: #b3a385;
+
+  --text-hero: 4.5rem;
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.05em;
+  --text-figure: 2.75rem;
+  --text-figure--line-height: 1;
+  --text-figure--letter-spacing: -0.045em;
+
+  --spacing-chart: 15rem;
+  --spacing-ring: 17rem;
+  --spacing-dialog: 34rem;
+
+  --animate-enter: enter 500ms var(--ease-glide) both;
+  --animate-grow: grow 700ms var(--ease-glide) both;
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes pulse-dot {
+    50% {
+      opacity: 0.35;
+    }
+  }
 
   @keyframes rise {
     from {
@@ -201,6 +257,29 @@
   stroke-linejoin: round;
 }
 
+/* Worktime: dynamic values set as custom properties on the element. */
+@utility h-bar {
+  height: var(--bar-height, 0%);
+}
+
+@utility w-share {
+  width: var(--share, 0%);
+}
+
+@utility bottom-average {
+  bottom: var(--average, 0%);
+}
+
+/* Dense vertical hairlines behind the history chart. */
+@utility bg-stripes {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--line) 0 1px,
+    transparent 1px 7px
+  );
+  mask-image: linear-gradient(to top, black 10%, transparent 90%);
+}
+
 @layer base {
   html {
     @apply bg-background font-sans text-foreground antialiased;
@@ -221,6 +300,22 @@
 
   img {
     -webkit-user-drag: none;
+  }
+
+  dialog::backdrop {
+    background-color: color-mix(in srgb, var(--background) 75%, transparent);
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='time']::-webkit-calendar-picker-indicator {
+    opacity: 0.5;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    input[type='date']::-webkit-calendar-picker-indicator,
+    input[type='time']::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
   }
 }
 

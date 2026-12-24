@@ -9,12 +9,9 @@ lerna-debug.log*
 tsconfig.tsbuildinfo
 
 node_modules
+.tanstack
 dist
 dist-ssr
-.ssr
-.tanstack
-.vercel
-.screens
 *.local
 
 # Editor directories and files
@@ -27,4 +24,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-.env*
+
+
+# nitro
+.output
+.nitro
+.env
+.screens
+.vercel

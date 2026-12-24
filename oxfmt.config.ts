@@ -1,5 +1,11 @@
 import { defineConfigWithRules } from '@wanner.work/oxfmt-rules'
 
 export default defineConfigWithRules({
-  ignorePatterns: ['dist', 'src/routeTree.gen.ts']
+  // Keep generated output untouched: the router's route tree, drizzle-kit's
+  // migrations and the build.
+  ignorePatterns: [
+    'src/routeTree.gen.ts',
+    'server/database/migrations/**',
+    '.output/**'
+  ]
 })

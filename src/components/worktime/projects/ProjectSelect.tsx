@@ -1,0 +1,54 @@
+import { useQuery } from '@tanstack/react-query'
+import orpc from '@/api/orpc'
+import Select from '@/components/worktime/ui/Select'
+
+interface Props {
+  value: string
+  onChange: (projectId: string) => void
+  size?: 'sm' | 'md' | 'lg'
+  includeArchived?: boolean
+  placeholder?: string
+  className?: string
+}
+
+// Projects grouped by client.
+export default function ProjectSelect({
+  value,
+  onChange,
+  size,
+  includeArchived,
+  placeholder = 'Projekt wählen',
+  className
+}: Props) {
+  const projects = useQuery(
+    orpc.projects.list.queryOptions({ input: { includeArchived } })
+  )
+  const clients = Map.groupBy(
+    projects.data ?? [],
+    (project) => project.client.name
+  )
+
+  return (
+    <Select
+      size={size}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className={className}
+      aria-label="Projekt"
+    >
+      <option value="" disabled>
+        {placeholder}
+      </option>
+      {[...clients].map(([client, items]) => (
+        <optgroup key={client} label={client}>
+          {items.map((project) => (
+            <option key={project.id} value={project.id}>
+              {project.name}
+              {project.archivedAt ? ' (archiviert)' : ''}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </Select>
+  )
+}

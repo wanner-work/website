@@ -13,17 +13,21 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "strict": true,
-    "types": ["node"],
     "paths": {
       "@/*": ["./src/*"]
-    }
+    },
+    "types": ["node", "vite/client"]
   },
   "include": [
     "src",
+    "server",
     "scripts",
-    "global.d.ts",
+    "react.d.ts",
     "router.d.ts",
+    "global.d.ts",
     "vite.config.ts",
+    "nitro.config.ts",
+    "drizzle.config.ts",
     "oxlint.config.ts",
     "oxfmt.config.ts"
   ]

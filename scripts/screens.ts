@@ -1,5 +1,5 @@
-// Takes review screenshots of the built site into .screens/. Starts
-// `vite preview` itself, so run `pnpm build` first. Run: pnpm screens
+// Takes review screenshots of the built site into .screens/. Starts the
+// built Nitro server itself, so run `pnpm build` first. Run: pnpm screens
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -15,18 +15,9 @@ const errors: string[] = []
 mkdirSync(out, { recursive: true })
 
 const server = spawn(
-  'pnpm',
-  [
-    'exec',
-    'vite',
-    'preview',
-    '--port',
-    String(PORT),
-    '--strictPort',
-    // A preview on the default port may already be running.
-    '--bypass-lock'
-  ],
-  { cwd: root, stdio: 'ignore' }
+  'node',
+  ['--env-file-if-exists=.env', '.output/server/index.mjs'],
+  { cwd: root, stdio: 'ignore', env: { ...process.env, PORT: String(PORT) } }
 )
 
 async function waitForServer() {
@@ -44,7 +35,7 @@ async function waitForServer() {
     await new Promise((resolve) => setTimeout(resolve, 200))
   }
 
-  throw new Error('vite preview did not start')
+  throw new Error('the server did not start')
 }
 
 async function settle(page: Page) {
@@ -65,7 +56,14 @@ async function settle(page: Page) {
 
 function watch(page: Page, name: string) {
   page.on('console', (message) => {
-    if (message.type() === 'error' || message.type() === 'warning') {
+    // The not-found page is served with status 404, which the browser logs.
+    const expected =
+      name === 'not-found' && message.text().includes('status of 404')
+
+    if (
+      !expected &&
+      (message.type() === 'error' || message.type() === 'warning')
+    ) {
       errors.push(`[${name}] ${message.type()}: ${message.text()}`)
     }
   })
@@ -108,7 +106,7 @@ try {
       width: 1440,
       height: 900
     },
-    { name: 'not-found', path: '/404.html', width: 1440, height: 900 }
+    { name: 'not-found', path: '/404', width: 1440, height: 900 }
   ]
 
   for (const shot of shots) {
