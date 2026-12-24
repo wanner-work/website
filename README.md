@@ -8,8 +8,9 @@ admin apps behind it, in one app.
 - **Website (`/`):** the logo drawn as a construction figure, the projects
   Hub, Rotion, Notion for React, Rules and FEG Gossau, each with its own page.
   Every page is prerendered to HTML with its own meta tags, then hydrated.
-- **Admin (`/admin`):** an overview of the apps. For now there is one,
-  **Worktime**, and there is no sign-in yet.
+- **Admin (`/admin`):** an overview of the apps, behind a sign-in with
+  username and password or a passkey (one account). For now there is one app,
+  **Worktime**.
 - **Worktime (`/admin/worktime`):** time tracking (German UI). Clients →
   projects → entries, a timer, manual entries with overlap warnings, rounding,
   split at midnight, reports with a branded PDF, and all of it as an MCP
@@ -24,6 +25,7 @@ admin apps behind it, in one app.
 - [oRPC](https://orpc.dev) v2 (beta): RPC on `/rpc`, typed client with
   TanStack Query, the same procedures as MCP tools on `/mcp`
 - Postgres 17 in Docker, [Drizzle ORM](https://orm.drizzle.team)
+- [Better Auth](https://better-auth.com): username, passkeys, API keys
 - PDF reports with [@react-pdf/renderer](https://react-pdf.org), sounds with
   [ruido](https://ruido.ana.sh)
 
@@ -34,6 +36,13 @@ pnpm install
 pnpm db:up        # Postgres on 127.0.0.1:54310 (only needed for /admin)
 pnpm dev          # http://localhost:4310
 ```
+
+Copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET`
+(`openssl rand -base64 32`). Online, `BETTER_AUTH_URL` is the public URL:
+passkeys are bound to its host name.
+
+On the first start `/admin/login` creates the one admin account; after that
+sign-up is closed. Passkeys and API keys are managed under `/admin/account`.
 
 Migrations run when the server starts. After schema changes in
 `server/database/schema/`: `pnpm db:generate`.
@@ -59,7 +68,9 @@ conventions.
 
 ## MCP
 
-Endpoint: `http://localhost:4310/mcp` (localhost only).
+Endpoint: `<BETTER_AUTH_URL>/mcp`, e.g. `http://localhost:4310/mcp`. Every
+request needs an API key (create one under `/admin/account`), sent as
+`x-api-key` or `Authorization: Bearer`.
 
 OpenCode (`opencode.json`):
 
@@ -67,7 +78,12 @@ OpenCode (`opencode.json`):
 {
   "mcp": {
     "servers": {
-      "worktime": { "type": "remote", "url": "http://localhost:4310/mcp" }
+      "worktime": {
+        "type": "remote",
+        "url": "http://localhost:4310/mcp",
+        "oauth": false,
+        "headers": { "x-api-key": "{env:WORKTIME_API_KEY}" }
+      }
     }
   }
 }
@@ -76,7 +92,8 @@ OpenCode (`opencode.json`):
 Claude Code:
 
 ```sh
-claude mcp add --transport http worktime http://localhost:4310/mcp
+claude mcp add --transport http worktime http://localhost:4310/mcp \
+  --header "x-api-key: $WORKTIME_API_KEY"
 ```
 
 Tools are named after the router path, e.g. `timer_start`, `entries_create`,

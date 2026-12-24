@@ -12,7 +12,7 @@ export default defineConfig({
   prerender: {
     routes: ['/', '/sitemap.xml'],
     crawlLinks: true,
-    ignore: ['/admin', '/rpc', '/mcp'],
+    ignore: ['/admin', '/api', '/rpc', '/mcp'],
     failOnError: true
   }
 })

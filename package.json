@@ -1,6 +1,6 @@
 {
   "name": "wanner-work",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "wanner.work: the website of Jonas Wanner and the admin apps behind it.",
   "type": "module",
@@ -24,6 +24,9 @@
   },
   "dependencies": {
     "@anaarsonist/ruido": "^0.1.0",
+    "@better-auth/api-key": "^1.7.31",
+    "@better-auth/drizzle-adapter": "^1.7.31",
+    "@better-auth/passkey": "^1.7.31",
     "@date-fns/tz": "^1.5.0",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
@@ -39,6 +42,7 @@
     "@react-pdf/renderer": "^4.9.2",
     "@tanstack/react-query": "^5.108.8",
     "@tanstack/react-router": "^1.171.0",
+    "better-auth": "^1.7.31",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.94.0",

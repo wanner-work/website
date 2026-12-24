@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Sign-in for the admin with Better Auth: one account with username and
+  password, plus passkeys. The first start creates the account, then sign-up
+  is closed.
+- Account page under `/admin/account`: profile, passkeys and API keys.
+- `/rpc` needs a session; `/mcp` needs an API key and is reachable from
+  anywhere.
+
 ## 0.2.0
 
 - Merge the wanner.work website: the portfolio is served at `/`, prerendered

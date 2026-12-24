@@ -1,18 +1,20 @@
-import {
-  hostHeaderValidationResponse,
-  localhostAllowedHostnames,
-  localhostAllowedOrigins,
-  originValidationResponse
-} from '@modelcontextprotocol/server'
 import { defineHandler } from 'nitro'
 import mcp from '../handlers/mcp'
+import hasApiKey from '../methods/auth/hasApiKey'
 
-// Streamable HTTP MCP endpoint. Only reachable from localhost: requests with
-// a foreign Host or Origin header are rejected (DNS rebinding protection).
-export default defineHandler((event) => {
-  const rejected =
-    hostHeaderValidationResponse(event.req, localhostAllowedHostnames()) ??
-    originValidationResponse(event.req, localhostAllowedOrigins())
+// Streamable HTTP MCP endpoint, reachable from anywhere with an API key
+// (created in the admin under Account).
+export default defineHandler(async (event) => {
+  if (!(await hasApiKey(event.req))) {
+    return Response.json(
+      {
+        jsonrpc: '2.0',
+        error: { code: -32_001, message: 'A valid API key is required.' },
+        id: null
+      },
+      { status: 401, headers: { 'www-authenticate': 'Bearer' } }
+    )
+  }
 
-  return rejected ?? mcp.fetch(event.req)
+  return mcp.fetch(event.req)
 })

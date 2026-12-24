@@ -8,6 +8,7 @@ export default function AdminHeader() {
     select: (state) => state.location.pathname
   })
   const app = APPS.items.find((item) => pathname.startsWith(item.to))
+  const signedIn = pathname !== '/admin/login'
 
   return (
     <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line px-4 md:px-6">
@@ -47,7 +48,17 @@ export default function AdminHeader() {
         )}
       </nav>
       <div className="flex shrink-0 items-center gap-5 text-sm">
-        <TimerChip />
+        {signedIn && (
+          <>
+            <TimerChip />
+            <Link
+              to="/admin/account"
+              className="text-muted transition-colors duration-200 hover:text-foreground data-[status=active]:text-foreground"
+            >
+              Account
+            </Link>
+          </>
+        )}
         <Link
           to="/"
           className="hidden text-muted transition-colors duration-200 hover:text-foreground sm:inline"

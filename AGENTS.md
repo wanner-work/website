@@ -21,7 +21,7 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
   under the pathless layout `src/routes/_site/` (frame: `Application`).
 - `/admin` is the app overview (English), `/admin/worktime/*` the time
   tracking (German, de-CH, Swiss spelling without "ß"). The admin renders on
-  the client only and has no authentication yet. Apps are listed in
+  the client only and needs a session (see Authentication). Apps are listed in
   `src/constants/APPS.ts`.
 - One look for everything: the calm palette of the website, derived from the
   logo (beige, paper, warm charcoal, ink). Theme tokens in
@@ -130,13 +130,24 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
 
 - `server/routes/rpc/[...path].ts` serves the oRPC router over RPC,
   `server/routes/mcp.ts` the same router as MCP tools (`@orpc/mcp`,
-  Streamable HTTP, localhost only), `server/routes/sitemap.xml.ts` the
+  Streamable HTTP, needs an API key), `server/routes/sitemap.xml.ts` the
   sitemap of the website.
 - `server/router.ts` assembles the procedures in `server/procedures/`, one
   per file. Every procedure has `openapi()` meta (method, summary,
   description) and zod input/output schemas: they become the MCP tool
   definitions, so describe them for a model. Mark destructive tools with
   `mcp.tool({ annotations: { destructiveHint: true } })`.
+- Authentication: Better Auth in `server/handlers/auth.ts`, served on
+  `/api/auth/*` (`server/routes/api/auth/[...all].ts`). One account with
+  username and password plus passkeys; a database hook rejects every sign-up
+  once a user exists (`/api/setup` tells the login page). `/rpc` needs a
+  session cookie (`hasSession`), `/mcp` an API key (`hasApiKey`, header
+  `x-api-key` or `Authorization: Bearer`). The client is `src/api/authClient.ts`;
+  `src/routes/admin/route.tsx` redirects to `/admin/login` without a session
+  and the RPC client does the same on a 401. Auth tables are in
+  `server/database/schema/` (user, session, account, verification, passkey,
+  apikey) and must match the Better Auth plugins; regenerate a reference with
+  `pnpm dlx auth generate` when adding plugins.
 - oRPC is v2 (beta dist-tag). Pretrained oRPC knowledge is v1; check
   https://orpc.dev/llms.txt.
 - Database: Drizzle with postgres-js, schema in `server/database/schema/`,

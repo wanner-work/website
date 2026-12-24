@@ -1,9 +1,9 @@
+import SettingsRow from '@/components/admin/settings/SettingsRow'
+import SettingsSection from '@/components/admin/settings/SettingsSection'
 import Input from '@/components/worktime/ui/Input'
 import Textarea from '@/components/worktime/ui/Textarea'
 import useSettings from '@/hooks/worktime/useSettings'
 import type SenderField from '@/types/worktime/SenderField'
-import SettingsRow from './SettingsRow'
-import SettingsSection from './SettingsSection'
 
 // The sender block of the PDF report. Every field saves when it loses focus.
 export default function SenderSettings() {

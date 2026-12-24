@@ -13,6 +13,8 @@ import { Route as SiteRouteRouteImport } from './routes/_site/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAccountRouteImport } from './routes/admin/account'
+import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminWorktimeRouteRouteImport } from './routes/admin/worktime/route'
 import { Route as SiteProjectsSlugRouteImport } from './routes/_site/projects/$slug'
 import { Route as AdminWorktimeIndexRouteImport } from './routes/admin/worktime/index'
@@ -38,6 +40,16 @@ const SiteIndexRoute = SiteIndexRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminAccountRoute = AdminAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminWorktimeRouteRoute = AdminWorktimeRouteRouteImport.update({
@@ -80,6 +92,8 @@ export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/admin/worktime': typeof AdminWorktimeRouteRouteWithChildren
+  '/admin/account': typeof AdminAccountRoute
+  '/admin/login': typeof AdminLoginRoute
   '/admin/': typeof AdminIndexRoute
   '/projects/$slug': typeof SiteProjectsSlugRoute
   '/admin/worktime/entries': typeof AdminWorktimeEntriesRoute
@@ -89,6 +103,8 @@ export interface FileRoutesByFullPath {
   '/admin/worktime/': typeof AdminWorktimeIndexRoute
 }
 export interface FileRoutesByTo {
+  '/admin/account': typeof AdminAccountRoute
+  '/admin/login': typeof AdminLoginRoute
   '/': typeof SiteIndexRoute
   '/admin': typeof AdminIndexRoute
   '/projects/$slug': typeof SiteProjectsSlugRoute
@@ -103,6 +119,8 @@ export interface FileRoutesById {
   '/_site': typeof SiteRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
   '/admin/worktime': typeof AdminWorktimeRouteRouteWithChildren
+  '/admin/account': typeof AdminAccountRoute
+  '/admin/login': typeof AdminLoginRoute
   '/_site/': typeof SiteIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/_site/projects/$slug': typeof SiteProjectsSlugRoute
@@ -118,6 +136,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin/worktime'
+    | '/admin/account'
+    | '/admin/login'
     | '/admin/'
     | '/projects/$slug'
     | '/admin/worktime/entries'
@@ -127,6 +147,8 @@ export interface FileRouteTypes {
     | '/admin/worktime/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/admin/account'
+    | '/admin/login'
     | '/'
     | '/admin'
     | '/projects/$slug'
@@ -140,6 +162,8 @@ export interface FileRouteTypes {
     | '/_site'
     | '/admin'
     | '/admin/worktime'
+    | '/admin/account'
+    | '/admin/login'
     | '/_site/'
     | '/admin/'
     | '/_site/projects/$slug'
@@ -183,6 +207,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/account': {
+      id: '/admin/account'
+      path: '/account'
+      fullPath: '/admin/account'
+      preLoaderRoute: typeof AdminAccountRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/worktime': {
@@ -272,11 +310,15 @@ const AdminWorktimeRouteRouteWithChildren =
 
 interface AdminRouteRouteChildren {
   AdminWorktimeRouteRoute: typeof AdminWorktimeRouteRouteWithChildren
+  AdminAccountRoute: typeof AdminAccountRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminWorktimeRouteRoute: AdminWorktimeRouteRouteWithChildren,
+  AdminAccountRoute: AdminAccountRoute,
+  AdminLoginRoute: AdminLoginRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

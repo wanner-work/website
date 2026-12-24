@@ -1,9 +1,9 @@
+import SettingsRow from '@/components/admin/settings/SettingsRow'
+import SettingsSection from '@/components/admin/settings/SettingsSection'
 import Segmented from '@/components/worktime/ui/Segmented'
 import ROUNDING from '@/constants/worktime/ROUNDING'
 import useSettings from '@/hooks/worktime/useSettings'
 import type RoundingMode from '@/types/worktime/RoundingMode'
-import SettingsRow from './SettingsRow'
-import SettingsSection from './SettingsSection'
 
 export default function RoundingSettings() {
   const { settings, update } = useSettings()

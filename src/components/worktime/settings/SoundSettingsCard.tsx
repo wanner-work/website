@@ -1,12 +1,12 @@
 import { play } from '@anaarsonist/ruido'
 import { Volume2 } from 'lucide-react'
+import SettingsRow from '@/components/admin/settings/SettingsRow'
+import SettingsSection from '@/components/admin/settings/SettingsSection'
 import Button from '@/components/worktime/ui/Button'
 import Segmented from '@/components/worktime/ui/Segmented'
 import SOUND from '@/constants/worktime/SOUND'
 import useSoundSettings from '@/hooks/worktime/useSoundSettings'
 import type SoundTheme from '@/types/worktime/SoundTheme'
-import SettingsRow from './SettingsRow'
-import SettingsSection from './SettingsSection'
 
 // Interaction sounds by ruido (ruido.ana.sh), stored per browser.
 export default function SoundSettingsCard() {
