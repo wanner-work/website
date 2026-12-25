@@ -8,7 +8,6 @@ export default interface AdminApp {
   name: string
   to: string
   summary: string
-  tags: string[]
   // Language of the interface.
   language: string
   // The live cover of its card on /admin.

@@ -125,9 +125,9 @@ the overview, header, API and MCP pick it up from its entry.
   the MCP prefix and the Postgres schema. Never change it once deployed.
 - **Entry file:** `src/constants/apps/<ID>.ts`, typed with `AdminApp`
   (`src/interfaces/admin/AdminApp.ts`): `id`, `name`, `to`, `summary`,
-  `tags`, `language` (of the interface), `preview` and an optional
-  `indicator`. Register it in `src/constants/APPS.ts`; the order there is the
-  order on `/admin`. The overview, its counts and the breadcrumb in
+  `language` (of the interface), `preview` and an optional `indicator`.
+  Register it in `src/constants/APPS.ts`; the order there is the order on
+  `/admin`. The overview, its counts and the breadcrumb in
   `AdminHeader` come from this registry, never list apps anywhere else.
 - **Card:** `preview` is the live cover of the app's card on `/admin`
   (`AppCard`), a component in `src/components/<id>/<Name>Preview.tsx`. It

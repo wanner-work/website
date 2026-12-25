@@ -7,13 +7,13 @@ interface Props {
 }
 
 // The card of an app on /admin: its live preview as the cover, then name,
-// language, summary and tags.
+// language and summary.
 export default function AppCard({ app }: Props) {
   const Preview = app.preview
 
   return (
     <Link to={app.to} className="group block focus-visible:outline-offset-4">
-      <div className="relative aspect-card overflow-hidden border border-line bg-surface transition-colors duration-300 group-hover:border-faint">
+      <div className="relative aspect-app overflow-hidden border border-line bg-surface transition-colors duration-300 group-hover:border-faint">
         <Preview />
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-4">
@@ -26,9 +26,6 @@ export default function AppCard({ app }: Props) {
         <span className="font-mono text-meta text-muted">{app.language}</span>
       </div>
       <p className="mt-1 text-body text-pretty text-muted">{app.summary}</p>
-      <p className="mt-3 font-mono text-meta text-faint">
-        {app.tags.join(' / ')}
-      </p>
     </Link>
   )
 }

@@ -8,7 +8,6 @@ const WORKTIME: AdminApp = {
   to: '/admin/worktime',
   summary:
     'Time tracking for clients and projects: a timer, manual entries, reports and a PDF for every client.',
-  tags: ['Timer', 'Reports', 'PDF', 'MCP'],
   language: 'German',
   preview: WorktimePreview,
   indicator: TimerChip

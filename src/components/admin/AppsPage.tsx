@@ -1,14 +1,10 @@
 import { useEffect } from 'react'
-import authClient from '@/api/authClient'
 import AppCard from '@/components/admin/AppCard'
 import Hatch from '@/components/brand/Hatch'
 import APPS from '@/constants/APPS'
 import SITE from '@/constants/SITE'
 
 export default function AppsPage() {
-  const session = authClient.useSession()
-  const user = session.data?.user
-
   useEffect(() => {
     document.title = `Admin · ${SITE.name}`
   }, [])
@@ -20,26 +16,6 @@ export default function AppsPage() {
           Apps
         </h1>
       </header>
-      <dl className="grid grid-cols-2 border-t border-line font-mono text-meta md:grid-cols-4">
-        <div className="border-r border-b border-line px-4 py-4 md:border-b-0 md:px-6">
-          <dt className="text-faint">Apps</dt>
-          <dd className="mt-1 tabular-nums">{APPS.items.length}</dd>
-        </div>
-        <div className="border-b border-line px-4 py-4 md:border-r md:border-b-0 md:px-6">
-          <dt className="text-faint">Access</dt>
-          <dd className="mt-1 truncate">
-            {user ? `Signed in as ${user.name}` : 'Signed in'}
-          </dd>
-        </div>
-        <div className="border-r border-line px-4 py-4 md:px-6">
-          <dt className="text-faint">API</dt>
-          <dd className="mt-1">/rpc, /mcp</dd>
-        </div>
-        <div className="px-4 py-4 md:px-6">
-          <dt className="text-faint">Owner</dt>
-          <dd className="mt-1">{SITE.author}</dd>
-        </div>
-      </dl>
       <div className="h-10 border-y border-line">
         <Hatch />
       </div>
