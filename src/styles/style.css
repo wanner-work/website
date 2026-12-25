@@ -312,6 +312,19 @@
   }
 }
 
+/*
+  Safari on iOS zooms into a field whose text is smaller than 16px. On touch
+  screens every field gets at least 16px; unlayered, so it beats the size
+  utilities.
+*/
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
 /* Scroll reveals, set up by useReveal for elements below the fold. */
 
 [data-reveal-state] {

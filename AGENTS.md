@@ -32,6 +32,11 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
   The only per-item colours are the muted project colours of Worktime
   (`src/constants/worktime/PALETTE.ts`, mirrored as `--color-project-*` and
   in `PALETTE_CLASSES.ts`).
+- Form fields (`input`, `select`, `textarea`) have at least 16px text on
+  touch screens, or Safari on iOS zooms in on focus. A rule in `style.css`
+  (`pointer: coarse`, outside the layers) sets `1rem` for every field, over
+  the size utilities. Keep it; a field that needs larger text must widen
+  that rule, or it is set to `1rem` on touch screens too.
 - App code lives in `<id>/` domain folders of every kind, on the client and
   the server (`src/components/worktime/`, `server/procedures/worktime/`, ...).
   Website code uses the other domain folders (`hero`, `home`, `projects`,
