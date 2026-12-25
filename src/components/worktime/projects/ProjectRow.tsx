@@ -19,7 +19,7 @@ export default function ProjectRow({ project, seconds, onEdit }: Props) {
   return (
     <li
       className={cn(
-        'group flex items-center gap-3 bg-surface/60 py-2 pr-2 pl-4 transition hover:bg-surface',
+        'group flex h-12 items-center gap-3 border-b border-line pr-2 pl-2 transition-colors hover:bg-surface',
         project.archivedAt && 'opacity-50'
       )}
     >
@@ -31,9 +31,6 @@ export default function ProjectRow({ project, seconds, onEdit }: Props) {
       >
         {project.name}
       </Link>
-      <span className="text-xs text-muted tabular-nums">
-        {formatDuration(seconds)} h
-      </span>
       <div className="flex gap-0.5 opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100">
         <Button
           size="icon-sm"
@@ -74,6 +71,9 @@ export default function ProjectRow({ project, seconds, onEdit }: Props) {
           </Button>
         )}
       </div>
+      <span className="w-18 shrink-0 text-right text-sm tabular-nums">
+        {formatDuration(seconds)} h
+      </span>
     </li>
   )
 }

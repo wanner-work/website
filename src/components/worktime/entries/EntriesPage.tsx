@@ -4,7 +4,6 @@ import { Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 import orpc from '@/api/orpc'
 import Button from '@/components/admin/ui/Button'
-import Card from '@/components/admin/ui/Card'
 import Empty from '@/components/admin/ui/Empty'
 import PageHeader from '@/components/admin/ui/PageHeader'
 import Segmented from '@/components/admin/ui/Segmented'
@@ -91,7 +90,7 @@ export default function EntriesPage() {
             />
           </>
         )}
-        <div className="flex h-8 items-center gap-2 border border-line bg-surface px-3 text-xs">
+        <div className="flex h-8 items-center gap-2 border border-line px-3 text-xs">
           <Search className="size-3.5 text-muted" />
           <input
             type="search"
@@ -152,11 +151,11 @@ export default function EntriesPage() {
           }
         />
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-10">
           {[...days].map(([day, items]) => (
-            <Card key={day} padding="sm">
-              <header className="flex items-baseline justify-between px-3 pt-2 pb-3">
-                <h2 className="text-base">
+            <section key={day} className="animate-enter">
+              <header className="flex items-baseline justify-between border-b border-line px-2 pb-3">
+                <h2 className="text-body font-medium">
                   {formatDate(items[0]!.startedAt, 'EEEE, d. MMMM yyyy')}
                 </h2>
                 <span className="text-sm text-muted tabular-nums">
@@ -167,7 +166,7 @@ export default function EntriesPage() {
                 </span>
               </header>
               <EntryTable entries={items} overlapping={overlapping} compact />
-            </Card>
+            </section>
           ))}
         </div>
       )}

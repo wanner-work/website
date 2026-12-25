@@ -8,8 +8,8 @@ import Empty from '@/components/admin/ui/Empty'
 import PageHeader from '@/components/admin/ui/PageHeader'
 import Segmented from '@/components/admin/ui/Segmented'
 import type CatalogEditing from '@/types/worktime/CatalogEditing'
-import ClientCard from './ClientCard'
 import ClientForm from './ClientForm'
+import ClientSection from './ClientSection'
 import ProjectForm from './ProjectForm'
 
 export default function ProjectsPage() {
@@ -46,31 +46,43 @@ export default function ProjectsPage() {
   const close = () => setEditing(undefined)
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Kunden & Projekte"
-        description="Archivierte Kunden und Projekte verschwinden aus der Auswahl, bleiben aber in Auswertungen."
-      >
-        <Segmented
-          label="Anzeige"
-          value={archived ? 'all' : 'active'}
-          onChange={(value) => setArchived(value === 'all')}
-          options={[
-            { value: 'active', label: 'Aktiv' },
-            { value: 'all', label: 'Mit Archiv' }
-          ]}
-        />
-        <Button onClick={() => setEditing({ kind: 'client' })}>
-          <Plus /> Kunde
-        </Button>
-        <Button
-          variant="primary"
-          disabled={!clients.data?.length}
-          onClick={() => setEditing({ kind: 'project' })}
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Kunden & Projekte"
+          description="Archivierte Kunden und Projekte verschwinden aus der Auswahl, bleiben aber in Auswertungen."
         >
-          <Plus /> Projekt
-        </Button>
-      </PageHeader>
+          <Button onClick={() => setEditing({ kind: 'client' })}>
+            <Plus /> Kunde
+          </Button>
+          <Button
+            variant="primary"
+            disabled={!clients.data?.length}
+            onClick={() => setEditing({ kind: 'project' })}
+          >
+            <Plus /> Projekt
+          </Button>
+        </PageHeader>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Segmented
+            label="Anzeige"
+            value={archived ? 'all' : 'active'}
+            onChange={(value) => setArchived(value === 'all')}
+            options={[
+              { value: 'active', label: 'Aktiv' },
+              { value: 'all', label: 'Mit Archiv' }
+            ]}
+          />
+          {clients.data && projects.data && (
+            <p className="font-mono text-meta text-faint">
+              {clients.data.length}{' '}
+              {clients.data.length === 1 ? 'Kunde' : 'Kunden'} ·{' '}
+              {projects.data.length}{' '}
+              {projects.data.length === 1 ? 'Projekt' : 'Projekte'}
+            </p>
+          )}
+        </div>
+      </div>
 
       {clients.data?.length === 0 ? (
         <Empty title="Noch keine Kunden. Jedes Projekt gehört zu einem Kunden, auch interne Arbeit (z. B. «wanner.work»).">
@@ -82,9 +94,9 @@ export default function ProjectsPage() {
           </Button>
         </Empty>
       ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+        <div className="flex flex-col gap-10">
           {clients.data?.map((client) => (
-            <ClientCard
+            <ClientSection
               key={client.id}
               client={client}
               projects={byClient.get(client.id) ?? []}

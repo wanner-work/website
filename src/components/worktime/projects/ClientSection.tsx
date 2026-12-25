@@ -1,7 +1,7 @@
 import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from 'lucide-react'
 import Button from '@/components/admin/ui/Button'
-import Card from '@/components/admin/ui/Card'
 import useCatalogMutations from '@/hooks/worktime/useCatalogMutations'
+import cn from '@/methods/ui/cn'
 import formatDuration from '@/methods/worktime/format/formatDuration'
 import type ClientItem from '@/types/worktime/ClientItem'
 import type ProjectItem from '@/types/worktime/ProjectItem'
@@ -16,7 +16,9 @@ interface Props {
   onCreateProject: () => void
 }
 
-export default function ClientCard({
+// A client as a list: its name and total as the heading, its projects as
+// rows between hairlines.
+export default function ClientSection({
   client,
   projects,
   totals,
@@ -31,23 +33,24 @@ export default function ClientCard({
   )
 
   return (
-    <Card className="flex flex-col" muted={Boolean(client.archivedAt)}>
-      <header className="mb-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="truncate text-xl tracking-tight">
+    <section className={cn('animate-enter', client.archivedAt && 'opacity-60')}>
+      <header className="group flex items-start gap-3 border-b border-line pb-3 pl-2">
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-body font-medium">
             {client.name}
             {client.archivedAt && (
-              <span className="ml-2 bg-surface px-2 py-0.5 align-middle text-xs text-muted">
+              <span className="ml-2 font-mono text-meta font-normal text-faint">
                 archiviert
               </span>
             )}
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            {formatDuration(total)} h total · {client.projectCount}{' '}
-            {client.projectCount === 1 ? 'Projekt' : 'Projekte'}
-          </p>
+          {client.address && (
+            <p className="mt-0.5 truncate text-xs text-faint">
+              {client.address.split('\n').join(', ')}
+            </p>
+          )}
         </div>
-        <div className="flex shrink-0 gap-1">
+        <div className="flex shrink-0 gap-0.5 opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100">
           <Button
             size="icon-sm"
             variant="ghost"
@@ -87,13 +90,11 @@ export default function ClientCard({
             </Button>
           )}
         </div>
-      </header>
-      {client.address && (
-        <p className="mb-4 text-xs whitespace-pre-line text-faint">
-          {client.address}
+        <p className="w-20 shrink-0 pt-0.5 pr-2 text-right text-sm text-muted tabular-nums">
+          {formatDuration(total)} h
         </p>
-      )}
-      <ul className="flex flex-1 flex-col gap-1">
+      </header>
+      <ul>
         {projects.map((project) => (
           <ProjectRow
             key={project.id}
@@ -106,11 +107,11 @@ export default function ClientCard({
       <Button
         size="sm"
         variant="ghost"
-        className="mt-3 self-start"
+        className="mt-2"
         onClick={onCreateProject}
       >
         <Plus /> Projekt hinzufügen
       </Button>
-    </Card>
+    </section>
   )
 }

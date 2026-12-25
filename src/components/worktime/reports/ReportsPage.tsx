@@ -4,10 +4,10 @@ import { FileDown } from 'lucide-react'
 import client from '@/api/client'
 import orpc from '@/api/orpc'
 import Button from '@/components/admin/ui/Button'
-import Card from '@/components/admin/ui/Card'
-import CardHeader from '@/components/admin/ui/CardHeader'
 import Empty from '@/components/admin/ui/Empty'
 import PageHeader from '@/components/admin/ui/PageHeader'
+import Section from '@/components/admin/ui/Section'
+import SectionHeader from '@/components/admin/ui/SectionHeader'
 import BarChart from '@/components/worktime/charts/BarChart'
 import useErrorToast from '@/hooks/admin/useErrorToast'
 import useToast from '@/hooks/admin/useToast'
@@ -78,7 +78,7 @@ export default function ReportsPage() {
   const data = summary.data
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-10">
       <PageHeader title="Auswertung">
         <Button
           variant="primary"
@@ -97,9 +97,8 @@ export default function ReportsPage() {
 
       <ReportFilters range={range} />
 
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-10 gap-y-8 border-t border-line pt-6 xl:grid-cols-4">
         <ReportStat
-          accent
           label="Total"
           value={`${formatDuration(data?.seconds ?? 0)} h`}
           hint={`${formatHours(data?.seconds ?? 0)} Stunden dezimal`}
@@ -116,8 +115,8 @@ export default function ReportsPage() {
         <Empty title="Für diese Auswahl ist keine Zeit erfasst." />
       ) : (
         <>
-          <Card>
-            <CardHeader title="Verlauf" />
+          <Section>
+            <SectionHeader title="Verlauf" />
             {data && (
               <BarChart
                 key={`${range.from.getTime()}-${range.bucket}`}
@@ -126,7 +125,7 @@ export default function ReportsPage() {
                 tooltip={tooltips[range.bucket]}
               />
             )}
-          </Card>
+          </Section>
           {data && <ReportBreakdown summary={data} />}
         </>
       )}

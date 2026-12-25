@@ -5,10 +5,10 @@ interface Props {
   children?: ReactNode
 }
 
-export default function CardHeader({ title, children }: Props) {
+export default function SectionHeader({ title, children }: Props) {
   return (
-    <header className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-3">
-      <h2 className="text-lg font-normal tracking-tight">{title}</h2>
+    <header className="mb-5 flex min-h-8 flex-wrap items-center justify-between gap-3">
+      <h2 className="text-body font-medium">{title}</h2>
       {children && (
         <div className="flex flex-wrap items-center gap-2">{children}</div>
       )}

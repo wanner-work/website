@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import orpc from '@/api/orpc'
-import Card from '@/components/admin/ui/Card'
-import CardHeader from '@/components/admin/ui/CardHeader'
 import Empty from '@/components/admin/ui/Empty'
+import Section from '@/components/admin/ui/Section'
+import SectionHeader from '@/components/admin/ui/SectionHeader'
 import Select from '@/components/admin/ui/Select'
 import RingChart from '@/components/worktime/charts/RingChart'
 import RANGES from '@/constants/worktime/RANGES'
+import cn from '@/methods/ui/cn'
 import getRange from '@/methods/worktime/time/getRange'
 import type RangeKind from '@/types/worktime/RangeKind'
 
@@ -15,7 +16,7 @@ interface Props {
 }
 
 // "Category Breakdown": the share of every project in the period.
-export default function DistributionCard({ className }: Props) {
+export default function DistributionSection({ className }: Props) {
   const [kind, setKind] = useState<RangeKind>('month')
   const range = getRange(kind)
   const summary = useQuery(
@@ -26,8 +27,8 @@ export default function DistributionCard({ className }: Props) {
   )
 
   return (
-    <Card className={className}>
-      <CardHeader title="Verteilung">
+    <Section className={cn('flex flex-col', className)}>
+      <SectionHeader title="Verteilung">
         <Select
           size="sm"
           value={kind}
@@ -40,16 +41,18 @@ export default function DistributionCard({ className }: Props) {
             </option>
           ))}
         </Select>
-      </CardHeader>
-      {summary.data && summary.data.seconds === 0 ? (
-        <Empty title="In diesem Zeitraum ist noch keine Zeit erfasst." />
-      ) : (
-        <RingChart
-          label="Total"
-          seconds={summary.data?.seconds ?? 0}
-          items={summary.data?.projects ?? []}
-        />
-      )}
-    </Card>
+      </SectionHeader>
+      <div className="flex flex-1 flex-col justify-center">
+        {summary.data && summary.data.seconds === 0 ? (
+          <Empty title="In diesem Zeitraum ist noch keine Zeit erfasst." />
+        ) : (
+          <RingChart
+            label="Total"
+            seconds={summary.data?.seconds ?? 0}
+            items={summary.data?.projects ?? []}
+          />
+        )}
+      </div>
+    </Section>
   )
 }

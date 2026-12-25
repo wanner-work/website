@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import orpc from '@/api/orpc'
-import Card from '@/components/admin/ui/Card'
-import CardHeader from '@/components/admin/ui/CardHeader'
 import Empty from '@/components/admin/ui/Empty'
+import Section from '@/components/admin/ui/Section'
+import SectionHeader from '@/components/admin/ui/SectionHeader'
 import EntryTable from '@/components/worktime/entries/EntryTable'
 
 interface Props {
@@ -17,20 +17,20 @@ export default function RecentEntries({ className }: Props) {
   )
 
   return (
-    <Card className={className}>
-      <CardHeader title="Letzte Einträge">
+    <Section className={className}>
+      <SectionHeader title="Letzte Einträge">
         <Link
           to="/admin/worktime/entries"
           className="text-sm text-muted transition hover:text-foreground"
         >
           Alle anzeigen
         </Link>
-      </CardHeader>
+      </SectionHeader>
       {entries.data?.length === 0 ? (
         <Empty title="Noch keine Einträge. Starte den Timer oder trag Zeit nach." />
       ) : (
         <EntryTable entries={entries.data ?? []} showDate />
       )}
-    </Card>
+    </Section>
   )
 }

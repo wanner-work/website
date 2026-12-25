@@ -15,6 +15,10 @@ import formatDate from '@/methods/worktime/format/formatDate'
 
 // The action row of the dashboard (the reference's Buy / Sell / Deposit):
 // start or stop the timer, log time manually, open the report.
+// The actions below the bar are plain text, flush with its left edge.
+const action =
+  'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 text-xs text-muted transition-colors duration-200 hover:text-foreground [&_svg]:size-3.5'
+
 export default function TimerBar() {
   const { running, elapsed, start, stop, update, discard } = useTimer()
   const projects = useQuery(
@@ -30,7 +34,7 @@ export default function TimerBar() {
 
   if (projects.isSuccess && projects.data.length === 0 && !running) {
     return (
-      <div className="flex flex-col gap-4 border border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-y border-line py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-mono text-meta text-faint">Erste Schritte</p>
           <p className="mt-1 text-body">
@@ -143,21 +147,23 @@ export default function TimerBar() {
           </Button>
         </form>
       )}
-      <div className="-ml-3 flex flex-wrap items-center gap-1">
-        <Button variant="ghost" size="sm" onClick={() => setManual(true)}>
-          <Plus /> Nachtragen
-        </Button>
-        <Link
-          to="/admin/worktime/reports"
-          data-ruido="tap"
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 px-3 text-xs text-muted transition-colors duration-200 hover:bg-surface hover:text-foreground [&_svg]:size-3.5"
+      <div className="flex flex-wrap items-center gap-6">
+        <button
+          type="button"
+          data-ruido=""
+          className={action}
+          onClick={() => setManual(true)}
         >
+          <Plus /> Nachtragen
+        </button>
+        <Link to="/admin/worktime/reports" data-ruido="tap" className={action}>
           <FileText /> Rapport
         </Link>
         {running && (
-          <Button
-            variant="ghost"
-            size="sm"
+          <button
+            type="button"
+            data-ruido=""
+            className={action}
             onClick={() => {
               if (
                 window.confirm(
@@ -169,7 +175,7 @@ export default function TimerBar() {
             }}
           >
             <Trash2 /> Verwerfen
-          </Button>
+          </button>
         )}
       </div>
       <EntryDialog open={manual} onClose={() => setManual(false)} />

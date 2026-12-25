@@ -3,8 +3,8 @@ import { Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
 import orpc from '@/api/orpc'
-import Card from '@/components/admin/ui/Card'
-import CardHeader from '@/components/admin/ui/CardHeader'
+import Section from '@/components/admin/ui/Section'
+import SectionHeader from '@/components/admin/ui/SectionHeader'
 import Segmented from '@/components/admin/ui/Segmented'
 import BarChart from '@/components/worktime/charts/BarChart'
 import RANGES from '@/constants/worktime/RANGES'
@@ -25,7 +25,7 @@ const tooltips = {
 }
 
 // "Portfolio Overview": hours per hour, day or month of the current period.
-export default function OverviewCard({ className }: Props) {
+export default function OverviewSection({ className }: Props) {
   const [kind, setKind] = useState<RangeKind>('week')
   const now = useNow(false)
   const range = getRange(kind, now)
@@ -42,8 +42,8 @@ export default function OverviewCard({ className }: Props) {
   )
 
   return (
-    <Card className={className}>
-      <CardHeader title="Übersicht">
+    <Section className={className}>
+      <SectionHeader title="Übersicht">
         <Segmented
           label="Zeitraum"
           value={kind}
@@ -58,11 +58,11 @@ export default function OverviewCard({ className }: Props) {
           search={{ kind }}
           aria-label="Zur Auswertung"
           data-ruido="tap"
-          className="inline-flex size-8 items-center justify-center border border-line transition-colors duration-200 hover:border-foreground [&_svg]:size-3.5"
+          className="inline-flex size-8 items-center justify-center text-muted transition-colors duration-200 hover:text-foreground [&_svg]:size-3.5"
         >
           <ArrowUpRight />
         </Link>
-      </CardHeader>
+      </SectionHeader>
       <div className="mb-6 text-center">
         <p className="text-sm text-muted">{RANGES[kind].current}</p>
         <p className="text-figure font-medium tabular-nums">
@@ -79,6 +79,6 @@ export default function OverviewCard({ className }: Props) {
           highlight={highlight}
         />
       )}
-    </Card>
+    </Section>
   )
 }
