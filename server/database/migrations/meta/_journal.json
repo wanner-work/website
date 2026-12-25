@@ -29,6 +29,13 @@
       "when": 1798180617121,
       "tag": "0003_worktime_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798183387222,
+      "tag": "0004_nifty_nightmare",
+      "breakpoints": true
     }
   ]
 }

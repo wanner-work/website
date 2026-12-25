@@ -21,6 +21,9 @@ const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(database, { provider: 'pg', schema }),
   emailAndPassword: { enabled: true, minPasswordLength: 10 },
+  // Counted in Postgres: on Vercel every function instance has its own
+  // memory, so the default memory store would hardly slow down guessing.
+  rateLimit: { storage: 'database' },
   databaseHooks: {
     user: {
       create: {

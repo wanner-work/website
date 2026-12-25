@@ -251,7 +251,9 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
   `src/routes/admin/route.tsx` redirects to `/admin/login` without a session
   and the RPC client does the same on a 401. Auth tables are in
   `server/database/schema/` (user, session, account, verification, passkey,
-  apikey, in `public`) and must match the Better Auth plugins; regenerate a reference with
+  apikey, rate_limit, in `public`) and must match the Better Auth plugins
+  and options (`rateLimit.storage: 'database'` keeps the rate limit in
+  Postgres, shared by all function instances); regenerate a reference with
   `pnpm dlx auth generate` when adding plugins.
 - oRPC is v2 (beta dist-tag). Pretrained oRPC knowledge is v1; check
   https://orpc.dev/llms.txt.

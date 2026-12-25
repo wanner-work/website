@@ -2,6 +2,7 @@
 export { default as account } from './account'
 export { default as apikey } from './apikey'
 export { default as passkey } from './passkey'
+export { default as rateLimit } from './rateLimit'
 export { default as session } from './session'
 export { default as user } from './user'
 export { default as verification } from './verification'
