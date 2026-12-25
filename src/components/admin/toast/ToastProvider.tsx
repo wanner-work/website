@@ -66,7 +66,7 @@ export default function ToastProvider({ children }: Props) {
             >
               <span
                 className={cn(
-                  'mt-0.5 inline-flex size-5 shrink-0 items-center justify-center [&_svg]:size-3',
+                  'inline-flex size-5 shrink-0 items-center justify-center [&_svg]:size-3',
                   toast.tone === 'success' && 'bg-foreground text-background',
                   toast.tone === 'warning' && 'bg-warning text-black',
                   toast.tone === 'error' && 'bg-danger text-white',
@@ -76,7 +76,7 @@ export default function ToastProvider({ children }: Props) {
                 <Icon strokeWidth={3} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm">{toast.title}</p>
+                <p className="text-sm/5">{toast.title}</p>
                 {toast.description && (
                   <p className="mt-0.5 text-xs text-muted">
                     {toast.description}
@@ -87,7 +87,7 @@ export default function ToastProvider({ children }: Props) {
                 type="button"
                 aria-label="Schliessen"
                 onClick={() => dismiss(toast.id)}
-                className="cursor-pointer text-faint hover:text-foreground [&_svg]:size-3.5"
+                className="-m-1 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center text-faint hover:text-foreground [&_svg]:size-3.5"
               >
                 <X />
               </button>

@@ -8,6 +8,7 @@ interface Props {
   size?: 'sm' | 'md' | 'lg'
   includeArchived?: boolean
   placeholder?: string
+  bare?: boolean
   className?: string
 }
 
@@ -18,6 +19,7 @@ export default function ProjectSelect({
   size,
   includeArchived,
   placeholder = 'Projekt wählen',
+  bare,
   className
 }: Props) {
   const projects = useQuery(
@@ -31,6 +33,7 @@ export default function ProjectSelect({
   return (
     <Select
       size={size}
+      bare={bare}
       value={value}
       onChange={(event) => onChange(event.target.value)}
       className={className}

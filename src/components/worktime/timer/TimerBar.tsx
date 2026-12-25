@@ -52,70 +52,56 @@ export default function TimerBar() {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-col gap-3">
       {running ? (
-        <>
-          <Button
-            variant="primary"
-            size="lg"
-            sound=""
-            disabled={stop.isPending}
-            onClick={() => stop.mutate(undefined)}
-          >
-            <Square fill="currentColor" /> Stopp
-          </Button>
-          <div className="flex h-11 min-w-0 items-center gap-3 border border-line bg-surface pr-4 pl-1">
+        <div className="grid gap-px border border-line bg-line sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)_auto]">
+          <input
+            key={running.id}
+            defaultValue={running.description}
+            placeholder="Woran arbeitest du?"
+            aria-label="Beschreibung"
+            data-ruido="type"
+            onBlur={(event) => {
+              if (event.target.value !== running.description) {
+                update.mutate({ description: event.target.value })
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.currentTarget.blur()
+              }
+            }}
+            className="h-11 min-w-0 bg-background px-4 text-sm outline-none placeholder:text-faint hover:bg-surface focus:bg-surface"
+          />
+          <div className="flex h-11 min-w-0 items-center justify-between gap-4 bg-background pr-4 pl-1 sm:max-w-md">
             <ProjectPill
               name={running.project.name}
               color={running.project.color}
               client={running.client.name}
             />
-            <input
-              key={running.id}
-              defaultValue={running.description}
-              placeholder="Woran arbeitest du?"
-              aria-label="Beschreibung"
-              data-ruido="type"
-              onBlur={(event) => {
-                if (event.target.value !== running.description) {
-                  update.mutate({ description: event.target.value })
-                }
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.currentTarget.blur()
-                }
-              }}
-              className="w-56 min-w-0 bg-transparent text-sm outline-none placeholder:text-faint"
-            />
-            <span className="text-xs text-muted">
-              seit {formatDate(running.startedAt, 'HH:mm')}
-            </span>
-            <span className="font-mono text-base tabular-nums">
-              {formatClock(elapsed)}
+            <span className="flex shrink-0 items-baseline gap-3">
+              <span className="text-xs text-muted">
+                seit {formatDate(running.startedAt, 'HH:mm')}
+              </span>
+              <span className="font-mono text-base tabular-nums">
+                {formatClock(elapsed)}
+              </span>
             </span>
           </div>
           <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Timer verwerfen"
-            title="Timer verwerfen"
-            onClick={() => {
-              if (
-                window.confirm(
-                  'Laufenden Timer verwerfen? Die Zeit geht verloren.'
-                )
-              ) {
-                discard.mutate(undefined)
-              }
-            }}
+            variant="primary"
+            size="lg"
+            sound=""
+            className="justify-center"
+            disabled={stop.isPending}
+            onClick={() => stop.mutate(undefined)}
           >
-            <Trash2 />
+            <Square fill="currentColor" /> Stopp
           </Button>
-        </>
+        </div>
       ) : (
         <form
-          className="flex flex-wrap items-center gap-3"
+          className="grid gap-px border border-line bg-line sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_auto]"
           onSubmit={(event) => {
             event.preventDefault()
 
@@ -130,21 +116,6 @@ export default function TimerBar() {
             }
           }}
         >
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            sound=""
-            disabled={!projectId || start.isPending}
-          >
-            <Play fill="currentColor" /> Start
-          </Button>
-          <ProjectSelect
-            value={projectId}
-            onChange={rememberProject}
-            size="lg"
-            className="w-56"
-          />
           <input
             name="description"
             value={description}
@@ -152,20 +123,55 @@ export default function TimerBar() {
             placeholder="Woran arbeitest du?"
             aria-label="Beschreibung"
             data-ruido="type"
-            className="h-11 w-64 min-w-0 border border-line bg-transparent px-4 text-sm outline-none placeholder:text-faint hover:border-faint focus:border-foreground"
+            className="h-11 min-w-0 bg-background px-4 text-sm outline-none placeholder:text-faint hover:bg-surface focus:bg-surface"
           />
+          <ProjectSelect
+            value={projectId}
+            onChange={rememberProject}
+            size="lg"
+            bare
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            sound=""
+            className="justify-center"
+            disabled={!projectId || start.isPending}
+          >
+            <Play fill="currentColor" /> Start
+          </Button>
         </form>
       )}
-      <Button size="lg" onClick={() => setManual(true)}>
-        <Plus /> Nachtragen
-      </Button>
-      <Link
-        to="/admin/worktime/reports"
-        data-ruido="tap"
-        className="inline-flex h-11 shrink-0 items-center gap-2 border border-line px-5 text-sm transition-colors duration-200 hover:border-foreground [&_svg]:size-3.5"
-      >
-        <FileText /> Rapport
-      </Link>
+      <div className="-ml-3 flex flex-wrap items-center gap-1">
+        <Button variant="ghost" size="sm" onClick={() => setManual(true)}>
+          <Plus /> Nachtragen
+        </Button>
+        <Link
+          to="/admin/worktime/reports"
+          data-ruido="tap"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 px-3 text-xs text-muted transition-colors duration-200 hover:bg-surface hover:text-foreground [&_svg]:size-3.5"
+        >
+          <FileText /> Rapport
+        </Link>
+        {running && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              if (
+                window.confirm(
+                  'Laufenden Timer verwerfen? Die Zeit geht verloren.'
+                )
+              ) {
+                discard.mutate(undefined)
+              }
+            }}
+          >
+            <Trash2 /> Verwerfen
+          </Button>
+        )}
+      </div>
       <EntryDialog open={manual} onClose={() => setManual(false)} />
     </div>
   )
