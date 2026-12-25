@@ -19,8 +19,9 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
 
 - `/` and `/projects/$slug` are the website (English). Their routes live
   under the pathless layout `src/routes/_site/` (frame: `Application`).
-- `/admin` is the app overview (English), `/admin/worktime/*` the time
-  tracking (German, de-CH, Swiss spelling without "ß"). The admin renders on
+- `/admin` is the app overview (English), `/admin/account` your own account
+  (English), `/admin/worktime/*` the time tracking (German, de-CH, Swiss
+  spelling without "ß"), `/admin/users` the accounts (English). The admin renders on
   the client only and needs a session (see Authentication). Every app follows
   the mini app pattern (see Apps).
 - One look for everything: the calm palette of the website, derived from the
@@ -109,7 +110,8 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
 ## Apps
 
 The admin is a home for mini apps: small, self-contained tools that share the
-sign-in, the frame, the look, the database and the API. Worktime is the first.
+sign-in, the frame, the look, the database and the API. The apps are
+Worktime (time tracking) and Users (the accounts).
 Every app follows the same pattern, so a new one is added the same way and
 the overview, header, API and MCP pick it up from its entry.
 
@@ -132,9 +134,10 @@ the overview, header, API and MCP pick it up from its entry.
 - **Indicator:** `indicator` renders in the admin header on every admin page
   while signed in, e.g. the running timer (`TimerChip`). Small, and nothing
   when there is nothing to show.
-- **Routes:** `src/routes/admin/<id>/` with `route.tsx` as the app's frame
-  (its own shell inside `AdminLayout`) and one thin file per page. The page
-  components live in `src/components/<id>/`.
+- **Routes:** `src/routes/admin/<id>/`, one thin file per page. An app with
+  several pages has a `route.tsx` as its frame (its own shell inside
+  `AdminLayout`, e.g. the tab bar of Worktime); a single page is just
+  `index.tsx`. The page components live in `src/components/<id>/`.
 - **Code:** everything app-specific lives in `<id>/` domain folders of every
   kind: `src/{components,hooks,methods,interfaces,types,constants}/<id>/` and
   `server/{procedures,methods,schemas,interfaces,types,constants,components}/<id>/`.
@@ -151,8 +154,8 @@ the overview, header, API and MCP pick it up from its entry.
   Server rules below. What an agent needs to know about the app goes into
   `server/constants/<id>/MCP.ts` (`instructions`), joined into the server
   instructions in `server/constants/MCP.ts`.
-- **Database:** every app keeps its tables in its own Postgres schema named by
-  its id (`server/database/schema/<id>/<id>.ts`:
+- **Database:** every app with tables of its own keeps them in its own
+  Postgres schema named by its id (`server/database/schema/<id>/<id>.ts`:
   `pgSchema('<id>')`, tables with `<id>.table(...)` in the same folder),
   exported from `server/database/schema/index.ts` together with the schema
   object. `public` holds only the shared tables of Better Auth. App tables
@@ -168,10 +171,30 @@ the overview, header, API and MCP pick it up from its entry.
   the entry; Worktime is German, de-CH); the overview and the shared admin are
   English. Apps use the shared theme tokens and the components of the admin;
   no own colours beyond what the app needs for its items.
-- **Shared:** users, sessions, passkeys and API keys belong to the admin, not
-  to an app (`/admin/account`, the `users` procedures). An API key opens the
-  tools of every app. When an app keeps data of a user, `users.remove` must
-  refuse while it exists (see Worktime entries).
+- **Shared:** `/admin/account` is only the signed-in person's own account:
+  profile, password (with the current one), passkeys and API keys. It never
+  manages other people and holds nothing app-specific. An API key opens the
+  tools of every app, acting as its owner.
+- **Access:** for now every user opens every app; the Users app shows this per
+  app. Per-app access, when it comes, belongs to the Users app: a table in
+  the `users` schema (user id × app id), managed on its page, and one check
+  used everywhere (the overview, the app routes, the app's procedures and
+  its MCP tools), never a comparison spread over the code.
+
+## Users
+
+- Entry `src/constants/apps/USERS.ts`, page `src/components/users/UsersPage.tsx`
+  at `/admin/users`, router `server/routers/users.ts`. No tables of its own:
+  it manages the Better Auth tables in `public`.
+- Create (`users.create`: Better Auth sign-up on the server, which the sign-up
+  hook lets pass), change name, username and e-mail (`users.update`, with the
+  username rules of the plugin: stored lowercase, shown as entered), set a
+  new password for someone else (`users.password`: hashed by Better Auth,
+  ends their sessions) and remove (`users.remove`). Your own password is
+  changed under Account, and you can't remove yourself.
+- Only `users.list` is an MCP tool. `users.remove` refuses while an app keeps
+  data of that person (Worktime entries); a new app with data of a person
+  adds its check there. This is the one place that reads other apps' tables.
 
 ## Worktime
 
@@ -204,8 +227,8 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
   `server/routes/mcp.ts` the same router as MCP tools (`@orpc/mcp`,
   Streamable HTTP, needs an API key), `server/routes/sitemap.xml.ts` the
   sitemap of the website.
-- `server/router.ts` assembles the shared `users` procedures and the router
-  of every app (`server/routers/<id>.ts`); procedures live in
+- `server/router.ts` mounts the router of every app under its id
+  (`server/routers/<id>.ts`); procedures live in
   `server/procedures/`, one per file. Every procedure has `openapi()` meta (method, summary,
   description) and zod input/output schemas: they become the MCP tool
   definitions, so describe them for a model. Mark destructive tools with
@@ -214,8 +237,9 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
   `/api/auth/*` (`server/routes/api/auth/[...all].ts`). Accounts with
   username and password plus passkeys. A database hook rejects a sign-up over
   HTTP once a user exists (`/api/setup` tells the login page); further
-  accounts come from the `users.create` procedure, which calls Better Auth on
-  the server. `users.create` and `users.remove` are not MCP tools. `/rpc` needs a
+  accounts come from the `users.create` procedure (Users app), which calls
+  Better Auth on the server. Of the `users` procedures only `users.list` is
+  an MCP tool. `/rpc` needs a
   session cookie (`findSessionUser`), `/mcp` an API key (`findApiKeyUser`,
   header `x-api-key` or `Authorization: Bearer`). Both put the user into the
   procedure context (`server/interfaces/Context.ts`); procedures that need it

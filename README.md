@@ -9,11 +9,15 @@ admin apps behind it, in one app.
   Hub, Rotion, Notion for React, Rules and FEG Gossau, each with its own page.
   Every page is prerendered to HTML with its own meta tags, then hydrated.
 - **Admin (`/admin`):** an overview of the apps, behind a sign-in with
-  username or e-mail and password, or a passkey. For now there is one app, **Worktime**.
+  username or e-mail and password, or a passkey. Every app is a mini app with
+  a live card there. `/admin/account` is your own account: profile, password,
+  passkeys and API keys.
 - **Worktime (`/admin/worktime`):** time tracking (German UI). Clients →
   projects → entries, a timer, manual entries with overlap warnings, rounding,
   split at midnight, reports with a branded PDF, and all of it as an MCP
   server for agents.
+- **Users (`/admin/users`):** the accounts. Create people, change their
+  details, set a new password, remove them. For now everyone opens every app.
 
 ## Stack
 
@@ -42,8 +46,7 @@ Copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET`
 passkeys are bound to its host name.
 
 On the first start `/admin/login` creates the first account; after that
-there is no sign-up, signed-in users add others under `/admin/account`, where
-passkeys and API keys are managed too.
+there is no sign-up: signed-in users add others in the Users app.
 
 Every time entry belongs to a user. Everyone sees and edits all entries;
 the timer, new entries and overlap warnings are per user. Clients, projects

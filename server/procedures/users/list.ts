@@ -12,7 +12,7 @@ const list = os
       method: 'GET',
       summary: 'List users',
       description:
-        'List the users of the admin. Every time entry belongs to one of them; filter entries and reports by `userIds`.'
+        'List the users of the admin. Worktime entries belong to one of them; filter worktime entries and reports by `userIds`.'
     })
   )
   .output(z.array(userSchema))
