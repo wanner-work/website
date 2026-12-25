@@ -1,22 +1,26 @@
 import { useQuery } from '@tanstack/react-query'
 import orpc from '@/api/orpc'
 import Delta from '@/components/worktime/ui/Delta'
+import useSessionUser from '@/hooks/auth/useSessionUser'
 import useNow from '@/hooks/worktime/useNow'
 import useTimer from '@/hooks/worktime/useTimer'
 import formatDuration from '@/methods/worktime/format/formatDuration'
 import getRange from '@/methods/worktime/time/getRange'
 
-// "Total Balance" of the reference: the hours of this week, live while the
+// "Total Balance" of the reference: your hours of this week, live while the
 // timer runs, compared to the same part of last week.
 export default function WeekHero() {
   const { running } = useTimer()
+  const user = useSessionUser()
+  const userIds = user ? [user.id] : undefined
   const now = useNow(Boolean(running), 30_000)
   const week = getRange('week', now)
   const previous = getRange('week', now, -1)
   const elapsed = now - week.from.getTime()
   const current = useQuery(
     orpc.worktime.reports.summary.queryOptions({
-      input: { from: week.from, to: week.to },
+      input: { from: week.from, to: week.to, userIds },
+      enabled: Boolean(user),
       refetchInterval: running ? 60_000 : false
     })
   )
@@ -24,8 +28,10 @@ export default function WeekHero() {
     orpc.worktime.reports.summary.queryOptions({
       input: {
         from: previous.from,
-        to: new Date(previous.from.getTime() + elapsed)
+        to: new Date(previous.from.getTime() + elapsed),
+        userIds
       },
+      enabled: Boolean(user),
       staleTime: 5 * 60_000
     })
   )

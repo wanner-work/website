@@ -7,6 +7,7 @@ import SectionHeader from '@/components/admin/ui/SectionHeader'
 import Select from '@/components/admin/ui/Select'
 import RingChart from '@/components/worktime/charts/RingChart'
 import RANGES from '@/constants/worktime/RANGES'
+import useSessionUser from '@/hooks/auth/useSessionUser'
 import cn from '@/methods/ui/cn'
 import getRange from '@/methods/worktime/time/getRange'
 import type RangeKind from '@/types/worktime/RangeKind'
@@ -15,13 +16,20 @@ interface Props {
   className?: string
 }
 
-// "Category Breakdown": the share of every project in the period.
+// "Category Breakdown": the share of every project in your time in the period.
 export default function DistributionSection({ className }: Props) {
   const [kind, setKind] = useState<RangeKind>('month')
   const range = getRange(kind)
+  const user = useSessionUser()
   const summary = useQuery(
     orpc.worktime.reports.summary.queryOptions({
-      input: { from: range.from, to: range.to, bucket: 'month' },
+      input: {
+        from: range.from,
+        to: range.to,
+        bucket: 'month',
+        userIds: user ? [user.id] : undefined
+      },
+      enabled: Boolean(user),
       placeholderData: (previous) => previous
     })
   )

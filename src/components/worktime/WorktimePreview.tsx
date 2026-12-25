@@ -1,21 +1,28 @@
 import { useQuery } from '@tanstack/react-query'
 import orpc from '@/api/orpc'
 import ProjectDot from '@/components/worktime/ui/ProjectDot'
+import useSessionUser from '@/hooks/auth/useSessionUser'
 import useNow from '@/hooks/worktime/useNow'
 import useTimer from '@/hooks/worktime/useTimer'
 import formatClock from '@/methods/worktime/format/formatClock'
 import formatDuration from '@/methods/worktime/format/formatDuration'
 import getRange from '@/methods/worktime/time/getRange'
 
-// The cover of Worktime on the apps page: the hours of this week as a figure,
+// The cover of Worktime on the apps page: your hours of this week as a figure,
 // the projects behind them and the running timer, live.
 export default function WorktimePreview() {
   const { running, elapsed } = useTimer()
+  const user = useSessionUser()
   const now = useNow(Boolean(running), 30_000)
   const week = getRange('week', now)
   const summary = useQuery(
     orpc.worktime.reports.summary.queryOptions({
-      input: { from: week.from, to: week.to },
+      input: {
+        from: week.from,
+        to: week.to,
+        userIds: user ? [user.id] : undefined
+      },
+      enabled: Boolean(user),
       refetchInterval: running ? 60_000 : false
     })
   )

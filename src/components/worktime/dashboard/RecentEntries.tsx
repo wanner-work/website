@@ -5,15 +5,20 @@ import Empty from '@/components/admin/ui/Empty'
 import Section from '@/components/admin/ui/Section'
 import SectionHeader from '@/components/admin/ui/SectionHeader'
 import EntryTable from '@/components/worktime/entries/EntryTable'
+import useSessionUser from '@/hooks/auth/useSessionUser'
 
 interface Props {
   className?: string
 }
 
-// "Recent Transactions": the latest entries.
+// "Recent Transactions": your latest entries.
 export default function RecentEntries({ className }: Props) {
+  const user = useSessionUser()
   const entries = useQuery(
-    orpc.worktime.entries.list.queryOptions({ input: { limit: 8 } })
+    orpc.worktime.entries.list.queryOptions({
+      input: { limit: 8, userIds: user ? [user.id] : undefined },
+      enabled: Boolean(user)
+    })
   )
 
   return (
@@ -21,6 +26,7 @@ export default function RecentEntries({ className }: Props) {
       <SectionHeader title="Letzte Einträge">
         <Link
           to="/admin/worktime/entries"
+          search={{ userId: user?.id }}
           className="text-sm text-muted transition hover:text-foreground"
         >
           Alle anzeigen

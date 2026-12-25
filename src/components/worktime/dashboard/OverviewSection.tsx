@@ -8,6 +8,7 @@ import SectionHeader from '@/components/admin/ui/SectionHeader'
 import Segmented from '@/components/admin/ui/Segmented'
 import BarChart from '@/components/worktime/charts/BarChart'
 import RANGES from '@/constants/worktime/RANGES'
+import useSessionUser from '@/hooks/auth/useSessionUser'
 import useNow from '@/hooks/worktime/useNow'
 import formatDuration from '@/methods/worktime/format/formatDuration'
 import getRange from '@/methods/worktime/time/getRange'
@@ -24,14 +25,21 @@ const tooltips = {
   year: 'MMMM yyyy'
 }
 
-// "Portfolio Overview": hours per hour, day or month of the current period.
+// "Portfolio Overview": your hours per hour, day or month of the current period.
 export default function OverviewSection({ className }: Props) {
   const [kind, setKind] = useState<RangeKind>('week')
   const now = useNow(false)
+  const user = useSessionUser()
   const range = getRange(kind, now)
   const summary = useQuery(
     orpc.worktime.reports.summary.queryOptions({
-      input: { from: range.from, to: range.to, bucket: range.bucket },
+      input: {
+        from: range.from,
+        to: range.to,
+        bucket: range.bucket,
+        userIds: user ? [user.id] : undefined
+      },
+      enabled: Boolean(user),
       placeholderData: (previous) => previous
     })
   )
@@ -55,7 +63,7 @@ export default function OverviewSection({ className }: Props) {
         />
         <Link
           to="/admin/worktime/reports"
-          search={{ kind }}
+          search={{ kind, userId: user?.id }}
           aria-label="Zur Auswertung"
           data-ruido="tap"
           className="inline-flex size-8 items-center justify-center text-muted transition-colors duration-200 hover:text-foreground [&_svg]:size-3.5"
