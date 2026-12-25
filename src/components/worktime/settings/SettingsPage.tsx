@@ -1,4 +1,4 @@
-import PageHeader from '@/components/worktime/ui/PageHeader'
+import PageHeader from '@/components/admin/ui/PageHeader'
 import McpSettings from './McpSettings'
 import RoundingSettings from './RoundingSettings'
 import SenderSettings from './SenderSettings'

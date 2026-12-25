@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import orpc from '@/api/orpc'
-import Button from '@/components/worktime/ui/Button'
-import Field from '@/components/worktime/ui/Field'
-import Input from '@/components/worktime/ui/Input'
-import Select from '@/components/worktime/ui/Select'
+import Button from '@/components/admin/ui/Button'
+import Field from '@/components/admin/ui/Field'
+import Input from '@/components/admin/ui/Input'
+import Select from '@/components/admin/ui/Select'
 import useCatalogMutations from '@/hooks/worktime/useCatalogMutations'
 import type ProjectColor from '@/types/worktime/ProjectColor'
 import type ProjectItem from '@/types/worktime/ProjectItem'
@@ -18,7 +18,9 @@ interface Props {
 
 export default function ProjectForm({ project, clientId, onDone }: Props) {
   const clients = useQuery(
-    orpc.clients.list.queryOptions({ input: { includeArchived: true } })
+    orpc.worktime.clients.list.queryOptions({
+      input: { includeArchived: true }
+    })
   )
   const { createProject, updateProject } = useCatalogMutations()
   const [name, setName] = useState(project?.name ?? '')

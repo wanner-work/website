@@ -3,10 +3,10 @@ import { Link } from '@tanstack/react-router'
 import { FileText, Play, Plus, Square, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import orpc from '@/api/orpc'
+import Button from '@/components/admin/ui/Button'
 import ArrowRightIcon from '@/components/icons/ArrowRightIcon'
 import EntryDialog from '@/components/worktime/entries/EntryDialog'
 import ProjectSelect from '@/components/worktime/projects/ProjectSelect'
-import Button from '@/components/worktime/ui/Button'
 import ProjectPill from '@/components/worktime/ui/ProjectPill'
 import useLastProject from '@/hooks/worktime/useLastProject'
 import useTimer from '@/hooks/worktime/useTimer'
@@ -17,7 +17,9 @@ import formatDate from '@/methods/worktime/format/formatDate'
 // start or stop the timer, log time manually, open the report.
 export default function TimerBar() {
   const { running, elapsed, start, stop, update, discard } = useTimer()
-  const projects = useQuery(orpc.projects.list.queryOptions({ input: {} }))
+  const projects = useQuery(
+    orpc.worktime.projects.list.queryOptions({ input: {} })
+  )
   const [lastProject, rememberProject] = useLastProject()
   const [description, setDescription] = useState('')
   const [manual, setManual] = useState(false)

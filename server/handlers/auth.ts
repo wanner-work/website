@@ -8,7 +8,6 @@ import { count } from 'drizzle-orm'
 import AUTH from '../constants/AUTH'
 import database from '../database/database'
 import * as schema from '../database/schema'
-import adoptEntries from '../methods/entries/adoptEntries'
 
 const baseURL = process.env.BETTER_AUTH_URL ?? AUTH.url
 
@@ -39,8 +38,7 @@ const auth = betterAuth({
               message: 'Sign-up is closed. Ask a user to create an account.'
             })
           }
-        },
-        after: () => adoptEntries()
+        }
       }
     }
   },

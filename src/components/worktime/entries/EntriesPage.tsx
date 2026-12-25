@@ -3,14 +3,14 @@ import { getRouteApi } from '@tanstack/react-router'
 import { Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 import orpc from '@/api/orpc'
+import Button from '@/components/admin/ui/Button'
+import Card from '@/components/admin/ui/Card'
+import Empty from '@/components/admin/ui/Empty'
+import PageHeader from '@/components/admin/ui/PageHeader'
+import Segmented from '@/components/admin/ui/Segmented'
+import Select from '@/components/admin/ui/Select'
 import ProjectSelect from '@/components/worktime/projects/ProjectSelect'
-import Button from '@/components/worktime/ui/Button'
-import Card from '@/components/worktime/ui/Card'
-import Empty from '@/components/worktime/ui/Empty'
-import PageHeader from '@/components/worktime/ui/PageHeader'
 import PeriodNav from '@/components/worktime/ui/PeriodNav'
-import Segmented from '@/components/worktime/ui/Segmented'
-import Select from '@/components/worktime/ui/Select'
 import useNow from '@/hooks/worktime/useNow'
 import useUsers from '@/hooks/worktime/useUsers'
 import findOverlapping from '@/methods/worktime/entries/findOverlapping'
@@ -38,7 +38,7 @@ export default function EntriesPage() {
     userIds: search.userId ? [search.userId] : undefined
   }
   const entries = useQuery(
-    orpc.entries.list.queryOptions({
+    orpc.worktime.entries.list.queryOptions({
       input: searching
         ? { search: search.search, ...filters, limit: 300 }
         : { from: range.from, to: range.to, ...filters },

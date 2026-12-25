@@ -3,7 +3,7 @@ import authClient from '@/api/authClient'
 import queryClient from '@/api/queryClient'
 import SettingsRow from '@/components/admin/settings/SettingsRow'
 import SettingsSection from '@/components/admin/settings/SettingsSection'
-import Button from '@/components/worktime/ui/Button'
+import Button from '@/components/admin/ui/Button'
 
 export default function ProfileSettings() {
   const session = authClient.useSession()

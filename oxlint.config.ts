@@ -13,7 +13,7 @@ export default defineConfigWithRules(
       {
         // The PDF report is rendered with react-pdf, which has no CSS or
         // Tailwind: `style` objects are its only way to style elements.
-        files: ['server/components/report/**'],
+        files: ['server/components/worktime/report/**'],
         rules: { 'shadcn/no-inline-styles': 'off' }
       }
     ]

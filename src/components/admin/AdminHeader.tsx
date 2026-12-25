@@ -1,6 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import Logo from '@/components/brand/Logo'
-import TimerChip from '@/components/worktime/timer/TimerChip'
 import APPS from '@/constants/APPS'
 
 export default function AdminHeader() {
@@ -50,7 +49,9 @@ export default function AdminHeader() {
       <div className="flex shrink-0 items-center gap-5 text-sm">
         {signedIn && (
           <>
-            <TimerChip />
+            {APPS.items.map(
+              (item) => item.indicator && <item.indicator key={item.id} />
+            )}
             <Link
               to="/admin/account"
               className="text-muted transition-colors duration-200 hover:text-foreground data-[status=active]:text-foreground"

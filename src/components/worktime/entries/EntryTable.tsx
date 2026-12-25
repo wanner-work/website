@@ -102,7 +102,7 @@ export default function EntryTable({
                   </td>
                   {several && (
                     <td className="truncate border-b border-line py-3 pr-4 text-muted">
-                      {entry.user?.name ?? '–'}
+                      {entry.user.name}
                     </td>
                   )}
                   {showDate && (

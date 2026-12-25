@@ -1,6 +1,6 @@
 import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from 'lucide-react'
-import Button from '@/components/worktime/ui/Button'
-import Card from '@/components/worktime/ui/Card'
+import Button from '@/components/admin/ui/Button'
+import Card from '@/components/admin/ui/Card'
 import useCatalogMutations from '@/hooks/worktime/useCatalogMutations'
 import formatDuration from '@/methods/worktime/format/formatDuration'
 import type ClientItem from '@/types/worktime/ClientItem'

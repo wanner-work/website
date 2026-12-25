@@ -1,15 +1,15 @@
 import { play } from '@anaarsonist/ruido'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import orpc from '@/api/orpc'
-import useErrorToast from './useErrorToast'
+import useErrorToast from '../admin/useErrorToast'
+import useToast from '../admin/useToast'
 import useNow from './useNow'
 import useSaveFeedback from './useSaveFeedback'
-import useToast from './useToast'
 
 // The running timer with a ticking elapsed time and start/stop actions.
 export default function useTimer() {
   const current = useQuery(
-    orpc.timer.current.queryOptions({ refetchInterval: 30_000 })
+    orpc.worktime.timer.current.queryOptions({ refetchInterval: 30_000 })
   )
   const running = current.data ?? null
   const now = useNow(Boolean(running))
@@ -18,7 +18,7 @@ export default function useTimer() {
   const { notify } = useToast()
 
   const start = useMutation(
-    orpc.timer.start.mutationOptions({
+    orpc.worktime.timer.start.mutationOptions({
       onSuccess: async (result) => {
         play('toggle', { emphasis: 'strong' })
         await feedback(result.stopped, 'Vorheriger Timer gespeichert')
@@ -27,20 +27,20 @@ export default function useTimer() {
     })
   )
   const stop = useMutation(
-    orpc.timer.stop.mutationOptions({
+    orpc.worktime.timer.stop.mutationOptions({
       onSuccess: (result) => feedback(result, 'Zeit gespeichert'),
       onError
     })
   )
   const update = useMutation(
-    orpc.timer.update.mutationOptions({
+    orpc.worktime.timer.update.mutationOptions({
       onSuccess: () => feedback(null, ''),
       onError
     })
   )
 
   const discard = useMutation(
-    orpc.timer.discard.mutationOptions({
+    orpc.worktime.timer.discard.mutationOptions({
       onSuccess: async () => {
         await feedback(null, '')
         notify({ tone: 'info', title: 'Timer verworfen' })

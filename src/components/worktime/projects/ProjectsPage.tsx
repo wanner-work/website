@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import orpc from '@/api/orpc'
-import Button from '@/components/worktime/ui/Button'
-import Dialog from '@/components/worktime/ui/Dialog'
-import Empty from '@/components/worktime/ui/Empty'
-import PageHeader from '@/components/worktime/ui/PageHeader'
-import Segmented from '@/components/worktime/ui/Segmented'
+import Button from '@/components/admin/ui/Button'
+import Dialog from '@/components/admin/ui/Dialog'
+import Empty from '@/components/admin/ui/Empty'
+import PageHeader from '@/components/admin/ui/PageHeader'
+import Segmented from '@/components/admin/ui/Segmented'
 import type CatalogEditing from '@/types/worktime/CatalogEditing'
 import ClientCard from './ClientCard'
 import ClientForm from './ClientForm'
@@ -16,13 +16,17 @@ export default function ProjectsPage() {
   const [archived, setArchived] = useState(false)
   const [editing, setEditing] = useState<CatalogEditing>()
   const clients = useQuery(
-    orpc.clients.list.queryOptions({ input: { includeArchived: archived } })
+    orpc.worktime.clients.list.queryOptions({
+      input: { includeArchived: archived }
+    })
   )
   const projects = useQuery(
-    orpc.projects.list.queryOptions({ input: { includeArchived: archived } })
+    orpc.worktime.projects.list.queryOptions({
+      input: { includeArchived: archived }
+    })
   )
   const totals = useQuery(
-    orpc.reports.summary.queryOptions({
+    orpc.worktime.reports.summary.queryOptions({
       input: {
         from: new Date(2000, 0, 1),
         to: new Date(2100, 0, 1),

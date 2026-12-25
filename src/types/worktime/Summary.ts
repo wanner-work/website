@@ -1,5 +1,5 @@
-import type Outputs from './Outputs'
+import type Outputs from '../admin/Outputs'
 
-type Summary = Outputs['reports']['summary']
+type Summary = Outputs['worktime']['reports']['summary']
 
 export type { Summary as default }

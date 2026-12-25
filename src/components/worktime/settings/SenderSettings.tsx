@@ -1,7 +1,7 @@
 import SettingsRow from '@/components/admin/settings/SettingsRow'
 import SettingsSection from '@/components/admin/settings/SettingsSection'
-import Input from '@/components/worktime/ui/Input'
-import Textarea from '@/components/worktime/ui/Textarea'
+import Input from '@/components/admin/ui/Input'
+import Textarea from '@/components/admin/ui/Textarea'
 import useSettings from '@/hooks/worktime/useSettings'
 import type SenderField from '@/types/worktime/SenderField'
 

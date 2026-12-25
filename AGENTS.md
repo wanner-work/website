@@ -21,8 +21,8 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
   under the pathless layout `src/routes/_site/` (frame: `Application`).
 - `/admin` is the app overview (English), `/admin/worktime/*` the time
   tracking (German, de-CH, Swiss spelling without "ß"). The admin renders on
-  the client only and needs a session (see Authentication). Apps are listed in
-  `src/constants/APPS.ts`.
+  the client only and needs a session (see Authentication). Every app follows
+  the mini app pattern (see Apps).
 - One look for everything: the calm palette of the website, derived from the
   logo (beige, paper, warm charcoal, ink). Theme tokens in
   `src/styles/style.css`: `background`, `foreground`, `muted`, `faint`,
@@ -31,9 +31,10 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
   The only per-item colours are the muted project colours of Worktime
   (`src/constants/worktime/PALETTE.ts`, mirrored as `--color-project-*` and
   in `PALETTE_CLASSES.ts`).
-- Worktime code lives in `worktime/` domain folders of every kind
-  (`src/components/worktime/`, `src/hooks/worktime/`, ...). Website code uses
-  the other domain folders (`hero`, `home`, `projects`, `brand`, `meta`, ...).
+- App code lives in `<id>/` domain folders of every kind, on the client and
+  the server (`src/components/worktime/`, `server/procedures/worktime/`, ...).
+  Website code uses the other domain folders (`hero`, `home`, `projects`,
+  `brand`, `meta`, ...); code shared by the admin uses `admin` and `auth`.
 
 ## Rendering
 
@@ -105,15 +106,86 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
   starts `.output/server/index.mjs`), including the hero mid draw-in, under
   the cursor, in dark mode and on a phone, and checks hydration.
 
+## Apps
+
+The admin is a home for mini apps: small, self-contained tools that share the
+sign-in, the frame, the look, the database and the API. Worktime is the first.
+Every app follows the same pattern, so a new one is added the same way and
+the overview, header, API and MCP pick it up from its entry.
+
+- **Id:** a stable, lowercase id (`worktime`). It names everything below:
+  the route `/admin/<id>`, the `<id>/` domain folders, the router namespace,
+  the MCP prefix and the Postgres schema. Never change it once deployed.
+- **Entry file:** `src/constants/apps/<ID>.ts`, typed with `AdminApp`
+  (`src/interfaces/admin/AdminApp.ts`): `id`, `name`, `to`, `summary`,
+  `tags`, `language` (of the interface), `preview` and an optional
+  `indicator`. Register it in `src/constants/APPS.ts`; the order there is the
+  order on `/admin`. The overview, its counts and the breadcrumb in
+  `AdminHeader` come from this registry, never list apps anywhere else.
+- **Card:** `preview` is the live cover of the app's card on `/admin`
+  (`AppCard`), a component in `src/components/<id>/<Name>Preview.tsx`. It
+  shows the app's most relevant data at a glance (Worktime: hours this week,
+  its projects and the running timer), fills the frame absolutely
+  (`absolute inset-0`, `p-4 md:p-5`, `font-mono text-meta`), keeps the
+  figure style of the website (`Fig. n` label top left, state top right) and
+  has no links or buttons of its own: the whole card opens the app.
+- **Indicator:** `indicator` renders in the admin header on every admin page
+  while signed in, e.g. the running timer (`TimerChip`). Small, and nothing
+  when there is nothing to show.
+- **Routes:** `src/routes/admin/<id>/` with `route.tsx` as the app's frame
+  (its own shell inside `AdminLayout`) and one thin file per page. The page
+  components live in `src/components/<id>/`.
+- **Code:** everything app-specific lives in `<id>/` domain folders of every
+  kind: `src/{components,hooks,methods,interfaces,types,constants}/<id>/` and
+  `server/{procedures,methods,schemas,interfaces,types,constants,components}/<id>/`.
+  Apps don't import from each other; shared code moves to `admin` or `auth`
+  or a neutral folder (`forms`, `ui`, `text`) first. Shared building blocks of
+  the admin: `src/components/admin/ui/` (Button, Input, Field, Select,
+  Dialog, ...), `src/components/admin/settings/` (sections and rows),
+  toasts (`src/components/admin/toast/`, `useToast`), the router output
+  types (`src/types/admin/Outputs.ts`).
+- **API:** `server/routers/<id>.ts` assembles the app's procedures; it is
+  mounted under its id in `server/router.ts`, so the client calls
+  `orpc.<id>.*`/`client.<id>.*` and agents get MCP tools named
+  `<id>_<area>_<action>` (`worktime_timer_start`). Procedures follow the
+  Server rules below. What an agent needs to know about the app goes into
+  `server/constants/<id>/MCP.ts` (`instructions`), joined into the server
+  instructions in `server/constants/MCP.ts`.
+- **Database:** every app keeps its tables in its own Postgres schema named by
+  its id (`server/database/schema/<id>/<id>.ts`:
+  `pgSchema('<id>')`, tables with `<id>.table(...)` in the same folder),
+  exported from `server/database/schema/index.ts` together with the schema
+  object. `public` holds only the shared tables of Better Auth. App tables
+  follow one pattern: plural snake_case names, `id` uuid primary key with
+  `defaultRandom()` (or a single-row table with a check, like settings),
+  `created_at` timestamptz, `archived_at` for soft deletion where records
+  are referenced, timestamps always `withTimezone`, foreign keys with an
+  explicit `onDelete` and an index on every foreign key (a composite index
+  that starts with the column counts). Data of a person refers to
+  `public.user` with `user_id` (`onDelete: 'restrict'`). Add indexes for
+  the filters and orders the procedures use.
+- **Language and look:** an app picks its interface language (`language` in
+  the entry; Worktime is German, de-CH); the overview and the shared admin are
+  English. Apps use the shared theme tokens and the components of the admin;
+  no own colours beyond what the app needs for its items.
+- **Shared:** users, sessions, passkeys and API keys belong to the admin, not
+  to an app (`/admin/account`, the `users` procedures). An API key opens the
+  tools of every app. When an app keeps data of a user, `users.remove` must
+  refuse while it exists (see Worktime entries).
+
 ## Worktime
 
 - Data model: clients → projects → entries. An entry without `endedAt` is the
   running timer; a partial unique index allows only one. All day boundaries
   are in `Europe/Zurich` (`src/constants/worktime/TIME.ts`).
 - Every write that stores time goes through
-  `server/methods/entries/storeInterval.ts`: it rounds the duration
+  `server/methods/worktime/entries/storeInterval.ts`: it rounds the duration
   (settings), splits at midnight and returns overlapping entries.
-- Frame: `AdminLayout` (admin header with breadcrumb and the running timer,
+- Tables in the Postgres schema `worktime`: `clients`, `projects`,
+  `entries`, `settings` (one row, shared by all users).
+- Entry: `src/constants/apps/WORKTIME.ts`, card cover `WorktimePreview`,
+  header indicator `TimerChip`.
+- Frame: `AdminLayout` (admin header with breadcrumb and the app indicators,
   query client, toasts) → `Shell` (tab bar, sounds, timer in the tab title).
 - Sounds: ruido. `useBind()` in `Shell` plays the cue in `data-ruido` on
   buttons and inputs; outcomes (`success`, `warning`, `error`) are played by
@@ -132,8 +204,9 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
   `server/routes/mcp.ts` the same router as MCP tools (`@orpc/mcp`,
   Streamable HTTP, needs an API key), `server/routes/sitemap.xml.ts` the
   sitemap of the website.
-- `server/router.ts` assembles the procedures in `server/procedures/`, one
-  per file. Every procedure has `openapi()` meta (method, summary,
+- `server/router.ts` assembles the shared `users` procedures and the router
+  of every app (`server/routers/<id>.ts`); procedures live in
+  `server/procedures/`, one per file. Every procedure has `openapi()` meta (method, summary,
   description) and zod input/output schemas: they become the MCP tool
   definitions, so describe them for a model. Mark destructive tools with
   `mcp.tool({ annotations: { destructiveHint: true } })`.
@@ -150,26 +223,32 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
 - Entries belong to a user (`entries.user_id`). Everyone sees and edits all
   entries, updates keep the owner. Timer procedures, new entries and overlap
   checks act on `context.user`; the partial unique index allows one running
-  timer per user. Entries without a user (from before the first account) are
-  adopted by the first account (`adoptEntries`, on start and after sign-up). The client is `src/api/authClient.ts`;
+  timer per user. The client is `src/api/authClient.ts`;
   `src/routes/admin/route.tsx` redirects to `/admin/login` without a session
   and the RPC client does the same on a 401. Auth tables are in
   `server/database/schema/` (user, session, account, verification, passkey,
-  apikey) and must match the Better Auth plugins; regenerate a reference with
+  apikey, in `public`) and must match the Better Auth plugins; regenerate a reference with
   `pnpm dlx auth generate` when adding plugins.
 - oRPC is v2 (beta dist-tag). Pretrained oRPC knowledge is v1; check
   https://orpc.dev/llms.txt.
 - Database: Drizzle with postgres-js, schema in `server/database/schema/`,
   migrations generated by `pnpm db:generate` into
   `server/database/migrations/` and applied on server start
-  (`server/plugins/migrate.ts`). Never edit generated migrations.
+  (`server/plugins/migrate.ts`). Never edit generated migrations. Renames
+  and moves (drizzle-kit asks interactively) go into a custom migration
+  (`pnpm drizzle-kit generate --custom`); its snapshot is a copy of the
+  previous one, so regenerate it from the schema with `generateDrizzleJson`
+  of `drizzle-kit/api` (keep `id` and `prevId`), then `pnpm db:generate` must
+  report no changes.
 - Deployment: Vercel (Nitro preset `vercel`, functions in `fra1`) with Neon
   Postgres in `eu-central-1`. The app uses the pooled `DATABASE_URL`,
   `drizzle-kit` the direct `DATABASE_URL_UNPOOLED`. On Vercel the build
   migrates (`vercel.json`) and the start plugin does nothing.
-- The PDF report is rendered with react-pdf (`server/components/report/`,
-  styles in `server/methods/reports/createReportStyles.ts`). It is text and
-  hairlines only, in neutral greys (`server/constants/REPORT_COLORS.ts`): no
+- The PDF report is rendered with react-pdf
+  (`server/components/worktime/report/`, styles in
+  `server/methods/worktime/reports/createReportStyles.ts`). It is text and
+  hairlines only, in neutral greys
+  (`server/constants/worktime/REPORT_COLORS.ts`): no
   project colours, no filled areas. It has no CSS, so
   `shadcn/no-inline-styles` is off for that folder only. react-pdf stays an
   external, traced package (`traceDeps`), because pdfkit reads its fonts from
@@ -185,7 +264,7 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
   CODESTYLE.md. Use `Outlet` in layouts for nested routes.
 - `__root.tsx` renders an `Outlet` and the website 404 (`NotFoundFrame`);
   `_site/route.tsx` is the website frame, `admin/route.tsx` the admin frame,
-  `admin/worktime/route.tsx` the Worktime shell.
+  `admin/<id>/route.tsx` the frame of an app (Worktime: its shell).
 - `src/methods/routing/createApplicationRouter.ts` creates the router for the
   client and the server; `router.d.ts` registers its type.
 - The Vite plugin runs before the React plugin and enables automatic code

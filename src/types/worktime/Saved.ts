@@ -1,6 +1,6 @@
-import type Outputs from './Outputs'
+import type Outputs from '../admin/Outputs'
 
 // The result of every write that stores time.
-type Saved = Outputs['entries']['create']
+type Saved = Outputs['worktime']['entries']['create']
 
 export type { Saved as default }

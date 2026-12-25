@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import orpc from '@/api/orpc'
-import Select from '@/components/worktime/ui/Select'
+import Select from '@/components/admin/ui/Select'
 
 interface Props {
   value: string
@@ -21,7 +21,7 @@ export default function ProjectSelect({
   className
 }: Props) {
   const projects = useQuery(
-    orpc.projects.list.queryOptions({ input: { includeArchived } })
+    orpc.worktime.projects.list.queryOptions({ input: { includeArchived } })
   )
   const clients = Map.groupBy(
     projects.data ?? [],

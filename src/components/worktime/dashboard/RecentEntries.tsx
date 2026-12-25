@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import orpc from '@/api/orpc'
+import Card from '@/components/admin/ui/Card'
+import CardHeader from '@/components/admin/ui/CardHeader'
+import Empty from '@/components/admin/ui/Empty'
 import EntryTable from '@/components/worktime/entries/EntryTable'
-import Card from '@/components/worktime/ui/Card'
-import CardHeader from '@/components/worktime/ui/CardHeader'
-import Empty from '@/components/worktime/ui/Empty'
 
 interface Props {
   className?: string
@@ -13,7 +13,7 @@ interface Props {
 // "Recent Transactions": the latest entries.
 export default function RecentEntries({ className }: Props) {
   const entries = useQuery(
-    orpc.entries.list.queryOptions({ input: { limit: 8 } })
+    orpc.worktime.entries.list.queryOptions({ input: { limit: 8 } })
   )
 
   return (

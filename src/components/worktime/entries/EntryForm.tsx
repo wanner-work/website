@@ -3,12 +3,12 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { AlertTriangle, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import orpc from '@/api/orpc'
+import Button from '@/components/admin/ui/Button'
+import Field from '@/components/admin/ui/Field'
+import Input from '@/components/admin/ui/Input'
 import ProjectSelect from '@/components/worktime/projects/ProjectSelect'
-import Button from '@/components/worktime/ui/Button'
-import Field from '@/components/worktime/ui/Field'
-import Input from '@/components/worktime/ui/Input'
 import ROUNDING from '@/constants/worktime/ROUNDING'
-import useErrorToast from '@/hooks/worktime/useErrorToast'
+import useErrorToast from '@/hooks/admin/useErrorToast'
 import useLastProject from '@/hooks/worktime/useLastProject'
 import useNow from '@/hooks/worktime/useNow'
 import useSaveFeedback from '@/hooks/worktime/useSaveFeedback'
@@ -24,8 +24,10 @@ interface Props {
 
 export default function EntryForm({ entry, onDone }: Props) {
   const [lastProject, rememberProject] = useLastProject()
-  const projects = useQuery(orpc.projects.list.queryOptions({ input: {} }))
-  const settings = useQuery(orpc.settings.get.queryOptions())
+  const projects = useQuery(
+    orpc.worktime.projects.list.queryOptions({ input: {} })
+  )
+  const settings = useQuery(orpc.worktime.settings.get.queryOptions())
   const now = useNow(false)
   const [projectId, setProjectId] = useState(entry?.project.id ?? lastProject)
   const [description, setDescription] = useState(entry?.description ?? '')
@@ -62,19 +64,19 @@ export default function EntryForm({ entry, onDone }: Props) {
     valid && formatDate(endedAt.getTime() - 1, 'yyyy-MM-dd') !== day
 
   const overlaps = useQuery(
-    orpc.entries.overlaps.queryOptions({
+    orpc.worktime.entries.overlaps.queryOptions({
       input: {
         startedAt,
         endedAt,
         excludeId: entry?.id,
-        userId: entry?.user?.id
+        userId: entry?.user.id
       },
       enabled: valid
     })
   )
 
   const create = useMutation(
-    orpc.entries.create.mutationOptions({
+    orpc.worktime.entries.create.mutationOptions({
       onSuccess: async (saved) => {
         await feedback(saved, 'Zeit nachgetragen')
         onDone()
@@ -83,7 +85,7 @@ export default function EntryForm({ entry, onDone }: Props) {
     })
   )
   const update = useMutation(
-    orpc.entries.update.mutationOptions({
+    orpc.worktime.entries.update.mutationOptions({
       onSuccess: async (saved) => {
         await feedback(saved, 'Eintrag gespeichert')
         onDone()
@@ -92,7 +94,7 @@ export default function EntryForm({ entry, onDone }: Props) {
     })
   )
   const remove = useMutation(
-    orpc.entries.remove.mutationOptions({
+    orpc.worktime.entries.remove.mutationOptions({
       onSuccess: async () => {
         play('close')
         await feedback(null, '')

@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import orpc from '@/api/orpc'
-import Input from '@/components/worktime/ui/Input'
+import Input from '@/components/admin/ui/Input'
+import Segmented from '@/components/admin/ui/Segmented'
+import Select from '@/components/admin/ui/Select'
 import PeriodNav from '@/components/worktime/ui/PeriodNav'
 import ProjectDot from '@/components/worktime/ui/ProjectDot'
-import Segmented from '@/components/worktime/ui/Segmented'
-import Select from '@/components/worktime/ui/Select'
 import useUsers from '@/hooks/worktime/useUsers'
 import cn from '@/methods/ui/cn'
 import formatDate from '@/methods/worktime/format/formatDate'
@@ -24,10 +24,12 @@ export default function ReportFilters({ range }: Props) {
   const kind = search.kind ?? 'month'
   const offset = search.offset ?? 0
   const clients = useQuery(
-    orpc.clients.list.queryOptions({ input: { includeArchived: true } })
+    orpc.worktime.clients.list.queryOptions({
+      input: { includeArchived: true }
+    })
   )
   const projects = useQuery(
-    orpc.projects.list.queryOptions({
+    orpc.worktime.projects.list.queryOptions({
       input: { includeArchived: true, clientId: search.clientId }
     })
   )

@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Archive, ArchiveRestore, Pencil, Trash2 } from 'lucide-react'
-import Button from '@/components/worktime/ui/Button'
+import Button from '@/components/admin/ui/Button'
 import ProjectDot from '@/components/worktime/ui/ProjectDot'
 import useCatalogMutations from '@/hooks/worktime/useCatalogMutations'
 import cn from '@/methods/ui/cn'

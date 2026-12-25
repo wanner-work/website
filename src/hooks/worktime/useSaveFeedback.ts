@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import formatDate from '@/methods/worktime/format/formatDate'
 import type Saved from '@/types/worktime/Saved'
-import useToast from './useToast'
+import useToast from '../admin/useToast'
 
 // Refreshes all data after a write and reports the result: split entries,
 // time lost to rounding and overlaps with other entries.

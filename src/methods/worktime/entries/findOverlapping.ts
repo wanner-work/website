@@ -12,14 +12,14 @@ export default function findOverlapping(entries: EntryItem[]) {
   const sorted = entries
     .map((entry) => ({
       id: entry.id,
-      user: entry.user?.id,
+      user: entry.user.id,
       start: entry.startedAt.getTime(),
       end: entry.endedAt?.getTime() ?? now
     }))
     .sort((a, b) => a.start - b.start)
   const ids = new Set<string>()
   // The entry reaching furthest so far, per user.
-  const latest = new Map<string | undefined, Span>()
+  const latest = new Map<string, Span>()
 
   for (const entry of sorted) {
     const previous = latest.get(entry.user)

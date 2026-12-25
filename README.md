@@ -49,8 +49,10 @@ Every time entry belongs to a user. Everyone sees and edits all entries;
 the timer, new entries and overlap warnings are per user. Clients, projects
 and settings are shared.
 
-Migrations run when the server starts. After schema changes in
-`server/database/schema/`: `pnpm db:generate`.
+Every app keeps its tables in its own Postgres schema (`worktime.*`); the
+shared accounts of Better Auth are in `public`. Migrations run when the server
+starts. After schema changes in `server/database/schema/`:
+`pnpm db:generate`.
 
 ## Deployment
 
@@ -76,9 +78,10 @@ start. The functions run in `fra1` (`nitro.config.ts`). Set
 | `pnpm format`    | oxfmt                                                   |
 
 Projects of the website live in `src/constants/PROJECTS.ts`, their
-screenshots in `public/projects/<slug>/`. Apps of the admin live in
-`src/constants/APPS.ts`. See [AGENTS.md](AGENTS.md) for the structure and
-conventions.
+screenshots in `public/projects/<slug>/`. Apps of the admin are mini apps,
+each with an entry file in `src/constants/apps/` and registered in
+`src/constants/APPS.ts`. See [AGENTS.md](AGENTS.md) for the mini app
+pattern, the structure and the conventions.
 
 ## MCP
 
@@ -92,11 +95,11 @@ OpenCode (`opencode.json`):
 {
   "mcp": {
     "servers": {
-      "worktime": {
+      "wanner-work": {
         "type": "remote",
         "url": "http://localhost:4310/mcp",
         "oauth": false,
-        "headers": { "x-api-key": "{env:WORKTIME_API_KEY}" }
+        "headers": { "x-api-key": "{env:WANNER_WORK_API_KEY}" }
       }
     }
   }
@@ -106,12 +109,14 @@ OpenCode (`opencode.json`):
 Claude Code:
 
 ```sh
-claude mcp add --transport http worktime http://localhost:4310/mcp \
-  --header "x-api-key: $WORKTIME_API_KEY"
+claude mcp add --transport http wanner-work http://localhost:4310/mcp \
+  --header "x-api-key: $WANNER_WORK_API_KEY"
 ```
 
-Tools are named after the router path, e.g. `timer_start`, `entries_create`,
-`reports_summary`, `reports_pdf`.
+One server for all apps. Tools are named after the router path, prefixed with
+the app id: `worktime_timer_start`, `worktime_entries_create`,
+`worktime_reports_summary`, `worktime_reports_pdf`, plus the shared
+`users_list`.
 
 ## License
 

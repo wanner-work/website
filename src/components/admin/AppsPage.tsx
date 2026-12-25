@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import authClient from '@/api/authClient'
 import AppCard from '@/components/admin/AppCard'
 import ComingSoonCard from '@/components/admin/ComingSoonCard'
 import Hatch from '@/components/brand/Hatch'
@@ -6,6 +7,9 @@ import APPS from '@/constants/APPS'
 import SITE from '@/constants/SITE'
 
 export default function AppsPage() {
+  const session = authClient.useSession()
+  const user = session.data?.user
+
   useEffect(() => {
     document.title = `Admin · ${SITE.name}`
   }, [])
@@ -28,7 +32,9 @@ export default function AppsPage() {
         </div>
         <div className="border-b border-line px-4 py-4 md:border-r md:border-b-0 md:px-6">
           <dt className="text-faint">Access</dt>
-          <dd className="mt-1">Open, no sign-in yet</dd>
+          <dd className="mt-1 truncate">
+            {user ? `Signed in as ${user.name}` : 'Signed in'}
+          </dd>
         </div>
         <div className="border-r border-line px-4 py-4 md:px-6">
           <dt className="text-faint">API</dt>
@@ -56,7 +62,7 @@ export default function AppsPage() {
         </div>
         <ul className="grid gap-x-6 gap-y-14 md:grid-cols-2 md:gap-y-16">
           {APPS.items.map((app) => (
-            <li key={app.slug}>
+            <li key={app.id}>
               <AppCard app={app} />
             </li>
           ))}

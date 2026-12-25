@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
 import queryClient from '@/api/queryClient'
 import AdminHeader from '@/components/admin/AdminHeader'
-import ToastProvider from '@/components/worktime/toast/ToastProvider'
+import ToastProvider from '@/components/admin/toast/ToastProvider'
 
 // The frame of the admin area: the page column of the website with its own
 // header. Everything below /admin renders on the client only.

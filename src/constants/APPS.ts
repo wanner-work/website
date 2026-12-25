@@ -1,16 +1,9 @@
-// The apps of the admin area, in the order of the overview at /admin.
+import WORKTIME from './apps/WORKTIME'
+
+// The apps of the admin, in the order of the overview at /admin. Every app
+// has its entry file in src/constants/apps/.
 const APPS = {
-  items: [
-    {
-      slug: 'worktime',
-      name: 'Worktime',
-      to: '/admin/worktime',
-      summary:
-        'Time tracking for clients and projects: a timer, manual entries, reports and a PDF for every client.',
-      tags: ['Timer', 'Reports', 'PDF', 'MCP'],
-      language: 'German'
-    }
-  ]
+  items: [WORKTIME]
 }
 
 export default APPS

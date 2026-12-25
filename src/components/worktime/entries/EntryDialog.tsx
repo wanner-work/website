@@ -1,4 +1,4 @@
-import Dialog from '@/components/worktime/ui/Dialog'
+import Dialog from '@/components/admin/ui/Dialog'
 import type EntryItem from '@/types/worktime/EntryItem'
 import EntryForm from './EntryForm'
 

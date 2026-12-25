@@ -6,7 +6,7 @@ import queryClient from '@/api/queryClient'
 import AuthError from '@/components/admin/auth/AuthError'
 import SettingsRow from '@/components/admin/settings/SettingsRow'
 import SettingsSection from '@/components/admin/settings/SettingsSection'
-import Button from '@/components/worktime/ui/Button'
+import Button from '@/components/admin/ui/Button'
 import AUTH_QUERIES from '@/constants/AUTH_QUERIES'
 import formatAdminDate from '@/methods/admin/formatAdminDate'
 

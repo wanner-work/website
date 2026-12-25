@@ -6,8 +6,8 @@ import AuthError from '@/components/admin/auth/AuthError'
 import CopyBlock from '@/components/admin/settings/CopyBlock'
 import SettingsRow from '@/components/admin/settings/SettingsRow'
 import SettingsSection from '@/components/admin/settings/SettingsSection'
-import Button from '@/components/worktime/ui/Button'
-import Input from '@/components/worktime/ui/Input'
+import Button from '@/components/admin/ui/Button'
+import Input from '@/components/admin/ui/Input'
 import AUTH_QUERIES from '@/constants/AUTH_QUERIES'
 import formatAdminDate from '@/methods/admin/formatAdminDate'
 import readText from '@/methods/forms/readText'
@@ -30,8 +30,9 @@ export default function ApiKeySettings() {
       title="API keys"
       description={
         <>
-          For agents on the MCP endpoint <code>/mcp</code>. Send the key as{' '}
-          <code>x-api-key</code> header. It is shown only once.
+          For your agents on the MCP endpoint <code>/mcp</code>: the tools of
+          every app, acting as you. Send the key as <code>x-api-key</code>{' '}
+          header. It is shown only once.
         </>
       }
     >
@@ -83,7 +84,7 @@ export default function ApiKeySettings() {
                 {
                   mcp: {
                     servers: {
-                      worktime: {
+                      'wanner-work': {
                         type: 'remote',
                         url: endpoint,
                         oauth: false,

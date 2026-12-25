@@ -3,10 +3,10 @@ import { Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
 import orpc from '@/api/orpc'
+import Card from '@/components/admin/ui/Card'
+import CardHeader from '@/components/admin/ui/CardHeader'
+import Segmented from '@/components/admin/ui/Segmented'
 import BarChart from '@/components/worktime/charts/BarChart'
-import Card from '@/components/worktime/ui/Card'
-import CardHeader from '@/components/worktime/ui/CardHeader'
-import Segmented from '@/components/worktime/ui/Segmented'
 import RANGES from '@/constants/worktime/RANGES'
 import useNow from '@/hooks/worktime/useNow'
 import formatDuration from '@/methods/worktime/format/formatDuration'
@@ -30,7 +30,7 @@ export default function OverviewCard({ className }: Props) {
   const now = useNow(false)
   const range = getRange(kind, now)
   const summary = useQuery(
-    orpc.reports.summary.queryOptions({
+    orpc.worktime.reports.summary.queryOptions({
       input: { from: range.from, to: range.to, bucket: range.bucket },
       placeholderData: (previous) => previous
     })

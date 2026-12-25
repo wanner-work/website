@@ -15,13 +15,13 @@ export default function WeekHero() {
   const previous = getRange('week', now, -1)
   const elapsed = now - week.from.getTime()
   const current = useQuery(
-    orpc.reports.summary.queryOptions({
+    orpc.worktime.reports.summary.queryOptions({
       input: { from: week.from, to: week.to },
       refetchInterval: running ? 60_000 : false
     })
   )
   const before = useQuery(
-    orpc.reports.summary.queryOptions({
+    orpc.worktime.reports.summary.queryOptions({
       input: {
         from: previous.from,
         to: new Date(previous.from.getTime() + elapsed)

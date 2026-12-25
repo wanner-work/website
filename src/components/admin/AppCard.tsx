@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import WorktimePreview from '@/components/admin/WorktimePreview'
 import ArrowRightIcon from '@/components/icons/ArrowRightIcon'
 import type AdminApp from '@/interfaces/admin/AdminApp'
 
@@ -7,11 +6,15 @@ interface Props {
   app: AdminApp
 }
 
+// The card of an app on /admin: its live preview as the cover, then name,
+// language, summary and tags.
 export default function AppCard({ app }: Props) {
+  const Preview = app.preview
+
   return (
     <Link to={app.to} className="group block focus-visible:outline-offset-4">
       <div className="relative aspect-card overflow-hidden border border-line bg-surface transition-colors duration-300 group-hover:border-faint">
-        <WorktimePreview />
+        <Preview />
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-4">
         <h3 className="flex items-center gap-2 text-body font-medium tracking-tight">

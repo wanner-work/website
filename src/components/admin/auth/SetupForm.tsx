@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import authClient from '@/api/authClient'
-import Button from '@/components/worktime/ui/Button'
-import Field from '@/components/worktime/ui/Field'
-import Input from '@/components/worktime/ui/Input'
+import Button from '@/components/admin/ui/Button'
+import Field from '@/components/admin/ui/Field'
+import Input from '@/components/admin/ui/Input'
 import readText from '@/methods/forms/readText'
 import AuthError from './AuthError'
 

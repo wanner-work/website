@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import Button from '@/components/worktime/ui/Button'
-import Field from '@/components/worktime/ui/Field'
-import Input from '@/components/worktime/ui/Input'
-import Textarea from '@/components/worktime/ui/Textarea'
+import Button from '@/components/admin/ui/Button'
+import Field from '@/components/admin/ui/Field'
+import Input from '@/components/admin/ui/Input'
+import Textarea from '@/components/admin/ui/Textarea'
 import useCatalogMutations from '@/hooks/worktime/useCatalogMutations'
 import type ClientItem from '@/types/worktime/ClientItem'
 

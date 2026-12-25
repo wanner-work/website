@@ -3,14 +3,14 @@ import { getRouteApi } from '@tanstack/react-router'
 import { FileDown } from 'lucide-react'
 import client from '@/api/client'
 import orpc from '@/api/orpc'
+import Button from '@/components/admin/ui/Button'
+import Card from '@/components/admin/ui/Card'
+import CardHeader from '@/components/admin/ui/CardHeader'
+import Empty from '@/components/admin/ui/Empty'
+import PageHeader from '@/components/admin/ui/PageHeader'
 import BarChart from '@/components/worktime/charts/BarChart'
-import Button from '@/components/worktime/ui/Button'
-import Card from '@/components/worktime/ui/Card'
-import CardHeader from '@/components/worktime/ui/CardHeader'
-import Empty from '@/components/worktime/ui/Empty'
-import PageHeader from '@/components/worktime/ui/PageHeader'
-import useErrorToast from '@/hooks/worktime/useErrorToast'
-import useToast from '@/hooks/worktime/useToast'
+import useErrorToast from '@/hooks/admin/useErrorToast'
+import useToast from '@/hooks/admin/useToast'
 import formatDuration from '@/methods/worktime/format/formatDuration'
 import formatHours from '@/methods/worktime/format/formatHours'
 import getReportRange from '@/methods/worktime/time/getReportRange'
@@ -43,7 +43,7 @@ export default function ReportsPage() {
     userIds: search.userId ? [search.userId] : undefined
   }
   const summary = useQuery(
-    orpc.reports.summary.queryOptions({
+    orpc.worktime.reports.summary.queryOptions({
       input: { ...filter, bucket: range.bucket },
       placeholderData: (previous) => previous
     })
@@ -52,7 +52,7 @@ export default function ReportsPage() {
   const onError = useErrorToast()
   const pdf = useMutation({
     mutationFn: () =>
-      client.reports.pdf({
+      client.worktime.reports.pdf({
         from: range.from,
         to: range.to,
         clientId: search.clientId,

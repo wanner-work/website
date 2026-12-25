@@ -1,5 +1,5 @@
-import type Outputs from './Outputs'
+import type Outputs from '../admin/Outputs'
 
-type ClientItem = Outputs['clients']['list'][number]
+type ClientItem = Outputs['worktime']['clients']['list'][number]
 
 export type { ClientItem as default }

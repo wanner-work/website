@@ -1,8 +1,8 @@
 import { play } from '@anaarsonist/ruido'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import orpc from '@/api/orpc'
-import useErrorToast from './useErrorToast'
-import useToast from './useToast'
+import useErrorToast from '../admin/useErrorToast'
+import useToast from '../admin/useToast'
 
 // Create, update, archive and delete for clients and projects, with sounds,
 // toasts and a refresh of all data.
@@ -18,19 +18,19 @@ export default function useCatalogMutations() {
 
   return {
     createClient: useMutation(
-      orpc.clients.create.mutationOptions({
+      orpc.worktime.clients.create.mutationOptions({
         onSuccess: done('Kunde angelegt'),
         onError
       })
     ),
     updateClient: useMutation(
-      orpc.clients.update.mutationOptions({
+      orpc.worktime.clients.update.mutationOptions({
         onSuccess: done('Kunde gespeichert'),
         onError
       })
     ),
     removeClient: useMutation(
-      orpc.clients.remove.mutationOptions({
+      orpc.worktime.clients.remove.mutationOptions({
         onSuccess: async () => {
           play('close')
           await queryClient.invalidateQueries()
@@ -39,19 +39,19 @@ export default function useCatalogMutations() {
       })
     ),
     createProject: useMutation(
-      orpc.projects.create.mutationOptions({
+      orpc.worktime.projects.create.mutationOptions({
         onSuccess: done('Projekt angelegt'),
         onError
       })
     ),
     updateProject: useMutation(
-      orpc.projects.update.mutationOptions({
+      orpc.worktime.projects.update.mutationOptions({
         onSuccess: done('Projekt gespeichert'),
         onError
       })
     ),
     removeProject: useMutation(
-      orpc.projects.remove.mutationOptions({
+      orpc.worktime.projects.remove.mutationOptions({
         onSuccess: async () => {
           play('close')
           await queryClient.invalidateQueries()
