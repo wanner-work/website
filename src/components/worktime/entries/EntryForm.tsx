@@ -176,11 +176,11 @@ export default function EntryForm({ entry, onDone }: Props) {
         </Field>
       </div>
 
-      <div className="flex items-baseline justify-between bg-surface px-4 py-3">
-        <span className="text-sm text-muted">Dauer</span>
-        <span className="text-2xl font-medium tabular-nums">
+      <div className="flex items-center justify-between border-y border-line py-3">
+        <span className="text-xs text-muted">Dauer</span>
+        <span className="text-lg leading-none font-medium tabular-nums">
           {valid ? formatDuration(seconds) : '–'}
-          <span className="ml-1 text-sm text-muted">h</span>
+          <span className="ml-1 text-xs text-muted">h</span>
         </span>
       </div>
       {rounding && <p className="-mt-2 text-xs text-faint">{rounding}</p>}
