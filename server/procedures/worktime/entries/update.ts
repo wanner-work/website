@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm'
 import * as z from 'zod'
 import database from '../../../database/database'
 import { entries } from '../../../database/schema'
+import requireUser from '../../../methods/auth/requireUser'
 import storeInterval from '../../../methods/worktime/entries/storeInterval'
 import requireProject from '../../../methods/worktime/projects/requireProject'
 import savedSchema from '../../../schemas/worktime/savedSchema'
@@ -14,13 +15,17 @@ const update = os
       method: 'PATCH',
       summary: 'Update a time entry',
       description:
-        'Change project, description or times of a finished entry of any user; it keeps its user. Times are rounded and split at midnight again. For the running timer use worktime_timer_update.'
+        'Change project, user, description or times of a finished entry of any user. Times are rounded and split at midnight again. For the running timer use worktime_timer_update.'
     })
   )
   .input(
     z.object({
       id: z.uuid(),
       projectId: z.uuid().optional(),
+      userId: z
+        .string()
+        .optional()
+        .describe('Move the entry to this user (see users_list).'),
       description: z.string().optional(),
       startedAt: z.date().optional(),
       endedAt: z.date().optional()
@@ -56,9 +61,13 @@ const update = os
 
       await requireProject(executor, projectId)
 
+      if (input.userId && input.userId !== entry.userId) {
+        await requireUser(executor, input.userId)
+      }
+
       const stored = await storeInterval(executor, {
         id: entry.id,
-        userId: entry.userId,
+        userId: input.userId ?? entry.userId,
         projectId,
         description: input.description ?? entry.description,
         startedAt,

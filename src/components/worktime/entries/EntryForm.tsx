@@ -2,16 +2,19 @@ import { play } from '@anaarsonist/ruido'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { AlertTriangle, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import authClient from '@/api/authClient'
 import orpc from '@/api/orpc'
 import Button from '@/components/admin/ui/Button'
 import Field from '@/components/admin/ui/Field'
 import Input from '@/components/admin/ui/Input'
+import Select from '@/components/admin/ui/Select'
 import ProjectSelect from '@/components/worktime/projects/ProjectSelect'
 import ROUNDING from '@/constants/worktime/ROUNDING'
 import useErrorToast from '@/hooks/admin/useErrorToast'
 import useLastProject from '@/hooks/worktime/useLastProject'
 import useNow from '@/hooks/worktime/useNow'
 import useSaveFeedback from '@/hooks/worktime/useSaveFeedback'
+import useUsers from '@/hooks/worktime/useUsers'
 import formatDate from '@/methods/worktime/format/formatDate'
 import formatDuration from '@/methods/worktime/format/formatDuration'
 import toZonedDate from '@/methods/worktime/time/toZonedDate'
@@ -29,7 +32,10 @@ export default function EntryForm({ entry, onDone }: Props) {
   )
   const settings = useQuery(orpc.worktime.settings.get.queryOptions())
   const now = useNow(false)
+  const session = authClient.useSession()
+  const { users, several } = useUsers()
   const [projectId, setProjectId] = useState(entry?.project.id ?? lastProject)
+  const [userId, setUserId] = useState(entry?.user.id ?? '')
   const [description, setDescription] = useState(entry?.description ?? '')
   const [day, setDay] = useState(
     formatDate(entry?.startedAt ?? now, 'yyyy-MM-dd')
@@ -48,6 +54,7 @@ export default function EntryForm({ entry, onDone }: Props) {
   const onError = useErrorToast()
 
   const selectedProject = projectId || projects.data?.[0]?.id || ''
+  const selectedUser = userId || session.data?.user.id || ''
   const startedAt = toZonedDate(day, startTime)
   let endedAt = toZonedDate(day, endTime)
 
@@ -69,7 +76,7 @@ export default function EntryForm({ entry, onDone }: Props) {
         startedAt,
         endedAt,
         excludeId: entry?.id,
-        userId: entry?.user.id
+        userId: selectedUser || undefined
       },
       enabled: valid
     })
@@ -122,6 +129,7 @@ export default function EntryForm({ entry, onDone }: Props) {
 
         const values = {
           projectId: selectedProject,
+          userId: selectedUser || undefined,
           description,
           startedAt,
           endedAt
@@ -141,6 +149,21 @@ export default function EntryForm({ entry, onDone }: Props) {
           includeArchived={Boolean(entry)}
         />
       </Field>
+      {several && (
+        <Field label="Person">
+          <Select
+            value={selectedUser}
+            onChange={(event) => setUserId(event.target.value)}
+          >
+            {users.map((user) => (
+              <option key={user.id} value={user.id}>
+                {user.name}
+                {user.id === session.data?.user.id ? ' (du)' : ''}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
       <Field label="Beschreibung">
         <Input
           value={description}

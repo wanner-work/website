@@ -250,16 +250,18 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
   procedure context (`server/interfaces/Context.ts`); procedures that need it
   use `os.$context<Context>()`.
 - Entries belong to a user (`entries.user_id`). Everyone sees and edits all
-  entries, updates keep the owner. Timer procedures, new entries and overlap
-  checks act on `context.user`; the partial unique index allows one running
-  timer per user. The client is `src/api/authClient.ts`;
-  `src/routes/admin/route.tsx` redirects to `/admin/login` without a session
-  and the RPC client does the same on a 401. Auth tables are in
-  `server/database/schema/` (user, session, account, verification, passkey,
-  apikey, rate_limit, in `public`) and must match the Better Auth plugins
-  and options (`rateLimit.storage: 'database'` keeps the rate limit in
-  Postgres, shared by all function instances); regenerate a reference with
-  `pnpm dlx auth generate` when adding plugins.
+  entries: new entries and updates take an optional `userId` (another person,
+  checked with `server/methods/auth/requireUser.ts`), the entry form shows a
+  «Person» field when there are several accounts. Timer procedures, and new
+  entries and overlap checks without `userId`, act on `context.user`; the
+  partial unique index allows one running timer per user. The client is
+  `src/api/authClient.ts`; `src/routes/admin/route.tsx` redirects to
+  `/admin/login` without a session and the RPC client does the same on a
+  401. Auth tables are in `server/database/schema/` (user, session, account,
+  verification, passkey, apikey, rate_limit, in `public`) and must match the
+  Better Auth plugins and options (`rateLimit.storage: 'database'` keeps the
+  rate limit in Postgres, shared by all function instances); regenerate a
+  reference with `pnpm dlx auth generate` when adding plugins.
 - oRPC is v2 (beta dist-tag). Pretrained oRPC knowledge is v1; check
   https://orpc.dev/llms.txt.
 - Database: Drizzle with postgres-js, schema in `server/database/schema/`,
