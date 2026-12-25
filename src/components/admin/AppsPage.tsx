@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import authClient from '@/api/authClient'
 import AppCard from '@/components/admin/AppCard'
-import ComingSoonCard from '@/components/admin/ComingSoonCard'
 import Hatch from '@/components/brand/Hatch'
 import APPS from '@/constants/APPS'
 import SITE from '@/constants/SITE'
@@ -17,13 +16,9 @@ export default function AppsPage() {
   return (
     <>
       <header className="px-4 pt-14 pb-12 md:px-6 md:pt-20 md:pb-16">
-        <p className="font-mono text-meta text-muted">Admin</p>
-        <h1 className="mt-4 text-display font-medium text-balance motion-safe:animate-rise md:text-title">
+        <h1 className="text-display font-medium text-balance motion-safe:animate-rise md:text-title">
           Apps
         </h1>
-        <p className="mt-5 max-w-xl text-lead text-pretty text-muted motion-safe:animate-rise-late">
-          The tools behind wanner.work. Pick one to open it.
-        </p>
       </header>
       <dl className="grid grid-cols-2 border-t border-line font-mono text-meta md:grid-cols-4">
         <div className="border-r border-b border-line px-4 py-4 md:border-b-0 md:px-6">
@@ -66,9 +61,6 @@ export default function AppsPage() {
               <AppCard app={app} />
             </li>
           ))}
-          <li>
-            <ComingSoonCard />
-          </li>
         </ul>
       </section>
     </>
