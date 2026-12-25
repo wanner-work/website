@@ -149,7 +149,10 @@ the overview, header, API and MCP pick it up from its entry.
   Apps don't import from each other; shared code moves to `admin` or `auth`
   or a neutral folder (`forms`, `ui`, `text`) first. Shared building blocks of
   the admin: `src/components/admin/ui/` (Button, Input, Field, Select,
-  Dialog, ...), `src/components/admin/settings/` (sections and rows),
+  Dialog, ...), the filter pattern of every page (`FilterBar`: period or
+  view on top, `FilterSearch` and bare `Select`s as joined cells below,
+  counts and reset on the right), `src/components/admin/settings/`
+  (sections and rows),
   toasts (`src/components/admin/toast/`, `useToast`), the router output
   types (`src/types/admin/Outputs.ts`).
 - **API:** `server/routers/<id>.ts` assembles the app's procedures; it is

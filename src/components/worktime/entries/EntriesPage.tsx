@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
-import { Plus, Search } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import orpc from '@/api/orpc'
 import Button from '@/components/admin/ui/Button'
 import Empty from '@/components/admin/ui/Empty'
+import FilterBar from '@/components/admin/ui/FilterBar'
+import FilterSearch from '@/components/admin/ui/FilterSearch'
 import PageHeader from '@/components/admin/ui/PageHeader'
 import Segmented from '@/components/admin/ui/Segmented'
 import Select from '@/components/admin/ui/Select'
@@ -36,6 +38,9 @@ export default function EntriesPage() {
     projectIds: search.projectId ? [search.projectId] : undefined,
     userIds: search.userId ? [search.userId] : undefined
   }
+  const active = [searching, search.projectId, search.userId].filter(
+    Boolean
+  ).length
   const entries = useQuery(
     orpc.worktime.entries.list.queryOptions({
       input: searching
@@ -68,8 +73,76 @@ export default function EntriesPage() {
         </Button>
       </PageHeader>
 
-      <div className="flex flex-wrap items-center gap-3">
-        {!searching && (
+      <FilterBar
+        aside={
+          active > 0 && (
+            <>
+              <span className="font-mono text-meta text-faint">
+                {active} Filter aktiv
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  setSearch({
+                    search: undefined,
+                    projectId: undefined,
+                    userId: undefined
+                  })
+                }
+              >
+                Zurücksetzen
+              </Button>
+            </>
+          )
+        }
+        fields={
+          <>
+            <FilterSearch
+              label="Suchen"
+              value={search.search ?? ''}
+              onChange={(event) =>
+                setSearch({ search: event.target.value || undefined })
+              }
+              placeholder="Suchen in allen Einträgen"
+            />
+            <ProjectSelect
+              size="lg"
+              bare
+              includeArchived
+              clearable
+              value={search.projectId ?? ''}
+              onChange={(projectId) =>
+                setSearch({ projectId: projectId || undefined })
+              }
+              placeholder="Alle Projekte"
+            />
+            {several && (
+              <Select
+                size="lg"
+                bare
+                value={search.userId ?? ''}
+                onChange={(event) =>
+                  setSearch({ userId: event.target.value || undefined })
+                }
+                aria-label="Person"
+              >
+                <option value="">Alle Personen</option>
+                {users.map((user) => (
+                  <option key={user.id} value={user.id}>
+                    {user.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </>
+        }
+      >
+        {searching ? (
+          <p className="text-sm text-muted">
+            Suche in allen Einträgen, ohne Zeitraum
+          </p>
+        ) : (
           <>
             <Segmented
               label="Zeitraum"
@@ -90,57 +163,7 @@ export default function EntriesPage() {
             />
           </>
         )}
-        <div className="flex h-8 items-center gap-2 border border-line px-3 text-xs">
-          <Search className="size-3.5 text-muted" />
-          <input
-            type="search"
-            value={search.search ?? ''}
-            onChange={(event) =>
-              setSearch({ search: event.target.value || undefined })
-            }
-            placeholder="Suchen in allen Einträgen"
-            aria-label="Suchen"
-            className="w-52 bg-transparent outline-none placeholder:text-faint"
-          />
-        </div>
-        <ProjectSelect
-          size="sm"
-          includeArchived
-          value={search.projectId ?? ''}
-          onChange={(projectId) => setSearch({ projectId })}
-          placeholder="Alle Projekte"
-          className="w-48"
-        />
-        {several && (
-          <Select
-            size="sm"
-            value={search.userId ?? ''}
-            onChange={(event) =>
-              setSearch({ userId: event.target.value || undefined })
-            }
-            aria-label="Person"
-            className="w-44"
-          >
-            <option value="">Alle Personen</option>
-            {users.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.name}
-              </option>
-            ))}
-          </Select>
-        )}
-        {(search.projectId || search.userId) && (
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() =>
-              setSearch({ projectId: undefined, userId: undefined })
-            }
-          >
-            Filter zurücksetzen
-          </Button>
-        )}
-      </div>
+      </FilterBar>
 
       {entries.data?.length === 0 ? (
         <Empty

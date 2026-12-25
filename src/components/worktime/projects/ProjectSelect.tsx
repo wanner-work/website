@@ -8,6 +8,8 @@ interface Props {
   size?: 'sm' | 'md' | 'lg'
   includeArchived?: boolean
   placeholder?: string
+  // The placeholder can be chosen again, e.g. «Alle Projekte» in a filter.
+  clearable?: boolean
   bare?: boolean
   className?: string
 }
@@ -19,6 +21,7 @@ export default function ProjectSelect({
   size,
   includeArchived,
   placeholder = 'Projekt wählen',
+  clearable,
   bare,
   className
 }: Props) {
@@ -39,7 +42,7 @@ export default function ProjectSelect({
       className={className}
       aria-label="Projekt"
     >
-      <option value="" disabled>
+      <option value="" disabled={!clearable}>
         {placeholder}
       </option>
       {[...clients].map(([client, items]) => (

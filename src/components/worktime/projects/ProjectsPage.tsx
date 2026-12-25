@@ -5,6 +5,7 @@ import orpc from '@/api/orpc'
 import Button from '@/components/admin/ui/Button'
 import Dialog from '@/components/admin/ui/Dialog'
 import Empty from '@/components/admin/ui/Empty'
+import FilterBar from '@/components/admin/ui/FilterBar'
 import PageHeader from '@/components/admin/ui/PageHeader'
 import Segmented from '@/components/admin/ui/Segmented'
 import type CatalogEditing from '@/types/worktime/CatalogEditing'
@@ -63,7 +64,19 @@ export default function ProjectsPage() {
             <Plus /> Projekt
           </Button>
         </PageHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <FilterBar
+          aside={
+            clients.data &&
+            projects.data && (
+              <p className="font-mono text-meta text-faint">
+                {clients.data.length}{' '}
+                {clients.data.length === 1 ? 'Kunde' : 'Kunden'} ·{' '}
+                {projects.data.length}{' '}
+                {projects.data.length === 1 ? 'Projekt' : 'Projekte'}
+              </p>
+            )
+          }
+        >
           <Segmented
             label="Anzeige"
             value={archived ? 'all' : 'active'}
@@ -73,15 +86,7 @@ export default function ProjectsPage() {
               { value: 'all', label: 'Mit Archiv' }
             ]}
           />
-          {clients.data && projects.data && (
-            <p className="font-mono text-meta text-faint">
-              {clients.data.length}{' '}
-              {clients.data.length === 1 ? 'Kunde' : 'Kunden'} ·{' '}
-              {projects.data.length}{' '}
-              {projects.data.length === 1 ? 'Projekt' : 'Projekte'}
-            </p>
-          )}
-        </div>
+        </FilterBar>
       </div>
 
       {clients.data?.length === 0 ? (
