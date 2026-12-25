@@ -23,7 +23,8 @@ admin apps behind it, in one app.
   website pages and prerendering
 - [oRPC](https://orpc.dev) v2 (beta): RPC on `/rpc`, typed client with
   TanStack Query, the same procedures as MCP tools on `/mcp`
-- Postgres 17 in Docker, [Drizzle ORM](https://orm.drizzle.team)
+- Postgres 17 in Docker (online: [Neon](https://neon.com)),
+  [Drizzle ORM](https://orm.drizzle.team)
 - [Better Auth](https://better-auth.com): username, passkeys, API keys
 - PDF reports with [@react-pdf/renderer](https://react-pdf.org), sounds with
   [ruido](https://ruido.ana.sh)
@@ -50,6 +51,15 @@ and settings are shared.
 
 Migrations run when the server starts. After schema changes in
 `server/database/schema/`: `pnpm db:generate`.
+
+## Deployment
+
+Vercel, with Postgres from Neon (Vercel integration, `eu-central-1`). The
+integration sets `DATABASE_URL` (pooled, used by the app) and
+`DATABASE_URL_UNPOOLED` (direct, used by `drizzle-kit`). The build migrates
+(`buildCommand` in `vercel.json`); on Vercel the server skips the migration on
+start. The functions run in `fra1` (`nitro.config.ts`). Set
+`BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in the project settings.
 
 | Script           | Purpose                                                 |
 | ---------------- | ------------------------------------------------------- |

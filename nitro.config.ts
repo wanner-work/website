@@ -7,6 +7,9 @@ export default defineConfig({
   // pdfkit (inside react-pdf) loads its font data from its own package
   // directory, so react-pdf stays an external, traced package.
   traceDeps: ['@react-pdf/renderer*'],
+  // On Vercel the functions run in Frankfurt, next to the Neon database
+  // (eu-central-1).
+  vercel: { functions: { regions: ['fra1'] } },
   // The public website is static: the home page and every page it links to
   // are rendered at build time. /admin stays a client app.
   prerender: {
