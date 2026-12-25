@@ -1,4 +1,5 @@
 import { Outlet, useRouterState } from '@tanstack/react-router'
+import { Analytics } from '@vercel/analytics/react'
 import type { ReactNode } from 'react'
 import Footer from '@/components/layout/Footer'
 import Header from '@/components/layout/Header'
@@ -32,6 +33,7 @@ export default function Application({ children }: Props) {
         {children ?? <Outlet />}
       </main>
       <Footer />
+      <Analytics />
     </div>
   )
 }

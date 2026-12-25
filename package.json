@@ -42,11 +42,12 @@
     "@react-pdf/renderer": "^4.9.2",
     "@tanstack/react-query": "^5.108.8",
     "@tanstack/react-router": "^1.171.0",
+    "@vercel/analytics": "^2.0.1",
     "better-auth": "^1.7.31",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.94.0",
-    "nitro": "3.0.261211-rc",
+    "nitro": "3.0.26122300",
     "postgres": "^3.4.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -70,6 +71,6 @@
     "playwright": "1.65.1",
     "tailwindcss": "^4.3.5",
     "tsrs": "7.1.0-rc.1",
-    "vite": "8.4.1"
+    "vite": "8.4.6"
   }
 }
