@@ -133,6 +133,7 @@ export default function ReportFilters({ range }: Props) {
       }
     >
       <Segmented
+        bare
         label="Zeitraum"
         value={kind}
         onChange={(value) =>
@@ -157,23 +158,24 @@ export default function ReportFilters({ range }: Props) {
         ]}
       />
       {kind === 'custom' ? (
-        <div className="flex items-center gap-2">
+        <div className="flex gap-px">
           <Input
             type="date"
             value={search.from ?? ''}
             onChange={(event) => setSearch({ from: event.target.value })}
             aria-label="Von"
-            size="sm"
-            className="w-40"
+            size="lg"
+            bare
+            className="w-44"
           />
-          <span className="text-muted">–</span>
           <Input
             type="date"
             value={search.to ?? ''}
             onChange={(event) => setSearch({ to: event.target.value })}
             aria-label="Bis"
-            size="sm"
-            className="w-40"
+            size="lg"
+            bare
+            className="w-44"
           />
         </div>
       ) : (

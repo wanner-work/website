@@ -139,12 +139,13 @@ export default function EntriesPage() {
         }
       >
         {searching ? (
-          <p className="text-sm text-muted">
+          <p className="flex h-11 items-center bg-background px-4 text-sm text-muted">
             Suche in allen Einträgen, ohne Zeitraum
           </p>
         ) : (
           <>
             <Segmented
+              bare
               label="Zeitraum"
               value={kind}
               onChange={(value) => setSearch({ kind: value, offset: 0 })}

@@ -78,6 +78,7 @@ export default function ProjectsPage() {
           }
         >
           <Segmented
+            bare
             label="Anzeige"
             value={archived ? 'all' : 'active'}
             onChange={(value) => setArchived(value === 'all')}

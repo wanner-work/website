@@ -5,6 +5,8 @@ interface Props<T extends string | number> {
   options: { value: T; label: string }[]
   onChange: (value: T) => void
   label?: string
+  // As joined cells of a FilterBar instead of plain words.
+  bare?: boolean
   className?: string
 }
 
@@ -14,13 +16,17 @@ export default function Segmented<T extends string | number>({
   options,
   onChange,
   label,
+  bare,
   className
 }: Props<T>) {
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn('inline-flex items-center gap-4', className)}
+      className={cn(
+        bare ? 'flex gap-px' : 'inline-flex items-center gap-4',
+        className
+      )}
     >
       {options.map((option) => (
         <button
@@ -31,10 +37,14 @@ export default function Segmented<T extends string | number>({
           data-ruido="select"
           onClick={() => onChange(option.value)}
           className={cn(
-            'h-8 cursor-pointer border-b text-xs transition duration-200 ease-glide',
+            'cursor-pointer border-b transition duration-200 ease-glide',
+            bare ? 'h-11 bg-background px-4 text-sm' : 'h-8 text-xs',
             option.value === value
-              ? 'border-foreground text-foreground'
-              : 'border-transparent text-muted hover:text-foreground'
+              ? cn('border-foreground text-foreground', bare && 'bg-surface')
+              : cn(
+                  'border-transparent text-muted hover:text-foreground',
+                  bare && 'hover:bg-surface'
+                )
           )}
         >
           {option.label}
