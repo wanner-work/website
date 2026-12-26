@@ -13,10 +13,11 @@ export default function TimerChip() {
 
   return (
     <div className="flex animate-enter items-center gap-3 border border-line bg-surface py-1 pr-1 pl-4">
-      <span className="size-2 animate-pulse-dot bg-foreground" />
-      <span className="hidden min-w-0 items-center gap-2 text-sm md:flex">
-        <ProjectDot color={running.project.color} />
-        <span className="max-w-40 truncate">{running.project.name}</span>
+      <span className="flex min-w-0 items-center gap-2 text-sm">
+        <ProjectDot color={running.project.color} pulse />
+        <span className="hidden max-w-40 truncate md:inline">
+          {running.project.name}
+        </span>
       </span>
       <span className="font-mono text-sm tabular-nums">
         {formatClock(elapsed)}
