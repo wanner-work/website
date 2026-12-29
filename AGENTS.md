@@ -29,7 +29,8 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
 - One look for everything: the calm palette of the website, derived from the
   logo (beige, paper, warm charcoal, ink). Theme tokens in
   `src/styles/style.css`: `background`, `foreground`, `muted`, `faint`,
-  `line`, `surface`, plus `bar`, `danger` and `warning` for Worktime. No
+  `line`, `surface`, `skeleton` (loading placeholders, between surface and
+  background), plus `bar`, `danger` and `warning` for Worktime. No
   accent or saturated colours, square corners, hairlines instead of shadows.
   The only per-item colours are the muted project colours of Worktime
   (`src/constants/worktime/PALETTE.ts`, mirrored as `--color-project-*` and

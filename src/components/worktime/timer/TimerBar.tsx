@@ -47,15 +47,24 @@ export default function TimerBar() {
   }))
 
   if (loading || projects.isPending) {
+    // The real frame with its cells and the secondary button's border; inside
+    // them only text-sized bars breathe, so the line colour behind the cells
+    // never shows through. The primary button stays one block.
     return (
       <div className="flex flex-col gap-2 md:flex-row md:items-stretch md:gap-0">
         <div className="grid min-w-0 flex-1 grid-cols-1 gap-px border border-line bg-line md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
-          <Skeleton className="h-11" />
-          <Skeleton className="h-11" />
+          <span className="flex h-11 items-center bg-background px-4">
+            <Skeleton className="h-4 w-40" />
+          </span>
+          <span className="flex h-11 items-center bg-background px-4">
+            <Skeleton className="h-4 w-24" />
+          </span>
         </div>
         <div className="grid grid-cols-1 gap-2 md:flex md:gap-0">
           <Skeleton className="h-11 md:h-auto md:w-40" />
-          <Skeleton className="h-11 md:h-auto md:w-40" />
+          <span className="flex h-11 items-center justify-center border border-line md:h-auto md:w-40">
+            <Skeleton className="h-4 w-24" />
+          </span>
         </div>
       </div>
     )

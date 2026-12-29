@@ -36,6 +36,9 @@
   --color-faint: var(--faint);
   --color-line: var(--line);
   --color-surface: var(--surface);
+  /* Placeholders while loading: between surface and background, so they
+     read as a hint and don't flash. */
+  --color-skeleton: color-mix(in oklab, var(--surface) 60%, var(--background));
   --color-bar: var(--bar);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
@@ -114,7 +117,7 @@
 
   --animate-enter: enter 500ms var(--ease-glide) both;
   --animate-grow: grow 700ms var(--ease-glide) both;
-  --animate-breathe: breathe 2s ease-in-out infinite;
+  --animate-breathe: breathe 2.4s ease-in-out infinite;
 
   /* The unit beside a figure ("1:30 h"): sized relative to the figure so
      the dashboard can render it huge. */
@@ -124,7 +127,7 @@
 
   @keyframes breathe {
     50% {
-      opacity: 0.45;
+      opacity: 0.6;
     }
   }
 
