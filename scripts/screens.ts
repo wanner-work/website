@@ -38,6 +38,23 @@ async function waitForServer() {
   throw new Error('the server did not start')
 }
 
+// The server does not exit on SIGTERM while its database pool is open, and
+// the script would wait for it forever: give it a moment, then kill it.
+async function stopServer() {
+  if (server.exitCode !== null) {
+    return
+  }
+
+  const exited = new Promise((resolve) => server.once('exit', resolve))
+
+  server.kill()
+
+  const timer = setTimeout(() => server.kill('SIGKILL'), 3000)
+
+  await exited
+  clearTimeout(timer)
+}
+
 async function settle(page: Page) {
   await page.waitForLoadState('networkidle')
   await page.evaluate(async () => {
@@ -481,7 +498,7 @@ try {
   await context.close()
 } finally {
   await browser.close()
-  server.kill()
+  await stopServer()
 }
 
 if (errors.length > 0) {

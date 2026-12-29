@@ -5,6 +5,7 @@ import SettingsSection from '@/components/admin/settings/SettingsSection'
 import Button from '@/components/admin/ui/Button'
 import Field from '@/components/admin/ui/Field'
 import Input from '@/components/admin/ui/Input'
+import InfoTip from '@/components/admin/ui/tooltip/InfoTip'
 import useToast from '@/hooks/admin/useToast'
 import readText from '@/methods/forms/readText'
 
@@ -15,36 +16,43 @@ export default function PasswordSettings() {
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
 
+  const submit = async (form: HTMLFormElement) => {
+    const data = new FormData(form)
+
+    setError(undefined)
+    setPending(true)
+
+    const result = await authClient.changePassword({
+      currentPassword: readText(data, 'current'),
+      newPassword: readText(data, 'password'),
+      revokeOtherSessions: true
+    })
+
+    setPending(false)
+
+    if (result.error) {
+      setError(result.error.message ?? 'Changing the password failed.')
+    } else {
+      form.reset()
+      notify({ tone: 'success', title: 'Password changed' })
+    }
+  }
+
   return (
     <SettingsSection
       title="Password"
-      description="Change the password of your account. Your other devices are signed out."
+      info={
+        <InfoTip label="Password">
+          Change the password of your account. Your other devices are signed
+          out.
+        </InfoTip>
+      }
     >
       <form
         className="grid gap-4 sm:grid-cols-2"
-        onSubmit={async (event) => {
+        onSubmit={(event) => {
           event.preventDefault()
-
-          const form = event.currentTarget
-          const data = new FormData(form)
-
-          setError(undefined)
-          setPending(true)
-
-          const result = await authClient.changePassword({
-            currentPassword: readText(data, 'current'),
-            newPassword: readText(data, 'password'),
-            revokeOtherSessions: true
-          })
-
-          setPending(false)
-
-          if (result.error) {
-            setError(result.error.message ?? 'Changing the password failed.')
-          } else {
-            form.reset()
-            notify({ tone: 'success', title: 'Password changed' })
-          }
+          void submit(event.currentTarget)
         }}
       >
         <Field label="Current password">
@@ -55,8 +63,13 @@ export default function PasswordSettings() {
             autoComplete="current-password"
           />
         </Field>
-        <Field label="New password" hint="At least 10 characters.">
+        <Field
+          label="New password"
+          htmlFor="account-new-password"
+          info={<InfoTip label="New password">At least 10 characters.</InfoTip>}
+        >
           <Input
+            id="account-new-password"
             name="password"
             type="password"
             required
@@ -70,7 +83,7 @@ export default function PasswordSettings() {
           </div>
         )}
         <div className="sm:col-span-2">
-          <Button type="submit" variant="primary" disabled={pending}>
+          <Button type="submit" variant="primary" pending={pending}>
             Change password
           </Button>
         </div>

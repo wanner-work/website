@@ -13,13 +13,13 @@ const summary = os
       method: 'GET',
       summary: 'Summarise tracked time',
       description:
-        'Total tracked time in a period, split by project, by client and into a time series (hour, day or month buckets in Europe/Zurich). Use it to answer questions like "how much did I work for X last month".'
+        'Total tracked time in a period, split by project, by client and into a time series (hour, day, month or year buckets in Europe/Zurich). Use it to answer questions like "how much did I work for X last month".'
     })
   )
   .input(
     filterSchema.extend({
       bucket: z
-        .enum(['hour', 'day', 'month'])
+        .enum(['hour', 'day', 'month', 'year'])
         .optional()
         .describe('Size of one series item. Defaults to day.')
     })

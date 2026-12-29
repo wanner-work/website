@@ -5,18 +5,20 @@ interface Props<T extends string | number> {
   options: { value: T; label: string }[]
   onChange: (value: T) => void
   label?: string
-  // As joined cells of a FilterBar instead of plain words.
-  bare?: boolean
   className?: string
 }
 
-// Options as plain words; the chosen one is underlined like the active tab.
+// A segmented control of joined cells in one hairline frame: the chosen
+// option sits on a surface fill with foreground text, the others are muted;
+// equal height (36px from md, 44px on touch screens), same font weight for
+// all options. Pass
+// `className="max-md:flex max-md:w-full"` to let the options fill a phone row
+// equally.
 export default function Segmented<T extends string | number>({
   value,
   options,
   onChange,
   label,
-  bare,
   className
 }: Props<T>) {
   return (
@@ -24,7 +26,7 @@ export default function Segmented<T extends string | number>({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        bare ? 'flex gap-px' : 'inline-flex items-center gap-4',
+        'inline-flex items-stretch divide-x divide-line border border-line',
         className
       )}
     >
@@ -37,14 +39,11 @@ export default function Segmented<T extends string | number>({
           data-ruido="select"
           onClick={() => onChange(option.value)}
           className={cn(
-            'cursor-pointer border-b transition duration-200 ease-glide',
-            bare ? 'h-11 bg-background px-4 text-sm' : 'h-8 text-xs',
+            'inline-flex grow shrink-0 cursor-pointer touch-manipulation items-center justify-center text-sm whitespace-nowrap transition-colors duration-200 ease-glide focus-visible:-outline-offset-2',
+            'h-11 px-4 md:h-9',
             option.value === value
-              ? cn('border-foreground text-foreground', bare && 'bg-surface')
-              : cn(
-                  'border-transparent text-muted hover:text-foreground',
-                  bare && 'hover:bg-surface'
-                )
+              ? 'bg-surface text-foreground'
+              : 'text-muted hover:text-foreground'
           )}
         >
           {option.label}

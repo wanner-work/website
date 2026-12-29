@@ -3,17 +3,20 @@ import {
   addDays,
   addHours,
   addMonths,
+  addYears,
   startOfDay,
   startOfHour,
-  startOfMonth
+  startOfMonth,
+  startOfYear
 } from 'date-fns'
-import TIME from '@/constants/worktime/TIME'
-import type Bucket from '@/types/worktime/Bucket'
+import TIME from '@/constants/admin/TIME'
+import type Bucket from '@/types/admin/Bucket'
 
 const steps = {
   hour: { start: startOfHour, add: addHours },
   day: { start: startOfDay, add: addDays },
-  month: { start: startOfMonth, add: addMonths }
+  month: { start: startOfMonth, add: addMonths },
+  year: { start: startOfYear, add: addYears }
 }
 
 // The start of every bucket in the period, in TIME.zone.

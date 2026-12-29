@@ -1,6 +1,6 @@
 import { TZDate } from '@date-fns/tz'
 import { addDays, startOfDay } from 'date-fns'
-import TIME from '@/constants/worktime/TIME'
+import TIME from '@/constants/admin/TIME'
 import type Interval from '../../../interfaces/worktime/Interval'
 
 // Cuts an interval at every midnight (in TIME.zone) it crosses, so that

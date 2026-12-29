@@ -3,7 +3,7 @@ import cn from '@/methods/ui/cn'
 
 interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   size?: 'sm' | 'md' | 'lg'
-  // Without its own border, for a cell of a joined bar.
+  // Without its own border, as a cell of a joined row (the timer bar).
   bare?: boolean
 }
 
@@ -15,7 +15,6 @@ export default function Input({
 }: Props) {
   return (
     <input
-      data-ruido="type"
       className={cn(
         'w-full min-w-0 text-foreground transition outline-none placeholder:text-faint',
         bare

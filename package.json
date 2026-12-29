@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@anaarsonist/ruido": "^0.1.0",
+    "@base-ui/react": "^1.10.0",
     "@better-auth/api-key": "^1.7.31",
     "@better-auth/drizzle-adapter": "^1.7.31",
     "@better-auth/passkey": "^1.7.31",
@@ -48,6 +49,7 @@
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.94.0",
     "nitro": "3.0.26122300",
+    "number-flow": "0.6.2",
     "postgres": "^3.4.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -1,18 +1,19 @@
 import { play } from '@anaarsonist/ruido'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import orpc from '@/api/orpc'
+import invalidateCatalogQueries from '@/methods/worktime/queries/invalidateCatalogQueries'
 import useErrorToast from '../admin/useErrorToast'
 import useToast from '../admin/useToast'
 
 // Create, update, archive and delete for clients and projects, with sounds,
-// toasts and a refresh of all data.
+// toasts and a refresh of the affected worktime data.
 export default function useCatalogMutations() {
   const queryClient = useQueryClient()
   const { notify } = useToast()
   const onError = useErrorToast()
 
   const done = (title: string) => async () => {
-    await queryClient.invalidateQueries()
+    await invalidateCatalogQueries(queryClient)
     notify({ tone: 'success', title })
   }
 
@@ -33,7 +34,7 @@ export default function useCatalogMutations() {
       orpc.worktime.clients.remove.mutationOptions({
         onSuccess: async () => {
           play('close')
-          await queryClient.invalidateQueries()
+          await invalidateCatalogQueries(queryClient)
         },
         onError
       })
@@ -54,7 +55,7 @@ export default function useCatalogMutations() {
       orpc.worktime.projects.remove.mutationOptions({
         onSuccess: async () => {
           play('close')
-          await queryClient.invalidateQueries()
+          await invalidateCatalogQueries(queryClient)
         },
         onError
       })

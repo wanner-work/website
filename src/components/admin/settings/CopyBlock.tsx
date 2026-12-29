@@ -15,7 +15,7 @@ export default function CopyBlock({ code }: Props) {
       </pre>
       <button
         type="button"
-        aria-label="Kopieren"
+        aria-label="Copy"
         data-ruido="tap"
         onClick={() => {
           void navigator.clipboard.writeText(code).then(() => {
@@ -26,7 +26,7 @@ export default function CopyBlock({ code }: Props) {
         className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-mono text-meta text-muted transition-colors duration-200 hover:text-foreground [&_svg]:size-3"
       >
         {copied ? <Check /> : <Copy />}
-        {copied ? 'Kopiert' : 'Kopieren'}
+        {copied ? 'Copied' : 'Copy'}
       </button>
     </div>
   )

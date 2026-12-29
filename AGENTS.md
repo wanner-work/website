@@ -20,10 +20,12 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
 - `/` and `/projects/$slug` are the website (English). Their routes live
   under the pathless layout `src/routes/_site/` (frame: `Application`).
 - `/admin` is the app overview (English), `/admin/account` your own account
-  (English), `/admin/worktime/*` the time tracking (German, de-CH, Swiss
-  spelling without "ß"), `/admin/users` the accounts (English). The admin renders on
-  the client only and needs a session (see Authentication). Every app follows
-  the mini app pattern (see Apps).
+  (English), `/admin/settings` the admin settings (English: sounds per
+  browser and the MCP connection), `/admin/worktime/*` the time tracking
+  (German, de-CH, Swiss spelling without "ß") and `/admin/users` the
+  accounts (English). The admin renders on the client only and needs a
+  session (see Authentication). Every app follows the mini app pattern (see
+  Apps).
 - One look for everything: the calm palette of the website, derived from the
   logo (beige, paper, warm charcoal, ink). Theme tokens in
   `src/styles/style.css`: `background`, `foreground`, `muted`, `faint`,
@@ -149,9 +151,11 @@ the overview, header, API and MCP pick it up from its entry.
   Apps don't import from each other; shared code moves to `admin` or `auth`
   or a neutral folder (`forms`, `ui`, `text`) first. Shared building blocks of
   the admin: `src/components/admin/ui/` (Button, Input, Field, Select,
-  Dialog, ...), the filter pattern of every page (`FilterBar`: period or
-  view on top, `FilterSearch` and bare `Select`s as joined cells below,
-  counts and reset on the right), `src/components/admin/settings/`
+  Dialog, ...), the filter pattern of every page (`FilterRow`: period or
+  view on top, `FilterSearch` and quiet `Select`s as joined cells in one
+  hairline frame below, reset on the right and, as `action`, the button
+  whose outcome the filters shape, e.g. the PDF report),
+  `src/components/admin/settings/`
   (sections and rows),
   toasts (`src/components/admin/toast/`, `useToast`), the router output
   types (`src/types/admin/Outputs.ts`).
@@ -182,12 +186,126 @@ the overview, header, API and MCP pick it up from its entry.
 - **Shared:** `/admin/account` is only the signed-in person's own account:
   profile, password (with the current one), passkeys and API keys. It never
   manages other people and holds nothing app-specific. An API key opens the
-  tools of every app, acting as its owner.
+  tools of every app, acting as its owner. `/admin/settings` holds the global
+  preferences of the admin: sounds per browser and the MCP connection;
+  nothing app-specific (app settings stay in the app, e.g. the rounding and
+  report sender in Worktime).
 - **Access:** for now every user opens every app; the Users app shows this per
   app. Per-app access, when it comes, belongs to the Users app: a table in
   the `users` schema (user id × app id), managed on its page, and one check
   used everywhere (the overview, the app routes, the app's procedures and
   its MCP tools), never a comparison spread over the code.
+
+## Admin interface
+
+Rules for every screen below `/admin` (all apps, account, settings, users).
+Check each change against them, and apply a change of a shared pattern to
+every page that uses it.
+
+### Text
+
+- Delete all text the user can act without. No sublabels under headings,
+  rows or options; secondary explanations go into an `InfoTip` (tooltip on
+  an info icon), never onto the page.
+- Words users understand, one term per concept everywhere. No codebase
+  details or jargon. Never show a raw server error: say in the app's
+  language what happened and how to recover.
+- Each fact once per page. One visible label per input; text below an
+  input only for a validation error.
+- Plain, literal copy: no slogans, cute headings or "X, not Y". Buttons name
+  the exact action ("Projekt anlegen", "Eintrag speichern"), pending labels
+  follow "Wird gespeichert …".
+- No eyebrow labels, zero-padded numbers ("01") or all caps. Never join
+  values with separator characters (`a · b`, `a | b`): lay them out as
+  separate elements with a gap.
+
+### Less UI
+
+- As minimal as reasonably possible. No KPI tiles, unnecessary counts,
+  timestamps or share bars the user can't act on.
+- Fewest borders possible, never nested. No coloured left borders, glows,
+  gradients, pulsing dots or decorative icons (no icons in tabs or
+  headings, never a sparkles icon).
+- Colour only for meaning (the project colours of Worktime, danger,
+  warning). A badge only for an exception the user must notice.
+- Hide a section that doesn't apply. An empty state with an action only
+  when the user can add the missing data.
+
+### Layout
+
+- Proximity: related items close together, larger gaps between groups.
+  Each control sits next to the thing it changes.
+- One dominant element per view, one filled primary button per view.
+- Main content above the fold on a 14-inch laptop (1440×900); check 390px
+  phones too. Phones keep the desktop structure, stacked, with 44px touch
+  targets and nothing that only appears on hover.
+- Use the page container of the frame; use the available width before
+  wrapping or truncating. Align exactly; sibling controls have the same
+  size.
+- No layout shift: reserve space for loading, hover and selected states,
+  never change font weight on selection.
+- Monospace only for literal machine text (code, URLs, keys). Times,
+  dates, figures and menu options use the body font with `tabular-nums`.
+
+### Kits
+
+Build screens from the shared kits; never a page-specific copy.
+
+- **Lists and tables:** rows the user clicks, expands or chooses sit in a
+  framed list or framed table (`src/components/admin/ui/list/`,
+  `src/components/admin/ui/table/`): one hairline frame, hairlines between
+  rows from edge to edge, row content inset, the hover surface fills one
+  row, the whole row is the target with a cue visible before hover
+  (chevron or a muted action label like «Bearbeiten»). Tables have a quiet
+  header row in the body font. Static lists keep open hairlines with flush
+  content and no hover. Below `md` a table becomes a framed list of
+  two-line rows. Cap long lists with «Mehr anzeigen».
+- **Dialogs:** every modal uses the dialog kit
+  (`src/components/admin/ui/dialog/`): a centred modal on wide screens, a
+  bottom sheet that follows the finger below 40rem; `AlertDialog` for
+  confirmations. Never nest modals and never use `window.confirm`: a
+  dialog asks for confirmation in its own content (a confirm step).
+- **Tooltips:** `Tooltip` for icon-only controls (never a `title`
+  attribute), `InfoTip` for secondary explanations. Both open on tap.
+- **Selects:** the `Select` kit (Base UI), body font, options grouped where
+  useful (projects by client).
+- **Periods:** everything shown per week, month or year uses the period kit
+  (`src/components/admin/period/`, `usePeriod`): the period as the title
+  flush left; back, «Heute» and forward as joined cells in one hairline
+  frame, and the view switch (`Segmented`, framed the same way) on the
+  right; all in the URL. Controls never float as loose ghost buttons. A page
+  can add the `all` view («Alles»): from the month of the first entry to the
+  end of the current month, from its entry bounds; no step controls.
+- **Figures:** numbers that change animate with NumberFlow
+  (`src/components/admin/figure/`); durations as `h:mm`.
+
+### Loading and data
+
+- All server data goes through TanStack Query. Query options come from
+  shared factories (`src/methods/worktime/queries/`), so every consumer of
+  the same data shares one cache entry. Never a `fetch` in a component.
+- Writes use `useMutation` in the app's mutation hooks
+  (`src/hooks/worktime/`): invalidate exactly the affected keys and await
+  it before closing a dialog, so the next view is already fresh. Optimistic
+  updates where the result is certain (the timer).
+- The loading bar under the admin header (`LoadingBar`) runs while
+  something the user waits for loads: the first load of a query key and
+  every mutation. Background refreshes and polling don't move it.
+- First load: one skeleton that matches the final layout (`Skeleton`),
+  never chained skeletons, never a flash of the empty state. A change of
+  period or filter keeps the previous view on screen (dimmed, not hidden)
+  until the new data is there, then swaps it at once: render labels, axes
+  and data from the same settled snapshot (`useSettled`), never new labels
+  over old data. Prefetch what is likely next (the neighbouring periods,
+  the page behind a hovered tab).
+- Tabs, periods, filters and search live in the URL. Search inputs keep
+  local state and write the URL debounced.
+- Sounds: ruido. `useBind()` in `AdminLayout` plays the cue in `data-ruido`
+  on buttons, selects and links on every admin page; form fields (`input`,
+  `textarea`) carry no `data-ruido` attribute, so focusing and typing in them
+  makes no sound. Outcomes (`success`, `warning`, `error`) are played by
+  toasts. Preferences are per browser (`/admin/settings`,
+  `useSoundSettings`).
 
 ## Users
 
@@ -217,10 +335,7 @@ the overview, header, API and MCP pick it up from its entry.
 - Entry: `src/constants/apps/WORKTIME.ts`, card cover `WorktimePreview`,
   header indicator `TimerChip`.
 - Frame: `AdminLayout` (admin header with breadcrumb and the app indicators,
-  query client, toasts) → `Shell` (tab bar, sounds, timer in the tab title).
-- Sounds: ruido. `useBind()` in `Shell` plays the cue in `data-ruido` on
-  buttons and inputs; outcomes (`success`, `warning`, `error`) are played by
-  toasts. Preferences are per browser (`useSoundSettings`).
+  query client, toasts) → `Shell` (tab bar, timer in the tab title).
 - `src/api/` holds the oRPC client (`client.ts`), the TanStack Query utils
   (`orpc.ts`) and the query client. It is the one folder outside the
   CODESTYLE kinds: module instances, not constants or methods.
@@ -259,8 +374,7 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
   entries and overlap checks without `userId`, act on `context.user`; the
   partial unique index allows one running timer per user. The client is
   `src/api/authClient.ts`; `src/routes/admin/route.tsx` redirects to
-  `/admin/login` without a session and the RPC client does the same on a
-  401. Auth tables are in `server/database/schema/` (user, session, account,
+  `/admin/login` without a session and the RPC client does the same on a 401. Auth tables are in `server/database/schema/` (user, session, account,
   verification, passkey, apikey, rate_limit, in `public`) and must match the
   Better Auth plugins and options (`rateLimit.storage: 'database'` keeps the
   rate limit in Postgres, shared by all function instances); regenerate a

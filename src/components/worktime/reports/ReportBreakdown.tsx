@@ -1,119 +1,203 @@
+import List from '@/components/admin/ui/list/List'
+import ListItem from '@/components/admin/ui/list/ListItem'
+import ListRow from '@/components/admin/ui/list/ListRow'
 import Section from '@/components/admin/ui/Section'
 import SectionHeader from '@/components/admin/ui/SectionHeader'
+import Table from '@/components/admin/ui/table/Table'
+import TableBody from '@/components/admin/ui/table/TableBody'
+import TableCell from '@/components/admin/ui/table/TableCell'
+import TableFooter from '@/components/admin/ui/table/TableFooter'
+import TableHead from '@/components/admin/ui/table/TableHead'
+import TableHeader from '@/components/admin/ui/table/TableHeader'
+import TableRow from '@/components/admin/ui/table/TableRow'
 import ProjectDot from '@/components/worktime/ui/ProjectDot'
-import PALETTE_CLASSES from '@/constants/worktime/PALETTE_CLASSES'
-import cn from '@/methods/ui/cn'
 import formatDuration from '@/methods/worktime/format/formatDuration'
 import formatHours from '@/methods/worktime/format/formatHours'
 import type Summary from '@/types/worktime/Summary'
 
 interface Props {
   summary: Summary
+  showClient: boolean
+  onProject: (projectId: string) => void
+  onClient: (clientId: string) => void
 }
 
-const head = 'border-b border-line py-2.5 font-normal'
-const cell = 'border-b border-line py-3'
-
-// The hours of the period as a table: one row per project, the share as a
-// thin bar, the total at the bottom, then the same per client.
-export default function ReportBreakdown({ summary }: Props) {
+// The hours of the selection per project and, with several clients, per
+// client: framed tables on wide screens, framed lists on phones. A project
+// row opens its entries in the same period; a client row narrows the
+// report to that client.
+export default function ReportBreakdown({
+  summary,
+  showClient,
+  onProject,
+  onClient
+}: Props) {
   return (
-    <Section>
-      <SectionHeader title="Nach Projekt" />
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-2xl table-fixed border-separate border-spacing-0 text-sm">
+    <div className="flex flex-col gap-10">
+      <Section>
+        <SectionHeader title="Nach Projekt" />
+        <Table
+          mobile={
+            <List>
+              {summary.projects.map((project) => (
+                <ListRow
+                  key={project.id}
+                  leading={<ProjectDot color={project.color} />}
+                  title={project.name}
+                  subtitle={showClient ? project.clientName : undefined}
+                  aside={
+                    <span className="flex flex-col items-end gap-0.5">
+                      <span className="text-foreground tabular-nums">
+                        {formatDuration(project.seconds)} h
+                      </span>
+                      <span className="text-meta tabular-nums">
+                        {formatHours(project.seconds)}
+                      </span>
+                    </span>
+                  }
+                  aria-label={`Einträge von ${project.name}`}
+                  onClick={() => onProject(project.id)}
+                />
+              ))}
+              <ListItem
+                title={<span className="font-medium">Total</span>}
+                aside={
+                  <span className="flex items-baseline gap-4 font-medium">
+                    <span className="text-foreground">
+                      {formatDuration(summary.seconds)} h
+                    </span>
+                    <span>{formatHours(summary.seconds)}</span>
+                  </span>
+                }
+              />
+            </List>
+          }
+        >
           <colgroup>
-            <col className="w-1/4" />
-            <col className="w-1/4" />
             <col />
-            <col className="w-16" />
+            {showClient && <col className="w-1/3" />}
+            <col className="w-28" />
             <col className="w-24" />
-            <col className="w-24" />
+            <col className="w-12 md:w-14" />
           </colgroup>
-          <thead>
-            <tr className="text-left font-mono text-meta text-faint">
-              <th className={cn(head, 'pl-2')}>Projekt</th>
-              <th className={head}>Kunde</th>
-              <th className={head}>Anteil</th>
-              <th className={cn(head, 'text-right')}>%</th>
-              <th className={cn(head, 'text-right')}>Dezimal</th>
-              <th className={cn(head, 'pr-2 text-right')}>Stunden</th>
-            </tr>
-          </thead>
-          <tbody>
+          <TableHeader cue>
+            <TableHead>Projekt</TableHead>
+            {showClient && <TableHead>Kunde</TableHead>}
+            <TableHead numeric>Stunden</TableHead>
+            <TableHead numeric>Dezimal</TableHead>
+          </TableHeader>
+          <TableBody>
             {summary.projects.map((project) => (
-              <tr
+              <TableRow
                 key={project.id}
-                className="transition-colors hover:bg-surface"
+                label={`Einträge von ${project.name}`}
+                onActivate={() => onProject(project.id)}
               >
-                <td className={cn(cell, 'pr-4 pl-2')}>
+                <TableCell>
                   <span className="flex min-w-0 items-center gap-2.5">
                     <ProjectDot color={project.color} />
                     <span className="truncate">{project.name}</span>
                   </span>
-                </td>
-                <td className={cn(cell, 'truncate pr-4 text-muted')}>
-                  {project.clientName}
-                </td>
-                <td className={cn(cell, 'pr-4')}>
-                  <span className="block h-1.5 bg-bar">
-                    <span
-                      className={cn(
-                        'block h-full w-share transition-all duration-700 ease-glide',
-                        PALETTE_CLASSES[project.color].bg
-                      )}
-                      style={{ '--share': `${project.share * 100}%` }}
-                    />
-                  </span>
-                </td>
-                <td className={cn(cell, 'text-right text-muted tabular-nums')}>
-                  {Math.round(project.share * 100)}%
-                </td>
-                <td className={cn(cell, 'text-right text-muted tabular-nums')}>
+                </TableCell>
+                {showClient && (
+                  <TableCell muted>
+                    <span className="block truncate">{project.clientName}</span>
+                  </TableCell>
+                )}
+                <TableCell numeric>{formatDuration(project.seconds)}</TableCell>
+                <TableCell numeric muted>
                   {formatHours(project.seconds)}
-                </td>
-                <td className={cn(cell, 'pr-2 text-right tabular-nums')}>
-                  {formatDuration(project.seconds)}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-          <tfoot>
-            <tr className="font-medium">
-              <td className="py-3 pl-2" colSpan={4}>
-                Total
-              </td>
-              <td className="py-3 text-right tabular-nums">
+          </TableBody>
+          <TableFooter>
+            <TableCell colSpan={showClient ? 2 : 1}>Total</TableCell>
+            <TableCell numeric>{formatDuration(summary.seconds)}</TableCell>
+            <TableCell numeric muted>
+              {formatHours(summary.seconds)}
+            </TableCell>
+          </TableFooter>
+        </Table>
+      </Section>
+      {showClient && (
+        <Section>
+          <SectionHeader title="Nach Kunde" />
+          <Table
+            mobile={
+              <List>
+                {summary.clients.map((client) => (
+                  <ListRow
+                    key={client.id}
+                    title={client.name}
+                    aside={
+                      <span className="flex flex-col items-end gap-0.5">
+                        <span className="text-foreground tabular-nums">
+                          {formatDuration(client.seconds)} h
+                        </span>
+                        <span className="text-meta tabular-nums">
+                          {formatHours(client.seconds)}
+                        </span>
+                      </span>
+                    }
+                    aria-label={`Nur ${client.name} anzeigen`}
+                    onClick={() => onClient(client.id)}
+                  />
+                ))}
+                <ListItem
+                  title={<span className="font-medium">Total</span>}
+                  aside={
+                    <span className="flex items-baseline gap-4 font-medium">
+                      <span className="text-foreground">
+                        {formatDuration(summary.seconds)} h
+                      </span>
+                      <span>{formatHours(summary.seconds)}</span>
+                    </span>
+                  }
+                />
+              </List>
+            }
+          >
+            <colgroup>
+              <col />
+              <col className="w-28" />
+              <col className="w-24" />
+              <col className="w-12 md:w-14" />
+            </colgroup>
+            <TableHeader cue>
+              <TableHead>Kunde</TableHead>
+              <TableHead numeric>Stunden</TableHead>
+              <TableHead numeric>Dezimal</TableHead>
+            </TableHeader>
+            <TableBody>
+              {summary.clients.map((client) => (
+                <TableRow
+                  key={client.id}
+                  label={`Nur ${client.name} anzeigen`}
+                  onActivate={() => onClient(client.id)}
+                >
+                  <TableCell>
+                    <span className="truncate">{client.name}</span>
+                  </TableCell>
+                  <TableCell numeric>
+                    {formatDuration(client.seconds)}
+                  </TableCell>
+                  <TableCell numeric muted>
+                    {formatHours(client.seconds)}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+            <TableFooter>
+              <TableCell>Total</TableCell>
+              <TableCell numeric>{formatDuration(summary.seconds)}</TableCell>
+              <TableCell numeric muted>
                 {formatHours(summary.seconds)}
-              </td>
-              <td className="py-3 pr-2 text-right tabular-nums">
-                {formatDuration(summary.seconds)}
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-      {summary.clients.length > 1 && (
-        <>
-          <h3 className="mt-10 mb-2 text-body font-medium">Nach Kunde</h3>
-          <ul className="border-t border-line text-sm">
-            {summary.clients.map((client) => (
-              <li
-                key={client.id}
-                className="flex items-center justify-between border-b border-line px-2 py-3 transition-colors hover:bg-surface"
-              >
-                <span className="truncate">{client.name}</span>
-                <span className="tabular-nums">
-                  <span className="mr-6 text-muted">
-                    {Math.round(client.share * 100)}%
-                  </span>
-                  {formatDuration(client.seconds)} h
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
+              </TableCell>
+            </TableFooter>
+          </Table>
+        </Section>
       )}
-    </Section>
+    </div>
   )
 }

@@ -1,37 +1,46 @@
+import { useRouterState } from '@tanstack/react-router'
 import { Square } from 'lucide-react'
+import ClockFigure from '@/components/admin/figure/ClockFigure'
+import Button from '@/components/admin/ui/Button'
+import Tooltip from '@/components/admin/ui/tooltip/Tooltip'
 import ProjectDot from '@/components/worktime/ui/ProjectDot'
 import useTimer from '@/hooks/worktime/useTimer'
-import formatClock from '@/methods/worktime/format/formatClock'
 
-// The running timer in the top bar, visible on every page.
+// The running timer in the top bar, visible on every page: quiet, without a
+// frame, so the header stays calm.
 export default function TimerChip() {
   const { running, elapsed, stop } = useTimer()
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname
+  })
 
-  if (!running) {
+  // On the dashboard the timer bar shows the running timer; one fact once.
+  if (
+    !running ||
+    pathname === '/admin/worktime' ||
+    pathname === '/admin/worktime/'
+  ) {
     return null
   }
 
   return (
-    <div className="flex animate-enter items-center gap-3 border border-line bg-surface py-1 pr-1 pl-4">
-      <span className="flex min-w-0 items-center gap-2 text-sm">
-        <ProjectDot color={running.project.color} pulse />
-        <span className="hidden max-w-40 truncate md:inline">
-          {running.project.name}
-        </span>
+    <div className="flex animate-enter items-center gap-2">
+      <span className="hidden min-w-0 items-center gap-1.5 text-sm md:flex">
+        <ProjectDot color={running.project.color} />
+        <span className="max-w-40 truncate">{running.project.name}</span>
       </span>
-      <span className="font-mono text-sm tabular-nums">
-        {formatClock(elapsed)}
-      </span>
-      <button
-        type="button"
-        aria-label="Timer stoppen"
-        data-ruido="tap"
-        disabled={stop.isPending}
-        onClick={() => stop.mutate(undefined)}
-        className="inline-flex size-9 cursor-pointer items-center justify-center bg-foreground text-background transition hover:opacity-90 [&_svg]:size-3.5"
-      >
-        <Square fill="currentColor" />
-      </button>
+      <ClockFigure seconds={elapsed} size="body" />
+      <Tooltip content="Timer stoppen">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Timer stoppen"
+          disabled={stop.isPending}
+          onClick={() => stop.mutate(undefined)}
+        >
+          <Square fill="currentColor" />
+        </Button>
+      </Tooltip>
     </div>
   )
 }

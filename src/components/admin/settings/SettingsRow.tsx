@@ -3,19 +3,14 @@ import cn from '@/methods/ui/cn'
 
 interface Props {
   label: string
-  description?: ReactNode
+  info?: ReactNode
   children: ReactNode
   stacked?: boolean
 }
 
-// One setting: label and description on the left, the control on the right.
-// Stacked rows put a wide control (a code block, a text area) below.
-export default function SettingsRow({
-  label,
-  description,
-  children,
-  stacked
-}: Props) {
+// One setting: label and optional InfoTip on the left, the control on the
+// right. Stacked rows put a wide control (a code block, a text area) below.
+export default function SettingsRow({ label, info, children, stacked }: Props) {
   return (
     <div
       className={cn(
@@ -25,11 +20,9 @@ export default function SettingsRow({
           : 'flex-col sm:flex-row sm:items-center sm:justify-between'
       )}
     >
-      <div className="min-w-0">
+      <div className="flex min-w-0 items-center gap-1 self-start sm:self-auto">
         <p className="text-sm">{label}</p>
-        {description && (
-          <p className="mt-1 text-sm text-pretty text-muted">{description}</p>
-        )}
+        {info}
       </div>
       <div className={cn('min-w-0', !stacked && 'shrink-0')}>{children}</div>
     </div>

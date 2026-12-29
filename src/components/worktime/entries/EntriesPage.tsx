@@ -1,201 +1,301 @@
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
-import orpc from '@/api/orpc'
+import { useEffect, useRef, useState } from 'react'
+import DurationFigure from '@/components/admin/figure/DurationFigure'
+import PeriodNavigation from '@/components/admin/period/PeriodNavigation'
 import Button from '@/components/admin/ui/Button'
 import Empty from '@/components/admin/ui/Empty'
-import FilterBar from '@/components/admin/ui/FilterBar'
+import FilterRow from '@/components/admin/ui/FilterRow'
 import FilterSearch from '@/components/admin/ui/FilterSearch'
+import ListHeading from '@/components/admin/ui/list/ListHeading'
+import ListMore from '@/components/admin/ui/list/ListMore'
+import ListSkeleton from '@/components/admin/ui/ListSkeleton'
 import PageHeader from '@/components/admin/ui/PageHeader'
-import Segmented from '@/components/admin/ui/Segmented'
-import Select from '@/components/admin/ui/Select'
+import Select from '@/components/admin/ui/select/Select'
+import Skeleton from '@/components/admin/ui/Skeleton'
+import TableSkeleton from '@/components/admin/ui/TableSkeleton'
 import ProjectSelect from '@/components/worktime/projects/ProjectSelect'
-import PeriodNav from '@/components/worktime/ui/PeriodNav'
+import usePeriod from '@/hooks/admin/usePeriod'
+import useSettled from '@/hooks/admin/useSettled'
 import useNow from '@/hooks/worktime/useNow'
+import usePeriodPrefetch from '@/hooks/worktime/usePeriodPrefetch'
 import useUsers from '@/hooks/worktime/useUsers'
+import cn from '@/methods/ui/cn'
 import findOverlapping from '@/methods/worktime/entries/findOverlapping'
 import formatDate from '@/methods/worktime/format/formatDate'
-import formatDuration from '@/methods/worktime/format/formatDuration'
-import formatRange from '@/methods/worktime/time/formatRange'
-import getRange from '@/methods/worktime/time/getRange'
+import boundsQuery from '@/methods/worktime/queries/boundsQuery'
+import entriesQuery from '@/methods/worktime/queries/entriesQuery'
+import getBoundsInput from '@/methods/worktime/queries/getBoundsInput'
+import getEntriesInput from '@/methods/worktime/queries/getEntriesInput'
+import type PeriodView from '@/types/admin/PeriodView'
+import type EntryItem from '@/types/worktime/EntryItem'
 import EntryDialog from './EntryDialog'
 import EntryTable from './EntryTable'
 
 const route = getRouteApi('/admin/worktime/entries')
+const VIEWS: PeriodView[] = ['week', 'month', 'year', 'all', 'custom']
+
+// How many day groups a long period shows at first and adds per «Mehr
+// anzeigen».
+const CAP = 7
 
 export default function EntriesPage() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
-  const [creating, setCreating] = useState(false)
-  const kind = search.kind ?? 'week'
-  const offset = search.offset ?? 0
-  const searching = Boolean(search.search?.trim())
-  const now = useNow(false)
-  const range = getRange(kind, now, offset)
   const { users, several } = useUsers()
-  const filters = {
-    projectIds: search.projectId ? [search.projectId] : undefined,
-    userIds: search.userId ? [search.userId] : undefined
-  }
-  const active = [searching, search.projectId, search.userId].filter(
-    Boolean
-  ).length
-  const entries = useQuery(
-    orpc.worktime.entries.list.queryOptions({
-      input: searching
-        ? { search: search.search, ...filters, limit: 300 }
-        : { from: range.from, to: range.to, ...filters },
-      placeholderData: (previous) => previous
-    })
-  )
-  const days = Map.groupBy(entries.data ?? [], (entry) =>
-    formatDate(entry.startedAt, 'yyyy-MM-dd')
-  )
-  const overlapping = findOverlapping(entries.data ?? [])
-  const total = (entries.data ?? []).reduce(
-    (sum, entry) => sum + entry.seconds,
-    0
-  )
+  const bounds = useQuery(boundsQuery(getBoundsInput(search)))
+  const boundsReady = bounds.data !== undefined && !bounds.isPlaceholderData
+  const period = usePeriod({
+    views: VIEWS,
+    defaultView: 'week',
+    bounds: bounds.data
+  })
+  const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<EntryItem>()
+  const [more, setMore] = useState<{ signature: string; limit: number }>()
+  const [text, setText] = useState(search.search ?? '')
+  const written = useRef(search.search ?? '')
+  const input = getEntriesInput(search, bounds.data)
+  const waitBounds = period.view === 'all' && !boundsReady
+  const entries = useQuery({ ...entriesQuery(input), enabled: !waitBounds })
+  const settled = useSettled(entries, input)
+  const data = settled.data ?? []
+  const hasRunning = data.some((entry) => !entry.endedAt)
+  const now = useNow(hasRunning)
 
-  const setSearch = (patch: Partial<typeof search>) => {
+  useEffect(() => {
+    const current = search.search ?? ''
+
+    if (current !== written.current) {
+      written.current = current
+      setText(current)
+    }
+  }, [search.search])
+
+  useEffect(() => {
+    const value = text.trim()
+
+    if (value === (search.search ?? '')) {
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      written.current = value
+      void navigate({
+        search: (current) => ({ ...current, search: value || undefined }),
+        replace: true
+      })
+    }, 250)
+
+    return () => window.clearTimeout(timer)
+  }, [text, search.search, navigate])
+
+  const update = (patch: Partial<typeof search>) => {
     void navigate({ search: (current) => ({ ...current, ...patch }) })
   }
 
+  const resetFilters = () => {
+    written.current = ''
+    setText('')
+    update({
+      search: undefined,
+      projectId: undefined,
+      clientId: undefined,
+      userId: undefined
+    })
+  }
+
+  usePeriodPrefetch({
+    enabled:
+      Boolean(settled.data) &&
+      !settled.stale &&
+      period.view !== 'custom' &&
+      period.view !== 'all',
+    offset: period.offset,
+    signature: `${period.view}:${search.projectId ?? ''}:${search.clientId ?? ''}:${search.userId ?? ''}:${search.search ?? ''}`,
+    prefetch: (queryClient, nextOffset) => {
+      void queryClient.prefetchQuery(
+        entriesQuery(
+          getEntriesInput({ ...search, offset: nextOffset }, bounds.data),
+          { background: true }
+        )
+      )
+    }
+  })
+
+  const active = Boolean(
+    search.search?.trim() ||
+    search.projectId ||
+    search.clientId ||
+    search.userId
+  )
+  const userItems = [
+    { value: '__all__', label: 'Alle Personen' },
+    ...users.map((user) => ({ value: user.id, label: user.name }))
+  ]
+  const secondsOf = (entry: EntryItem) =>
+    entry.endedAt
+      ? entry.seconds
+      : Math.max(0, Math.floor((now - entry.startedAt.getTime()) / 1000))
+  const total = data.reduce((sum, entry) => sum + secondsOf(entry), 0)
+  const clients = new Set(data.map((entry) => entry.client.id))
+  const showClients = clients.size > 1
+  const days = [
+    ...Map.groupBy(data, (entry) => formatDate(entry.startedAt, 'yyyy-MM-dd'))
+  ]
+  const overlapping = findOverlapping(data)
+  const signature = `${period.view}:${period.offset}:${period.range.fromDay}:${period.range.toDay}:${search.search ?? ''}:${search.projectId ?? ''}:${search.clientId ?? ''}:${search.userId ?? ''}`
+  const limit = more?.signature === signature ? more.limit : CAP
+  const visible = days.slice(0, limit)
+  const allShown = limit >= days.length
+  const isEmpty = !settled.pending && data.length === 0
+
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Einträge"
-        description={`${formatDuration(total)} h in ${entries.data?.length ?? 0} Einträgen${overlapping.size > 0 ? ` · ${overlapping.size} überschneiden sich` : ''}`}
-      >
+    <div className="flex flex-col gap-8">
+      <PageHeader title="Einträge">
         <Button variant="primary" onClick={() => setCreating(true)}>
-          <Plus /> Nachtragen
+          <Plus /> Zeit nachtragen
         </Button>
       </PageHeader>
 
-      <FilterBar
-        aside={
-          active > 0 && (
-            <>
-              <span className="font-mono text-meta text-faint">
-                {active} Filter aktiv
-              </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() =>
-                  setSearch({
-                    search: undefined,
-                    projectId: undefined,
-                    userId: undefined
-                  })
-                }
-              >
-                Zurücksetzen
-              </Button>
-            </>
-          )
-        }
-        fields={
-          <>
-            <FilterSearch
-              label="Suchen"
-              value={search.search ?? ''}
-              onChange={(event) =>
-                setSearch({ search: event.target.value || undefined })
-              }
-              placeholder="Suchen in allen Einträgen"
-            />
-            <ProjectSelect
-              size="lg"
-              bare
-              includeArchived
-              clearable
-              value={search.projectId ?? ''}
-              onChange={(projectId) =>
-                setSearch({ projectId: projectId || undefined })
-              }
-              placeholder="Alle Projekte"
-            />
-            {several && (
-              <Select
-                size="lg"
-                bare
-                value={search.userId ?? ''}
-                onChange={(event) =>
-                  setSearch({ userId: event.target.value || undefined })
-                }
-                aria-label="Person"
-              >
-                <option value="">Alle Personen</option>
-                {users.map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.name}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </>
-        }
-      >
-        {searching ? (
-          <p className="flex h-11 items-center bg-background px-4 text-sm text-muted">
-            Suche in allen Einträgen, ohne Zeitraum
-          </p>
-        ) : (
-          <>
-            <Segmented
-              bare
-              label="Zeitraum"
-              value={kind}
-              onChange={(value) => setSearch({ kind: value, offset: 0 })}
-              options={[
-                { value: 'week', label: 'Woche' },
-                { value: 'month', label: 'Monat' }
-              ]}
-            />
-            <PeriodNav
-              label={formatRange(kind, range.from, range.to)}
-              onPrevious={() => setSearch({ offset: offset - 1 })}
-              onNext={() => setSearch({ offset: offset + 1 })}
-              onToday={
-                offset === 0 ? undefined : () => setSearch({ offset: 0 })
+      <div className="flex flex-col gap-4">
+        <PeriodNavigation period={period} />
+        <FilterRow onReset={active && !isEmpty ? resetFilters : undefined}>
+          <FilterSearch
+            label="Einträge durchsuchen"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder="In diesem Zeitraum suchen"
+            className="w-full sm:w-64"
+          />
+          <ProjectSelect
+            variant="quiet"
+            includeArchived
+            clearable
+            placeholder="Alle Projekte"
+            value={search.projectId ?? ''}
+            onChange={(projectId) =>
+              update({ projectId: projectId || undefined })
+            }
+            className="w-full sm:w-auto sm:min-w-40"
+          />
+          {several && (
+            <Select
+              variant="quiet"
+              aria-label="Person"
+              className="w-full sm:w-auto sm:min-w-40"
+              value={search.userId ?? '__all__'}
+              items={userItems}
+              onValueChange={(userId) =>
+                update({
+                  userId: userId === '__all__' ? undefined : userId
+                })
               }
             />
-          </>
-        )}
-      </FilterBar>
+          )}
+        </FilterRow>
+      </div>
 
-      {entries.data?.length === 0 ? (
+      {settled.pending ? (
+        <div className="flex flex-col gap-8">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-4 w-12" />
+            <Skeleton className="h-5 w-16" />
+          </div>
+          <div>
+            <div className="mb-3 flex items-center justify-between">
+              <Skeleton className="h-5 w-56" />
+              <Skeleton className="h-5 w-14" />
+            </div>
+            <TableSkeleton
+              rows={4}
+              columns={several ? 5 : 4}
+              cue
+              className="max-md:hidden"
+            />
+            <ListSkeleton rows={4} className="md:hidden" />
+          </div>
+        </div>
+      ) : data.length === 0 ? (
         <Empty
           title={
-            searching
+            active
               ? 'Keine Einträge gefunden.'
               : 'In diesem Zeitraum ist nichts erfasst.'
           }
-        />
+          role={active ? 'status' : undefined}
+        >
+          {active ? (
+            <Button variant="secondary" onClick={resetFilters}>
+              Filter zurücksetzen
+            </Button>
+          ) : (
+            <Button variant="secondary" onClick={() => setCreating(true)}>
+              <Plus /> Zeit nachtragen
+            </Button>
+          )}
+        </Empty>
       ) : (
-        <div className="flex flex-col gap-10">
-          {[...days].map(([day, items]) => (
-            <section key={day} className="animate-enter">
-              <header className="flex items-baseline justify-between border-b border-line px-2 pb-3">
-                <h2 className="text-body font-medium">
-                  {formatDate(items[0]!.startedAt, 'EEEE, d. MMMM yyyy')}
-                </h2>
-                <span className="text-sm text-muted tabular-nums">
-                  {formatDuration(
-                    items.reduce((sum, entry) => sum + entry.seconds, 0)
-                  )}{' '}
-                  h
-                </span>
-              </header>
-              <EntryTable entries={items} overlapping={overlapping} compact />
-            </section>
-          ))}
+        <div
+          className={cn(
+            'flex flex-col gap-8 transition-opacity duration-200',
+            settled.stale && 'opacity-60'
+          )}
+        >
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-sm text-muted">Total</span>
+            <DurationFigure seconds={total} size="lead" />
+          </div>
+          <div className="flex flex-col gap-8">
+            {visible.map(([day, items], index) => (
+              <section
+                key={day}
+                className="animate-enter motion-reduce:animate-none"
+              >
+                <ListHeading
+                  title={formatDate(items[0]!.startedAt, 'EEEE, d. MMMM yyyy')}
+                  aside={
+                    <DurationFigure
+                      seconds={items.reduce(
+                        (sum, entry) => sum + secondsOf(entry),
+                        0
+                      )}
+                    />
+                  }
+                />
+                <EntryTable
+                  entries={items}
+                  overlapping={overlapping}
+                  showClients={showClients}
+                  onEdit={setEditing}
+                  now={now}
+                  compact={index > 0}
+                />
+              </section>
+            ))}
+          </div>
+          {days.length > CAP && (
+            <ul>
+              <ListMore
+                expanded={allShown}
+                onToggle={() =>
+                  setMore(
+                    allShown ? undefined : { signature, limit: limit + CAP }
+                  )
+                }
+              />
+            </ul>
+          )}
         </div>
       )}
 
       <EntryDialog open={creating} onClose={() => setCreating(false)} />
+      <EntryDialog
+        open={Boolean(editing)}
+        entry={editing}
+        onClose={() => setEditing(undefined)}
+      />
     </div>
   )
 }

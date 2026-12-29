@@ -1,37 +1,32 @@
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
-import orpc from '@/api/orpc'
-import Button from '@/components/admin/ui/Button'
-import FilterBar from '@/components/admin/ui/FilterBar'
-import Input from '@/components/admin/ui/Input'
-import Segmented from '@/components/admin/ui/Segmented'
-import Select from '@/components/admin/ui/Select'
-import PeriodNav from '@/components/worktime/ui/PeriodNav'
+import type { ReactNode } from 'react'
+import FilterRow from '@/components/admin/ui/FilterRow'
+import Select from '@/components/admin/ui/select/Select'
+import SelectGroup from '@/components/admin/ui/select/SelectGroup'
+import SelectGroupLabel from '@/components/admin/ui/select/SelectGroupLabel'
+import SelectItem from '@/components/admin/ui/select/SelectItem'
 import useUsers from '@/hooks/worktime/useUsers'
-import formatDate from '@/methods/worktime/format/formatDate'
-import formatRange from '@/methods/worktime/time/formatRange'
-import type getReportRange from '@/methods/worktime/time/getReportRange'
-
-interface Props {
-  range: ReturnType<typeof getReportRange>
-}
+import type SelectOption from '@/interfaces/admin/SelectOption'
+import clientsQuery from '@/methods/worktime/queries/clientsQuery'
+import projectsQuery from '@/methods/worktime/queries/projectsQuery'
 
 const route = getRouteApi('/admin/worktime/reports')
 
-export default function ReportFilters({ range }: Props) {
+interface Props {
+  showReset?: boolean
+  // The PDF report button, at the end of the row.
+  action?: ReactNode
+}
+
+// The quiet filter row of the report: client, project (of the chosen
+// client) and, with several accounts, person. All of it lives in the URL.
+export default function ReportFilters({ showReset = true, action }: Props) {
   const search = route.useSearch()
   const navigate = route.useNavigate()
-  const kind = search.kind ?? 'month'
-  const offset = search.offset ?? 0
-  const clients = useQuery(
-    orpc.worktime.clients.list.queryOptions({
-      input: { includeArchived: true }
-    })
-  )
+  const clients = useQuery(clientsQuery({ includeArchived: true }))
   const projects = useQuery(
-    orpc.worktime.projects.list.queryOptions({
-      input: { includeArchived: true, clientId: search.clientId }
-    })
+    projectsQuery({ includeArchived: true, clientId: search.clientId })
   )
   const { users, several } = useUsers()
 
@@ -39,153 +34,96 @@ export default function ReportFilters({ range }: Props) {
     void navigate({ search: (current) => ({ ...current, ...patch }) })
   }
 
-  const active = [
-    search.clientId,
-    search.projectIds?.length,
-    search.userId
-  ].filter(Boolean).length
+  const active = Boolean(search.clientId || search.projectId || search.userId)
+
+  const clientItems: SelectOption[] = [
+    { value: 'all', label: 'Alle Kunden' },
+    ...(clients.data ?? []).map((client) => ({
+      value: client.id,
+      label: client.name
+    }))
+  ]
+
+  const projectLabel = (project: { name: string; archivedAt: Date | null }) =>
+    project.archivedAt ? `${project.name} (archiviert)` : project.name
+  const projectItems: SelectOption[] = [
+    { value: 'all', label: 'Alle Projekte' },
+    ...(projects.data ?? []).map((project) => ({
+      value: project.id,
+      label: projectLabel(project)
+    }))
+  ]
+  const byClient = Map.groupBy(
+    projects.data ?? [],
+    (project) => project.client.name
+  )
+
+  const userItems: SelectOption[] = [
+    { value: 'all', label: 'Alle Personen' },
+    ...users.map((user) => ({ value: user.id, label: user.name }))
+  ]
 
   return (
-    <FilterBar
-      aside={
-        active > 0 && (
-          <>
-            <span className="font-mono text-meta text-faint">
-              {active} Filter aktiv
-            </span>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() =>
-                setSearch({
-                  clientId: undefined,
-                  projectIds: undefined,
-                  userId: undefined
-                })
-              }
-            >
-              Zurücksetzen
-            </Button>
-          </>
-        )
-      }
-      fields={
-        <>
-          <Select
-            size="lg"
-            bare
-            value={search.clientId ?? ''}
-            onChange={(event) =>
+    <FilterRow
+      action={action}
+      onReset={
+        active && showReset
+          ? () =>
               setSearch({
-                clientId: event.target.value || undefined,
-                projectIds: undefined
+                clientId: undefined,
+                projectId: undefined,
+                userId: undefined
               })
-            }
-            aria-label="Kunde"
-          >
-            <option value="">Alle Kunden</option>
-            {clients.data?.map((client) => (
-              <option key={client.id} value={client.id}>
-                {client.name}
-              </option>
-            ))}
-          </Select>
-          <Select
-            size="lg"
-            bare
-            value={search.projectIds?.[0] ?? ''}
-            onChange={(event) =>
-              setSearch({
-                projectIds: event.target.value
-                  ? [event.target.value]
-                  : undefined
-              })
-            }
-            aria-label="Projekt"
-          >
-            <option value="">Alle Projekte</option>
-            {projects.data?.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-                {search.clientId ? '' : ` · ${project.client.name}`}
-              </option>
-            ))}
-          </Select>
-          {several && (
-            <Select
-              size="lg"
-              bare
-              value={search.userId ?? ''}
-              onChange={(event) =>
-                setSearch({ userId: event.target.value || undefined })
-              }
-              aria-label="Person"
-            >
-              <option value="">Alle Personen</option>
-              {users.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </>
+          : undefined
       }
     >
-      <Segmented
-        bare
-        label="Zeitraum"
-        value={kind}
-        onChange={(value) =>
+      <Select
+        variant="quiet"
+        aria-label="Kunde"
+        className="min-w-40"
+        value={search.clientId ?? 'all'}
+        items={clientItems}
+        onValueChange={(value) =>
           setSearch({
-            kind: value,
-            offset: 0,
-            from:
-              value === 'custom'
-                ? formatDate(range.from, 'yyyy-MM-dd')
-                : undefined,
-            to:
-              value === 'custom'
-                ? formatDate(range.to.getTime() - 1, 'yyyy-MM-dd')
-                : undefined
+            clientId: value === 'all' ? undefined : value,
+            projectId: undefined
           })
         }
-        options={[
-          { value: 'week', label: 'Woche' },
-          { value: 'month', label: 'Monat' },
-          { value: 'year', label: 'Jahr' },
-          { value: 'custom', label: 'Frei' }
-        ]}
       />
-      {kind === 'custom' ? (
-        <div className="flex gap-px">
-          <Input
-            type="date"
-            value={search.from ?? ''}
-            onChange={(event) => setSearch({ from: event.target.value })}
-            aria-label="Von"
-            size="lg"
-            bare
-            className="w-44"
-          />
-          <Input
-            type="date"
-            value={search.to ?? ''}
-            onChange={(event) => setSearch({ to: event.target.value })}
-            aria-label="Bis"
-            size="lg"
-            bare
-            className="w-44"
-          />
-        </div>
-      ) : (
-        <PeriodNav
-          label={formatRange(kind, range.from, range.to)}
-          onPrevious={() => setSearch({ offset: offset - 1 })}
-          onNext={() => setSearch({ offset: offset + 1 })}
-          onToday={offset === 0 ? undefined : () => setSearch({ offset: 0 })}
+      <Select
+        variant="quiet"
+        aria-label="Projekt"
+        className="min-w-40"
+        value={search.projectId ?? 'all'}
+        items={projectItems}
+        onValueChange={(value) =>
+          setSearch({ projectId: value === 'all' ? undefined : value })
+        }
+      >
+        <SelectItem value="all">Alle Projekte</SelectItem>
+        {[...byClient].map(([client, items]) => (
+          <SelectGroup key={client}>
+            <SelectGroupLabel>{client}</SelectGroupLabel>
+            {items.map((project) => (
+              <SelectItem key={project.id} value={project.id}>
+                {projectLabel(project)}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        ))}
+      </Select>
+      {several && (
+        <Select
+          variant="quiet"
+          aria-label="Person"
+          className="min-w-40"
+          value={search.userId ?? 'all'}
+          items={userItems}
+          onValueChange={(value) =>
+            setSearch({ userId: value === 'all' ? undefined : value })
+          }
         />
       )}
-    </FilterBar>
+    </FilterRow>
   )
 }

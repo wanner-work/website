@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import orpc from '@/api/orpc'
+import DurationFigure from '@/components/admin/figure/DurationFigure'
 import ProjectDot from '@/components/worktime/ui/ProjectDot'
 import useSessionUser from '@/hooks/auth/useSessionUser'
 import useNow from '@/hooks/worktime/useNow'
 import useTimer from '@/hooks/worktime/useTimer'
 import formatClock from '@/methods/worktime/format/formatClock'
-import formatDuration from '@/methods/worktime/format/formatDuration'
-import getRange from '@/methods/worktime/time/getRange'
+import getWeekInput from '@/methods/worktime/queries/getWeekInput'
+import summaryQuery from '@/methods/worktime/queries/summaryQuery'
 
 // The cover of Worktime on the apps page: your hours of this week as a figure,
 // the projects behind them and the running timer, live.
@@ -14,18 +14,12 @@ export default function WorktimePreview() {
   const { running, elapsed } = useTimer()
   const user = useSessionUser()
   const now = useNow(Boolean(running), 30_000)
-  const week = getRange('week', now)
-  const summary = useQuery(
-    orpc.worktime.reports.summary.queryOptions({
-      input: {
-        from: week.from,
-        to: week.to,
-        userIds: user ? [user.id] : undefined
-      },
-      enabled: Boolean(user),
+  const summary = useQuery({
+    ...summaryQuery(getWeekInput(user ? [user.id] : undefined, now), {
       refetchInterval: running ? 60_000 : false
-    })
-  )
+    }),
+    enabled: Boolean(user)
+  })
   const projects = summary.data?.projects.slice(0, 4) ?? []
 
   return (
@@ -38,10 +32,12 @@ export default function WorktimePreview() {
           {running ? `Running ${formatClock(elapsed)}` : 'Idle'}
         </span>
       </div>
-      <p className="font-sans text-display font-medium tabular-nums md:text-title">
-        {formatDuration(summary.data?.seconds ?? 0)}
-        <span className="ml-2 text-lead text-muted">h</span>
-      </p>
+      <span className="font-sans font-medium">
+        <DurationFigure
+          seconds={summary.data?.seconds ?? 0}
+          size="responsive"
+        />
+      </span>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-muted">
         {projects.length > 0 ? (
           projects.map((project) => (

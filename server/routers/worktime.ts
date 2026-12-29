@@ -2,6 +2,7 @@ import createClient from '../procedures/worktime/clients/create'
 import listClients from '../procedures/worktime/clients/list'
 import removeClient from '../procedures/worktime/clients/remove'
 import updateClient from '../procedures/worktime/clients/update'
+import findEntryBounds from '../procedures/worktime/entries/bounds'
 import createEntry from '../procedures/worktime/entries/create'
 import listEntries from '../procedures/worktime/entries/list'
 import findOverlaps from '../procedures/worktime/entries/overlaps'
@@ -38,6 +39,7 @@ const worktime = {
   },
   entries: {
     list: listEntries,
+    bounds: findEntryBounds,
     create: createEntry,
     update: updateEntry,
     remove: removeEntry,

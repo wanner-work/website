@@ -1,4 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import authClient from '@/api/authClient'
 import queryClient from '@/api/queryClient'
 import SettingsRow from '@/components/admin/settings/SettingsRow'
@@ -8,21 +9,21 @@ import Button from '@/components/admin/ui/Button'
 export default function ProfileSettings() {
   const session = authClient.useSession()
   const navigate = useNavigate()
+  const [signingOut, setSigningOut] = useState(false)
   const user = session.data?.user
+
+  const signOut = async () => {
+    setSigningOut(true)
+    await authClient.signOut()
+    queryClient.clear()
+    await navigate({ to: '/admin/login' })
+  }
 
   return (
     <SettingsSection
       title="Profile"
-      description="The account you are signed in with."
       action={
-        <Button
-          size="sm"
-          onClick={async () => {
-            await authClient.signOut()
-            queryClient.clear()
-            await navigate({ to: '/admin/login' })
-          }}
-        >
+        <Button size="sm" pending={signingOut} onClick={() => void signOut()}>
           Sign out
         </Button>
       }
@@ -31,7 +32,7 @@ export default function ProfileSettings() {
         <span className="text-sm text-muted">{user?.name}</span>
       </SettingsRow>
       <SettingsRow label="Username">
-        <span className="font-mono text-meta text-muted">
+        <span className="text-sm text-muted">
           {user?.displayUsername ?? user?.username}
         </span>
       </SettingsRow>

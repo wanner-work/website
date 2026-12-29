@@ -6,7 +6,7 @@ interface Props {
 
 export default function AuthError({ children }: Props) {
   return (
-    <p role="alert" className="border-l border-danger pl-3 text-sm text-danger">
+    <p role="alert" className="text-sm text-danger">
       {children}
     </p>
   )

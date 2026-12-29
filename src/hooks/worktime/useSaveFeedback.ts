@@ -1,17 +1,13 @@
-import { useQueryClient } from '@tanstack/react-query'
 import formatDate from '@/methods/worktime/format/formatDate'
 import type Saved from '@/types/worktime/Saved'
 import useToast from '../admin/useToast'
 
-// Refreshes all data after a write and reports the result: split entries,
-// time lost to rounding and overlaps with other entries.
+// Reports the result of a write that stores time: split entries, time lost
+// to rounding and overlaps with other entries.
 export default function useSaveFeedback() {
   const { notify } = useToast()
-  const queryClient = useQueryClient()
 
-  return async (saved: Saved | null, title: string) => {
-    await queryClient.invalidateQueries()
-
+  return (saved: Saved | null, title: string) => {
     if (!saved) {
       return
     }
@@ -29,13 +25,17 @@ export default function useSaveFeedback() {
     if (saved.overlaps.length > 0) {
       notify({
         tone: 'warning',
-        title: `${title} – überschneidet sich`,
+        title: `${title}: überschneidet sich`,
         description: saved.overlaps
-          .map(
-            (entry) =>
-              `${entry.project.name} ${formatDate(entry.startedAt, 'd.M. HH:mm')}–${entry.endedAt ? formatDate(entry.endedAt, 'HH:mm') : 'läuft'}`
-          )
-          .join(', ')
+          .map((entry) => {
+            const start = formatDate(entry.startedAt, 'd.M. HH:mm')
+            const end = entry.endedAt
+              ? formatDate(entry.endedAt, 'HH:mm')
+              : 'läuft'
+
+            return `${entry.project.name}, ${start} bis ${end}`
+          })
+          .join('; ')
       })
 
       return

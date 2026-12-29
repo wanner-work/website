@@ -10,9 +10,15 @@ interface Props {
   entries: Entry[]
   // A column with the person, when the report covers more than one.
   showPerson?: boolean
+  // Shows the section title and column headings on the first entries page.
+  first?: boolean
 }
 
-export default function ReportEntries({ entries, showPerson }: Props) {
+export default function ReportEntries({
+  entries,
+  showPerson,
+  first = true
+}: Props) {
   const days = Map.groupBy(entries, (entry) =>
     formatDate(entry.startedAt, 'yyyy-MM-dd')
   )
@@ -28,22 +34,28 @@ export default function ReportEntries({ entries, showPerson }: Props) {
   }
 
   return (
-    <View style={REPORT.section}>
-      <Text style={REPORT.sectionTitle}>Einträge</Text>
-      <View style={REPORT.head}>
-        <Text
-          style={showPerson ? REPORT.columnProjectNarrow : REPORT.columnProject}
-        >
-          Projekt
-        </Text>
-        <Text style={REPORT.columnDescription}>Beschreibung</Text>
-        {showPerson && <Text style={REPORT.columnPerson}>Person</Text>}
-        <Text style={REPORT.columnTime}>Zeit</Text>
-        <Text style={REPORT.columnHours}>Dauer</Text>
-      </View>
+    <View style={first ? REPORT.section : undefined}>
+      {first && (
+        <>
+          <Text style={REPORT.sectionTitle}>Einträge</Text>
+          <View style={REPORT.head}>
+            <Text
+              style={
+                showPerson ? REPORT.columnProjectNarrow : REPORT.columnProject
+              }
+            >
+              Projekt
+            </Text>
+            <Text style={REPORT.columnDescription}>Beschreibung</Text>
+            {showPerson && <Text style={REPORT.columnPerson}>Person</Text>}
+            <Text style={REPORT.columnTime}>Zeit</Text>
+            <Text style={REPORT.columnHours}>Dauer</Text>
+          </View>
+        </>
+      )}
       {[...days.values()].map((day) => (
-        <View key={day[0]!.id}>
-          <View style={REPORT.day} wrap={false} minPresenceAhead={24}>
+        <View key={day[0]!.id} wrap={false}>
+          <View style={REPORT.day}>
             <Text>{formatDate(day[0]!.startedAt, 'EEEE, d. MMMM yyyy')}</Text>
             <Text>
               {formatDuration(

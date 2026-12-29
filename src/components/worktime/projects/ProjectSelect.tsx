@@ -1,59 +1,84 @@
 import { useQuery } from '@tanstack/react-query'
-import orpc from '@/api/orpc'
-import Select from '@/components/admin/ui/Select'
+import Select from '@/components/admin/ui/select/Select'
+import SelectGroup from '@/components/admin/ui/select/SelectGroup'
+import SelectGroupLabel from '@/components/admin/ui/select/SelectGroupLabel'
+import SelectItem from '@/components/admin/ui/select/SelectItem'
+import ProjectDot from '@/components/worktime/ui/ProjectDot'
+import type SelectOption from '@/interfaces/admin/SelectOption'
+import type SelectOptionGroup from '@/interfaces/admin/SelectOptionGroup'
+import projectsQuery from '@/methods/worktime/queries/projectsQuery'
+import type ProjectItem from '@/types/worktime/ProjectItem'
 
 interface Props {
   value: string
   onChange: (projectId: string) => void
-  size?: 'sm' | 'md' | 'lg'
   includeArchived?: boolean
   placeholder?: string
   // The placeholder can be chosen again, e.g. «Alle Projekte» in a filter.
   clearable?: boolean
-  bare?: boolean
+  variant?: 'field' | 'quiet'
+  size?: 'sm' | 'md' | 'lg'
+  'aria-label'?: string
   className?: string
 }
 
-// Projects grouped by client.
+// Projects grouped by client, each with its colour dot. A rebuild on the
+// Select kit so the trigger and popup match every other select in the admin.
 export default function ProjectSelect({
   value,
   onChange,
-  size,
   includeArchived,
   placeholder = 'Projekt wählen',
   clearable,
-  bare,
+  variant = 'field',
+  size = 'md',
+  'aria-label': ariaLabel = 'Projekt',
   className
 }: Props) {
   const projects = useQuery(
-    orpc.worktime.projects.list.queryOptions({ input: { includeArchived } })
+    projectsQuery({ includeArchived: includeArchived || undefined })
   )
-  const clients = Map.groupBy(
+  const groups = Map.groupBy(
     projects.data ?? [],
-    (project) => project.client.name
+    (project) => project.client.id
   )
+  const label = (project: ProjectItem) =>
+    project.archivedAt ? `${project.name} (archiviert)` : project.name
+  const items: (SelectOption | SelectOptionGroup)[] = [
+    { value: '', label: placeholder },
+    ...[...groups].map(([, list]) => ({
+      label: list[0]!.client.name,
+      items: list.map((project) => ({
+        value: project.id,
+        label: label(project)
+      }))
+    }))
+  ]
 
   return (
     <Select
-      size={size}
-      bare={bare}
       value={value}
-      onChange={(event) => onChange(event.target.value)}
+      onValueChange={onChange}
+      items={items}
+      placeholder={placeholder}
+      variant={variant}
+      size={size}
+      aria-label={ariaLabel}
       className={className}
-      aria-label="Projekt"
     >
-      <option value="" disabled={!clearable}>
-        {placeholder}
-      </option>
-      {[...clients].map(([client, items]) => (
-        <optgroup key={client} label={client}>
-          {items.map((project) => (
-            <option key={project.id} value={project.id}>
-              {project.name}
-              {project.archivedAt ? ' (archiviert)' : ''}
-            </option>
+      {clearable && <SelectItem value="">{placeholder}</SelectItem>}
+      {[...groups].map(([clientId, list]) => (
+        <SelectGroup key={clientId}>
+          <SelectGroupLabel>{list[0]!.client.name}</SelectGroupLabel>
+          {list.map((project) => (
+            <SelectItem key={project.id} value={project.id}>
+              <span className="inline-flex min-w-0 items-center gap-2">
+                <ProjectDot color={project.color} />
+                <span className="truncate">{label(project)}</span>
+              </span>
+            </SelectItem>
           ))}
-        </optgroup>
+        </SelectGroup>
       ))}
     </Select>
   )

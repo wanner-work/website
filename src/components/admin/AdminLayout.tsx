@@ -1,12 +1,23 @@
+import { useBind } from '@anaarsonist/ruido/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import queryClient from '@/api/queryClient'
 import AdminHeader from '@/components/admin/AdminHeader'
 import ToastProvider from '@/components/admin/toast/ToastProvider'
+import applySoundSettings from '@/methods/admin/sound/applySoundSettings'
+import loadSoundSettings from '@/methods/admin/sound/loadSoundSettings'
 
 // The frame of the admin area: the page column of the website with its own
-// header. Everything below /admin renders on the client only.
+// header. Everything below /admin renders on the client only. Interaction
+// sounds are global to the admin and stored per browser.
 export default function AdminLayout() {
+  useBind()
+
+  useEffect(() => {
+    applySoundSettings(loadSoundSettings())
+  }, [])
+
   return (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>

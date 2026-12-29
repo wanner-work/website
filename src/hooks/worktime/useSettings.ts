@@ -1,26 +1,40 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import orpc from '@/api/orpc'
+import settingsQuery from '@/methods/worktime/queries/settingsQuery'
 import useErrorToast from '../admin/useErrorToast'
-import useToast from '../admin/useToast'
 
-// The server settings (rounding, report sender) with a save action.
+// The server settings (rounding, report sender) with an optimistic save.
+// Feedback is shown quietly next to the field by the caller, so a save never
+// pops a toast.
 export default function useSettings() {
   const queryClient = useQueryClient()
-  const { notify } = useToast()
   const onError = useErrorToast()
-  const settings = useQuery(orpc.worktime.settings.get.queryOptions())
+  const query = useQuery(settingsQuery())
+  const key = settingsQuery().queryKey
   const update = useMutation(
     orpc.worktime.settings.update.mutationOptions({
-      onSuccess: async (data) => {
-        queryClient.setQueryData(orpc.worktime.settings.get.queryKey(), data)
-        await queryClient.invalidateQueries({
-          queryKey: orpc.worktime.settings.key()
-        })
-        notify({ tone: 'success', title: 'Einstellungen gespeichert' })
+      onMutate: async (patch) => {
+        await queryClient.cancelQueries({ queryKey: key })
+        const previous = queryClient.getQueryData(key)
+
+        if (previous) {
+          queryClient.setQueryData(key, { ...previous, ...patch })
+        }
+
+        return { previous }
       },
-      onError
+      onSuccess: (data) => {
+        queryClient.setQueryData(key, data)
+      },
+      onError: (error, _patch, context) => {
+        if (context?.previous) {
+          queryClient.setQueryData(key, context.previous)
+        }
+
+        onError(error)
+      }
     })
   )
 
-  return { settings: settings.data, update }
+  return { settings: query.data, update, pending: query.isPending }
 }

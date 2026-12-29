@@ -1,73 +1,112 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
-import { FileText, Play, Plus, Square, Trash2 } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import orpc from '@/api/orpc'
+import ClockFigure from '@/components/admin/figure/ClockFigure'
 import Button from '@/components/admin/ui/Button'
-import ArrowRightIcon from '@/components/icons/ArrowRightIcon'
+import AlertDialog from '@/components/admin/ui/dialog/AlertDialog'
+import AlertDialogAction from '@/components/admin/ui/dialog/AlertDialogAction'
+import AlertDialogCancel from '@/components/admin/ui/dialog/AlertDialogCancel'
+import AlertDialogContent from '@/components/admin/ui/dialog/AlertDialogContent'
+import AlertDialogDescription from '@/components/admin/ui/dialog/AlertDialogDescription'
+import AlertDialogFooter from '@/components/admin/ui/dialog/AlertDialogFooter'
+import AlertDialogHeader from '@/components/admin/ui/dialog/AlertDialogHeader'
+import AlertDialogTitle from '@/components/admin/ui/dialog/AlertDialogTitle'
+import Empty from '@/components/admin/ui/Empty'
+import Input from '@/components/admin/ui/Input'
+import Select from '@/components/admin/ui/select/Select'
+import Skeleton from '@/components/admin/ui/Skeleton'
 import EntryDialog from '@/components/worktime/entries/EntryDialog'
-import ProjectSelect from '@/components/worktime/projects/ProjectSelect'
-import ProjectPill from '@/components/worktime/ui/ProjectPill'
+import ProjectDot from '@/components/worktime/ui/ProjectDot'
 import useLastProject from '@/hooks/worktime/useLastProject'
 import useTimer from '@/hooks/worktime/useTimer'
-import formatClock from '@/methods/worktime/format/formatClock'
-import formatDate from '@/methods/worktime/format/formatDate'
+import type SelectOptionGroup from '@/interfaces/admin/SelectOptionGroup'
+import projectsQuery from '@/methods/worktime/queries/projectsQuery'
 
-// The action row of the dashboard (the reference's Buy / Sell / Deposit):
-// start or stop the timer, log time manually, open the report.
-// The actions below the bar are plain text, flush with its left edge.
-const action =
-  'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 text-xs text-muted transition-colors duration-200 hover:text-foreground [&_svg]:size-3.5'
-
+// The primary action of the dashboard: start or run the timer, log time
+// manually or discard a running one. The joined row sits directly on the
+// page background, no panel around it.
 export default function TimerBar() {
-  const { running, elapsed, start, stop, update, discard } = useTimer()
-  const projects = useQuery(
-    orpc.worktime.projects.list.queryOptions({ input: {} })
-  )
+  const navigate = useNavigate()
+  const { running, loading, elapsed, start, stop, update, discard } = useTimer()
+  const projects = useQuery(projectsQuery())
   const [lastProject, rememberProject] = useLastProject()
   const [description, setDescription] = useState('')
   const [manual, setManual] = useState(false)
+  const [discarding, setDiscarding] = useState(false)
   const projectId =
     projects.data?.find((project) => project.id === lastProject)?.id ??
     projects.data?.[0]?.id ??
     ''
+  const groups = Map.groupBy(
+    projects.data ?? [],
+    (project) => project.client.name
+  )
+  const items: SelectOptionGroup[] = [...groups].map(([client, list]) => ({
+    label: client,
+    items: list.map((project) => ({ value: project.id, label: project.name }))
+  }))
 
-  if (projects.isSuccess && projects.data.length === 0 && !running) {
+  if (loading || projects.isPending) {
     return (
-      <div className="flex flex-col gap-4 border-y border-line py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-mono text-meta text-faint">Erste Schritte</p>
-          <p className="mt-1 text-body">
-            Lege zuerst einen Kunden und ein Projekt an.
-          </p>
+      <div className="flex flex-col gap-2 md:flex-row md:items-stretch md:gap-0">
+        <div className="grid min-w-0 flex-1 grid-cols-1 gap-px border border-line bg-line md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
+          <Skeleton className="h-11" />
+          <Skeleton className="h-11" />
         </div>
-        <Link
-          to="/admin/worktime/projects"
-          data-ruido="tap"
-          className="group/next inline-flex shrink-0 items-center gap-2 self-start border border-line px-3.5 py-2 text-sm transition-colors duration-200 hover:border-foreground sm:self-auto"
-        >
-          Projekt anlegen
-          <span className="size-3 transition-transform duration-300 ease-glide group-hover/next:translate-x-0.5">
-            <ArrowRightIcon className="size-full" />
-          </span>
-        </Link>
+        <div className="grid grid-cols-2 gap-2 md:flex md:gap-0">
+          <Skeleton className="h-11 md:h-auto md:w-40" />
+          <Skeleton className="h-11 md:h-auto md:w-40" />
+        </div>
       </div>
     )
   }
 
+  if (projects.data?.length === 0 && !running) {
+    return (
+      <Empty title="Noch keine Projekte erfasst.">
+        <Button
+          variant="secondary"
+          onClick={() => void navigate({ to: '/admin/worktime/projects' })}
+        >
+          Projekt anlegen
+        </Button>
+      </Empty>
+    )
+  }
+
   return (
-    <div className="flex flex-col gap-3">
+    <>
       {running ? (
-        <div className="grid gap-px border border-line bg-line sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)_auto]">
-          <input
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 md:flex md:items-center md:gap-6">
+          <span className="col-start-1 row-start-1 flex items-center md:order-1">
+            <ProjectDot color={running.project.color} size="md" />
+          </span>
+          <span className="col-start-2 row-start-1 min-w-0 md:order-3 md:max-w-56">
+            <span className="block truncate text-sm font-medium">
+              {running.project.name}
+            </span>
+            <span className="block truncate text-xs text-muted">
+              {running.client.name}
+            </span>
+          </span>
+          <ClockFigure
+            seconds={elapsed}
+            size="figure"
+            className="col-start-3 row-start-1 md:order-4"
+          />
+          <Input
             key={running.id}
+            name="description"
             defaultValue={running.description}
             placeholder="Woran arbeitest du?"
             aria-label="Beschreibung"
-            data-ruido="type"
+            size="lg"
+            className="col-span-3 row-start-2 md:order-2 md:flex-1"
             onBlur={(event) => {
-              if (event.target.value !== running.description) {
-                update.mutate({ description: event.target.value })
+              const next = event.target.value
+
+              if (next !== running.description) {
+                update.mutate({ description: next })
               }
             }}
             onKeyDown={(event) => {
@@ -75,110 +114,121 @@ export default function TimerBar() {
                 event.currentTarget.blur()
               }
             }}
-            className="h-11 min-w-0 bg-background px-4 text-sm outline-none placeholder:text-faint hover:bg-surface focus:bg-surface"
           />
-          <div className="flex h-11 min-w-0 items-center justify-between gap-4 bg-background pr-4 pl-1 sm:max-w-md">
-            <ProjectPill
-              name={running.project.name}
-              color={running.project.color}
-              client={running.client.name}
-            />
-            <span className="flex shrink-0 items-baseline gap-3">
-              <span className="text-xs text-muted">
-                seit {formatDate(running.startedAt, 'HH:mm')}
-              </span>
-              <span className="font-mono text-base tabular-nums">
-                {formatClock(elapsed)}
-              </span>
-            </span>
+          <div className="col-span-3 row-start-3 grid grid-cols-2 gap-2 md:order-5 md:flex">
+            <Button
+              variant="primary"
+              size="lg"
+              className="justify-center"
+              pending={stop.isPending}
+              onClick={() => stop.mutate(undefined)}
+            >
+              Timer stoppen
+            </Button>
+            <Button
+              variant="danger-ghost"
+              size="lg"
+              className="justify-center"
+              onClick={() => setDiscarding(true)}
+            >
+              Verwerfen
+            </Button>
           </div>
-          <Button
-            variant="primary"
-            size="lg"
-            sound=""
-            className="justify-center"
-            disabled={stop.isPending}
-            onClick={() => stop.mutate(undefined)}
-          >
-            <Square fill="currentColor" /> Stopp
-          </Button>
         </div>
       ) : (
         <form
-          className="grid gap-px border border-line bg-line sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_auto]"
+          className="flex flex-col gap-2 md:flex-row md:items-stretch md:gap-0"
           onSubmit={(event) => {
             event.preventDefault()
 
-            const text = new FormData(event.currentTarget).get('description')
-
-            if (projectId) {
-              start.mutate({
-                projectId,
-                description: typeof text === 'string' ? text : description
-              })
-              setDescription('')
+            if (!projectId) {
+              return
             }
+
+            const text = description.trim()
+
+            start.mutate({
+              projectId,
+              description: text ? text : undefined
+            })
+            setDescription('')
           }}
         >
-          <input
-            name="description"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            placeholder="Woran arbeitest du?"
-            aria-label="Beschreibung"
-            data-ruido="type"
-            className="h-11 min-w-0 bg-background px-4 text-sm outline-none placeholder:text-faint hover:bg-surface focus:bg-surface"
-          />
-          <ProjectSelect
-            value={projectId}
-            onChange={rememberProject}
-            size="lg"
-            bare
-          />
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            sound=""
-            className="justify-center"
-            disabled={!projectId || start.isPending}
-          >
-            <Play fill="currentColor" /> Start
-          </Button>
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-px border border-line bg-line md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
+            <Input
+              name="description"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="Woran arbeitest du?"
+              aria-label="Beschreibung"
+              size="lg"
+              bare
+            />
+            <Select
+              variant="quiet"
+              size="lg"
+              value={projectId}
+              onValueChange={rememberProject}
+              items={items}
+              placeholder="Projekt wählen"
+              aria-label="Projekt"
+              className="w-full"
+            />
+          </div>
+          {/* Both buttons sit flush after the frame at its full height; the
+              filled one has no frame of its own. */}
+          <div className="grid grid-cols-2 gap-2 md:flex md:gap-0">
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              className="justify-center md:h-auto"
+              disabled={!projectId}
+              pending={start.isPending}
+            >
+              Timer starten
+            </Button>
+            <Button
+              variant="secondary"
+              size="lg"
+              className="justify-center md:h-auto"
+              onClick={() => setManual(true)}
+            >
+              Zeit nachtragen
+            </Button>
+          </div>
         </form>
       )}
-      <div className="flex flex-wrap items-center gap-6">
-        <button
-          type="button"
-          data-ruido=""
-          className={action}
-          onClick={() => setManual(true)}
-        >
-          <Plus /> Nachtragen
-        </button>
-        <Link to="/admin/worktime/reports" data-ruido="tap" className={action}>
-          <FileText /> Rapport
-        </Link>
-        {running && (
-          <button
-            type="button"
-            data-ruido=""
-            className={action}
-            onClick={() => {
-              if (
-                window.confirm(
-                  'Laufenden Timer verwerfen? Die Zeit geht verloren.'
-                )
-              ) {
-                discard.mutate(undefined)
-              }
-            }}
-          >
-            <Trash2 /> Verwerfen
-          </button>
-        )}
-      </div>
       <EntryDialog open={manual} onClose={() => setManual(false)} />
-    </div>
+      <AlertDialog
+        open={discarding}
+        onOpenChange={setDiscarding}
+        dismissible={!discard.isPending}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Timer verwerfen?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Die laufende Zeit geht verloren.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={discard.isPending}>
+              Abbrechen
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="danger"
+              disabled={discard.isPending}
+              onClick={() => {
+                setDiscarding(false)
+                discard.mutate(undefined)
+              }}
+            >
+              Verwerfen
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   )
 }

@@ -1,4 +1,4 @@
-import TIME from '@/constants/worktime/TIME'
+import TIME from '@/constants/admin/TIME'
 
 interface Options {
   digits?: number

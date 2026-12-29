@@ -15,6 +15,7 @@ import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAccountRouteImport } from './routes/admin/account'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminWorktimeRouteRouteImport } from './routes/admin/worktime/route'
 import { Route as SiteProjectsSlugRouteImport } from './routes/_site/projects/$slug'
 import { Route as AdminUsersIndexRouteImport } from './routes/admin/users/index'
@@ -51,6 +52,11 @@ const AdminAccountRoute = AdminAccountRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminWorktimeRouteRoute = AdminWorktimeRouteRouteImport.update({
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/admin/worktime': typeof AdminWorktimeRouteRouteWithChildren
   '/admin/account': typeof AdminAccountRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/': typeof AdminIndexRoute
   '/projects/$slug': typeof SiteProjectsSlugRoute
   '/admin/worktime/entries': typeof AdminWorktimeEntriesRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/admin/account': typeof AdminAccountRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/': typeof SiteIndexRoute
   '/admin': typeof AdminIndexRoute
   '/projects/$slug': typeof SiteProjectsSlugRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/admin/worktime': typeof AdminWorktimeRouteRouteWithChildren
   '/admin/account': typeof AdminAccountRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/_site/': typeof SiteIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/_site/projects/$slug': typeof SiteProjectsSlugRoute
@@ -147,6 +156,7 @@ export interface FileRouteTypes {
     | '/admin/worktime'
     | '/admin/account'
     | '/admin/login'
+    | '/admin/settings'
     | '/admin/'
     | '/projects/$slug'
     | '/admin/worktime/entries'
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
   to:
     | '/admin/account'
     | '/admin/login'
+    | '/admin/settings'
     | '/'
     | '/admin'
     | '/projects/$slug'
@@ -175,6 +186,7 @@ export interface FileRouteTypes {
     | '/admin/worktime'
     | '/admin/account'
     | '/admin/login'
+    | '/admin/settings'
     | '/_site/'
     | '/admin/'
     | '/_site/projects/$slug'
@@ -233,6 +245,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/worktime': {
@@ -331,6 +350,7 @@ interface AdminRouteRouteChildren {
   AdminWorktimeRouteRoute: typeof AdminWorktimeRouteRouteWithChildren
   AdminAccountRoute: typeof AdminAccountRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminUsersIndexRoute: typeof AdminUsersIndexRoute
 }
@@ -339,6 +359,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminWorktimeRouteRoute: AdminWorktimeRouteRouteWithChildren,
   AdminAccountRoute: AdminAccountRoute,
   AdminLoginRoute: AdminLoginRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminUsersIndexRoute: AdminUsersIndexRoute,
 }
