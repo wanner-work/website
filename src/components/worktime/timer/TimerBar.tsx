@@ -53,7 +53,7 @@ export default function TimerBar() {
           <Skeleton className="h-11" />
           <Skeleton className="h-11" />
         </div>
-        <div className="grid grid-cols-2 gap-2 md:flex md:gap-0">
+        <div className="grid grid-cols-1 gap-2 md:flex md:gap-0">
           <Skeleton className="h-11 md:h-auto md:w-40" />
           <Skeleton className="h-11 md:h-auto md:w-40" />
         </div>
@@ -77,58 +77,56 @@ export default function TimerBar() {
   return (
     <>
       {running ? (
-        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 md:flex md:items-center md:gap-6">
-          <span className="col-start-1 row-start-1 flex items-center md:order-1">
-            <ProjectDot color={running.project.color} size="md" />
-          </span>
-          <span className="col-start-2 row-start-1 min-w-0 md:order-3 md:max-w-56">
-            <span className="block truncate text-sm font-medium">
-              {running.project.name}
-            </span>
-            <span className="block truncate text-xs text-muted">
-              {running.client.name}
-            </span>
-          </span>
-          <ClockFigure
-            seconds={elapsed}
-            size="figure"
-            className="col-start-3 row-start-1 md:order-4"
-          />
-          <Input
-            key={running.id}
-            name="description"
-            defaultValue={running.description}
-            placeholder="Woran arbeitest du?"
-            aria-label="Beschreibung"
-            size="lg"
-            className="col-span-3 row-start-2 md:order-2 md:flex-1"
-            onBlur={(event) => {
-              const next = event.target.value
+        // The same joined row as the start form: the description stays
+        // editable, the project and the clock take the place of the select,
+        // and both buttons sit flush after the frame.
+        <div className="flex flex-col gap-2 md:flex-row md:items-stretch md:gap-0">
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-px border border-line bg-line md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
+            <Input
+              key={running.id}
+              name="description"
+              defaultValue={running.description}
+              placeholder="Woran arbeitest du?"
+              aria-label="Beschreibung"
+              size="lg"
+              bare
+              onBlur={(event) => {
+                const next = event.target.value
 
-              if (next !== running.description) {
-                update.mutate({ description: next })
-              }
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.currentTarget.blur()
-              }
-            }}
-          />
-          <div className="col-span-3 row-start-3 grid grid-cols-2 gap-2 md:order-5 md:flex">
+                if (next !== running.description) {
+                  update.mutate({ description: next })
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.currentTarget.blur()
+                }
+              }}
+            />
+            {/* In place of the project select: the project on the left, the
+                clock where the select has its chevron. */}
+            <span className="flex h-11 min-w-0 items-center justify-between gap-2 bg-background px-4 text-sm">
+              <span className="flex min-w-0 items-center gap-2.5">
+                <ProjectDot color={running.project.color} />
+                <span className="min-w-0 truncate">{running.project.name}</span>
+              </span>
+              <ClockFigure seconds={elapsed} />
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 md:flex md:gap-0">
             <Button
               variant="primary"
               size="lg"
-              className="justify-center"
+              className="justify-center md:h-auto md:w-40"
               pending={stop.isPending}
               onClick={() => stop.mutate(undefined)}
             >
               Timer stoppen
             </Button>
             <Button
-              variant="danger-ghost"
+              variant="secondary"
               size="lg"
-              className="justify-center"
+              className="justify-center md:h-auto md:w-40"
               onClick={() => setDiscarding(true)}
             >
               Verwerfen
@@ -177,12 +175,12 @@ export default function TimerBar() {
           </div>
           {/* Both buttons sit flush after the frame at its full height; the
               filled one has no frame of its own. */}
-          <div className="grid grid-cols-2 gap-2 md:flex md:gap-0">
+          <div className="grid grid-cols-1 gap-2 md:flex md:gap-0">
             <Button
               type="submit"
               variant="primary"
               size="lg"
-              className="justify-center md:h-auto"
+              className="justify-center md:h-auto md:w-40"
               disabled={!projectId}
               pending={start.isPending}
             >
@@ -191,7 +189,7 @@ export default function TimerBar() {
             <Button
               variant="secondary"
               size="lg"
-              className="justify-center md:h-auto"
+              className="justify-center md:h-auto md:w-40"
               onClick={() => setManual(true)}
             >
               Zeit nachtragen
