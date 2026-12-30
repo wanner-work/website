@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import CareerEntry from '@/components/career/CareerEntry'
-import CareerTimeline from '@/components/career/CareerTimeline'
-import Portrait from '@/components/career/Portrait'
+import AboutFigure from '@/components/career/AboutFigure'
+import AboutTerm from '@/components/career/AboutTerm'
 import CAREER from '@/constants/CAREER'
 
 export default function AboutSection() {
@@ -11,30 +10,42 @@ export default function AboutSection() {
     <section
       id="about"
       aria-labelledby="about-title"
-      className="grid scroll-mt-4 gap-8 overflow-x-clip border-t border-line px-4 py-14 md:grid-cols-12 md:gap-6 md:px-6 md:py-20"
+      className="grid scroll-mt-4 gap-10 border-t border-line px-4 py-14 md:grid-cols-12 md:gap-6 md:px-6 md:py-20"
     >
-      <div className="md:col-span-4">
-        <div className="flex items-start justify-between gap-6 md:sticky md:top-8 md:flex-col md:justify-start md:gap-8">
-          <div>
-            <h2 id="about-title" className="text-body font-medium">
-              About
-            </h2>
-            <p className="mt-1 max-w-xs text-body text-pretty text-muted">
-              Enterprise web, then theology.
-            </p>
-          </div>
-          <Portrait />
-        </div>
+      <div className="flex flex-col md:col-span-6 md:col-start-7 md:row-start-1">
+        <h2 id="about-title" className="text-body font-medium">
+          About
+        </h2>
+        <p className="mt-6 text-lead font-medium text-pretty text-muted md:mt-10 md:text-statement">
+          For nine years I built enterprise web at{' '}
+          <AboutTerm
+            id="clavis"
+            href={CAREER.clavis.href}
+            onActivate={setActive}
+          >
+            clavis IT
+          </AboutTerm>
+          : portals, platforms and the tools to build them faster. Now I study
+          theology at the{' '}
+          <AboutTerm
+            id="seminary"
+            href={CAREER.seminary.href}
+            onActivate={setActive}
+          >
+            Seminar für biblische Theologie
+          </AboutTerm>
+          , renew its IT and build{' '}
+          <AboutTerm id="hub" slug="hub" onActivate={setActive}>
+            Hub
+          </AboutTerm>
+          .
+        </p>
       </div>
-      <div className="md:col-span-8">
-        <div data-reveal="rise" className="mb-10">
-          <CareerTimeline active={active} onActivate={setActive} />
-        </div>
-        <ol className="border-b border-line">
-          {CAREER.places.map((place) => (
-            <CareerEntry key={place.id} place={place} onActivate={setActive} />
-          ))}
-        </ol>
+      <div
+        data-reveal="rise"
+        className="md:col-span-5 md:col-start-1 md:row-start-1 md:max-w-md"
+      >
+        <AboutFigure active={active} />
       </div>
     </section>
   )
