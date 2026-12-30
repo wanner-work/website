@@ -1,3 +1,4 @@
+import pushups from './routers/pushups'
 import users from './routers/users'
 import worktime from './routers/worktime'
 
@@ -6,6 +7,7 @@ import worktime from './routers/worktime'
 // users, to agents as an MCP tool (/mcp), named by its path, e.g.
 // `worktime_timer_start`.
 const router = {
+  pushups,
   users,
   worktime
 }

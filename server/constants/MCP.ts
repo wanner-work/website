@@ -1,3 +1,4 @@
+import PUSHUPS_MCP from './pushups/MCP'
 import WORKTIME_MCP from './worktime/MCP'
 
 // The MCP server of the admin: the tools of every app, prefixed with the app
@@ -8,7 +9,8 @@ const MCP = {
   version: '0.2.0',
   instructions: [
     'The admin apps of Jonas Wanner (wanner.work). Tools are named <app>_<area>_<action>; users_list lists the people who use them.',
-    ...WORKTIME_MCP.instructions
+    ...WORKTIME_MCP.instructions,
+    ...PUSHUPS_MCP.instructions
   ].join('\n')
 }
 

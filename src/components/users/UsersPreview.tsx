@@ -13,7 +13,7 @@ export default function UsersPreview() {
     <div className="absolute inset-0 flex flex-col justify-between p-4 font-mono text-meta md:p-5">
       <div className="flex justify-between gap-4">
         <span>
-          Fig. 2 <span className="text-muted">Accounts</span>
+          Fig. 3 <span className="text-muted">Accounts</span>
         </span>
         <span className="text-muted">All apps</span>
       </div>

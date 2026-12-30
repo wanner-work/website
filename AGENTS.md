@@ -22,10 +22,10 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
 - `/admin` is the app overview (English), `/admin/account` your own account
   (English), `/admin/settings` the admin settings (English: sounds per
   browser and the MCP connection), `/admin/worktime/*` the time tracking
-  (German, de-CH, Swiss spelling without "ß") and `/admin/users` the
-  accounts (English). The admin renders on the client only and needs a
-  session (see Authentication). Every app follows the mini app pattern (see
-  Apps).
+  (German, de-CH, Swiss spelling without "ß"), `/admin/pushups` the push-up
+  challenge (German, de-CH) and `/admin/users` the accounts (English). The
+  admin renders on the client only and needs a session (see
+  Authentication). Every app follows the mini app pattern (see Apps).
 - One look for everything: the calm palette of the website, derived from the
   logo (beige, paper, warm charcoal, ink). Theme tokens in
   `src/styles/style.css`: `background`, `foreground`, `muted`, `faint`,
@@ -119,7 +119,8 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
 
 The admin is a home for mini apps: small, self-contained tools that share the
 sign-in, the frame, the look, the database and the API. The apps are
-Worktime (time tracking) and Users (the accounts).
+Worktime (time tracking), Push-ups (a daily challenge) and Users (the
+accounts).
 Every app follows the same pattern, so a new one is added the same way and
 the overview, header, API and MCP pick it up from its entry.
 
@@ -320,8 +321,39 @@ Build screens from the shared kits; never a page-specific copy.
   ends their sessions) and remove (`users.remove`). Your own password is
   changed under Account, and you can't remove yourself.
 - Only `users.list` is an MCP tool. `users.remove` refuses while an app keeps
-  data of that person (Worktime entries); a new app with data of a person
-  adds its check there. This is the one place that reads other apps' tables.
+  data of that person (Worktime entries, Push-ups challenges); a new app with
+  data of a person adds its check there. This is the one place that reads
+  other apps' tables.
+
+## Push-ups
+
+- Entry `src/constants/apps/PUSHUPS.ts`, page
+  `src/components/pushups/PushupsPage.tsx` at `/admin/pushups` (one page, no
+  shell), card cover `PushupsPreview`, router `server/routers/pushups.ts`.
+- Tables in the Postgres schema `pushups`: `challenges` (one person each; a
+  partial unique index allows one without `ended_at` per user) and `sets`
+  (push-ups done at once, with the `day` they count for). Days are `date`
+  columns, calendar days in `Europe/Zurich` (`getDayKey`, `shiftDay`,
+  `daysBetween` in `src/methods/pushups/days/`).
+- Rules: day n asks for `start_count + n - 1` (start default 50,
+  `src/constants/pushups/PUSHUPS.ts`). The sets of a day add up; confirming a
+  day (`pushups.days.confirm`) stores the rest as one set. Only today and
+  yesterday are open for writes, so yesterday can be finished until
+  midnight. A day still short once the day after it has ended ends the
+  challenge (`missed`).
+- `server/methods/pushups/getChallengeState.ts` computes everything from the
+  sets on read, the missed day too; `closeChallenge` stores the end
+  (`ended_on`, `end_reason`) when a new challenge starts or one is ended by
+  hand. Every write returns the new state.
+- Everyone sees every challenge (`pushups.challenge.list`), writes act on
+  `context.user`. Sets and confirmations are optimistic
+  (`src/hooks/pushups/usePushupMutations.ts`, `changeDay`).
+- Finishing a day plays the burst (`ChallengeBoard` → `DayPanel` →
+  `Celebration`): the panel turns to ink, a check draws itself, hairlines
+  shoot out (`animate-ray`, `animate-open` in `style.css`), the figure pops
+  (Web Animations), the strong `success` cue plays and phones buzz. Replays
+  mount fresh elements through a keyed list: changing the `key` of a single
+  child leaves stale nodes behind in the redact runtime.
 
 ## Worktime
 

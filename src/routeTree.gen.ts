@@ -18,6 +18,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminWorktimeRouteRouteImport } from './routes/admin/worktime/route'
 import { Route as SiteProjectsSlugRouteImport } from './routes/_site/projects/$slug'
+import { Route as AdminPushupsIndexRouteImport } from './routes/admin/pushups/index'
 import { Route as AdminUsersIndexRouteImport } from './routes/admin/users/index'
 import { Route as AdminWorktimeIndexRouteImport } from './routes/admin/worktime/index'
 import { Route as AdminWorktimeEntriesRouteImport } from './routes/admin/worktime/entries'
@@ -69,6 +70,11 @@ const SiteProjectsSlugRoute = SiteProjectsSlugRouteImport.update({
   path: '/projects/$slug',
   getParentRoute: () => SiteRouteRoute,
 } as any)
+const AdminPushupsIndexRoute = AdminPushupsIndexRouteImport.update({
+  id: '/pushups/',
+  path: '/pushups/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/admin/worktime/projects': typeof AdminWorktimeProjectsRoute
   '/admin/worktime/reports': typeof AdminWorktimeReportsRoute
   '/admin/worktime/settings': typeof AdminWorktimeSettingsRoute
+  '/admin/pushups/': typeof AdminPushupsIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
   '/admin/worktime/': typeof AdminWorktimeIndexRoute
 }
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   '/admin/worktime/projects': typeof AdminWorktimeProjectsRoute
   '/admin/worktime/reports': typeof AdminWorktimeReportsRoute
   '/admin/worktime/settings': typeof AdminWorktimeSettingsRoute
+  '/admin/pushups': typeof AdminPushupsIndexRoute
   '/admin/users': typeof AdminUsersIndexRoute
   '/admin/worktime': typeof AdminWorktimeIndexRoute
 }
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/admin/worktime/projects': typeof AdminWorktimeProjectsRoute
   '/admin/worktime/reports': typeof AdminWorktimeReportsRoute
   '/admin/worktime/settings': typeof AdminWorktimeSettingsRoute
+  '/admin/pushups/': typeof AdminPushupsIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
   '/admin/worktime/': typeof AdminWorktimeIndexRoute
 }
@@ -163,6 +172,7 @@ export interface FileRouteTypes {
     | '/admin/worktime/projects'
     | '/admin/worktime/reports'
     | '/admin/worktime/settings'
+    | '/admin/pushups/'
     | '/admin/users/'
     | '/admin/worktime/'
   fileRoutesByTo: FileRoutesByTo
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/admin/worktime/projects'
     | '/admin/worktime/reports'
     | '/admin/worktime/settings'
+    | '/admin/pushups'
     | '/admin/users'
     | '/admin/worktime'
   id:
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/admin/worktime/projects'
     | '/admin/worktime/reports'
     | '/admin/worktime/settings'
+    | '/admin/pushups/'
     | '/admin/users/'
     | '/admin/worktime/'
   fileRoutesById: FileRoutesById
@@ -267,6 +279,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$slug'
       preLoaderRoute: typeof SiteProjectsSlugRouteImport
       parentRoute: typeof SiteRouteRoute
+    }
+    '/admin/pushups/': {
+      id: '/admin/pushups/'
+      path: '/pushups'
+      fullPath: '/admin/pushups/'
+      preLoaderRoute: typeof AdminPushupsIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/admin/users/': {
       id: '/admin/users/'
@@ -352,6 +371,7 @@ interface AdminRouteRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminPushupsIndexRoute: typeof AdminPushupsIndexRoute
   AdminUsersIndexRoute: typeof AdminUsersIndexRoute
 }
 
@@ -361,6 +381,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminPushupsIndexRoute: AdminPushupsIndexRoute,
   AdminUsersIndexRoute: AdminUsersIndexRoute,
 }
 

@@ -12,3 +12,7 @@ export { default as clients } from './worktime/clients'
 export { default as entries } from './worktime/entries'
 export { default as projects } from './worktime/projects'
 export { default as settings } from './worktime/settings'
+// Push-ups: Postgres schema `pushups`.
+export { default as pushups } from './pushups/pushups'
+export { default as challenges } from './pushups/challenges'
+export { default as sets } from './pushups/sets'
