@@ -27,6 +27,14 @@ export default function Header() {
         >
           Work
         </Link>
+        <Link
+          to="/"
+          activeOptions={{ exact: true }}
+          hash="about"
+          className="text-muted transition-colors duration-200 hover:text-foreground"
+        >
+          About
+        </Link>
         <MailLink>Contact</MailLink>
         <ExternalLink href={SITE.github}>GitHub</ExternalLink>
       </nav>

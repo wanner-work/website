@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router'
+import ArrowRightIcon from '@/components/icons/ArrowRightIcon'
 import ExternalLink from '@/components/layout/ExternalLink'
 import MailLink from '@/components/layout/MailLink'
 import SITE from '@/constants/SITE'
@@ -21,10 +23,25 @@ export default function Intro() {
             <dt className="text-faint">Based in</dt>
             <dd className="mt-1">Switzerland</dd>
           </div>
-          <div className="sm:col-span-2">
+          <div>
             <dt className="text-faint">Contact</dt>
             <dd className="mt-1">
               <MailLink />
+            </dd>
+          </div>
+          <div>
+            <dt className="text-faint">About</dt>
+            <dd className="mt-1">
+              <Link
+                to="/"
+                hash="about"
+                className="group/about inline-flex items-center gap-1 text-muted transition-colors duration-200 hover:text-foreground"
+              >
+                Get to know me
+                <span className="size-2.5 rotate-90 transition-transform duration-300 ease-glide group-hover/about:translate-x-0.5">
+                  <ArrowRightIcon className="size-full" />
+                </span>
+              </Link>
             </dd>
           </div>
           <div>
