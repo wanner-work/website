@@ -10,7 +10,7 @@ import EndChallenge from './EndChallenge'
 import LastChallenge from './LastChallenge'
 import PeopleList from './PeopleList'
 import PushupsSkeleton from './PushupsSkeleton'
-import StartForm from './StartForm'
+import StartPanel from './StartPanel'
 
 // The Push-ups app: your challenge of today, or the start of a new one, and
 // the challenges of everyone else.
@@ -50,7 +50,7 @@ export default function PushupsPage() {
         <ChallengeBoard state={state} />
       ) : (
         <div className="flex flex-col gap-10">
-          <StartForm />
+          <StartPanel />
           {state && <LastChallenge state={state} />}
         </div>
       )}

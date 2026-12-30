@@ -1,4 +1,3 @@
-import Section from '@/components/admin/ui/Section'
 import SectionHeader from '@/components/admin/ui/SectionHeader'
 import formatDay from '@/methods/pushups/days/formatDay'
 import type ChallengeState from '@/types/pushups/ChallengeState'
@@ -15,7 +14,7 @@ export default function LastChallenge({ state }: Props) {
   const ended = state.endedOn ? formatDay(state.endedOn, 'd. MMMM yyyy') : ''
 
   return (
-    <Section>
+    <section className="animate-enter">
       <SectionHeader title="Letzte Challenge" />
       <p className="text-sm text-muted">
         {state.status === 'missed' && last
@@ -31,6 +30,6 @@ export default function LastChallenge({ state }: Props) {
           missed={state.status === 'missed' ? state.endedOn : undefined}
         />
       </div>
-    </Section>
+    </section>
   )
 }

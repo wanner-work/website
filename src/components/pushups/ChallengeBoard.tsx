@@ -1,13 +1,11 @@
 import { play } from '@anaarsonist/ruido'
 import { useEffect, useState } from 'react'
-import Section from '@/components/admin/ui/Section'
 import SectionHeader from '@/components/admin/ui/SectionHeader'
 import Segmented from '@/components/admin/ui/Segmented'
 import usePushupMutations from '@/hooks/pushups/usePushupMutations'
 import type Burst from '@/interfaces/pushups/Burst'
 import type ChallengeState from '@/types/pushups/ChallengeState'
 import ChallengeStats from './ChallengeStats'
-import DayChart from './DayChart'
 import DayControls from './DayControls'
 import DayPanel from './DayPanel'
 import SetList from './SetList'
@@ -19,7 +17,7 @@ interface Props {
 type Choice = 'today' | 'yesterday'
 
 // A running challenge: the day in one frame (figure and bar, the controls,
-// the figures of the challenge), then its sets and every day so far. While
+// the figures of the challenge), then the sets of the day. While
 // yesterday is still short it can be chosen and finished until midnight.
 // A day that gets done here plays the burst with a sound and a buzz.
 export default function ChallengeBoard({ state }: Props) {
@@ -102,20 +100,14 @@ export default function ChallengeBoard({ state }: Props) {
           tomorrow={today.target + 1}
         />
       </section>
-      <div className="grid gap-10 lg:grid-cols-2">
-        {sets.length > 0 && (
-          <Section>
-            <SectionHeader
-              title={day === today ? 'Sätze heute' : 'Sätze gestern'}
-            />
-            <SetList sets={sets} onRemove={(id) => remove.mutate({ id })} />
-          </Section>
-        )}
-        <Section className={sets.length > 0 ? undefined : 'lg:col-span-2'}>
-          <SectionHeader title="Verlauf" />
-          <DayChart days={state.days} ahead={7} />
-        </Section>
-      </div>
+      {sets.length > 0 && (
+        <section className="animate-enter">
+          <SectionHeader
+            title={day === today ? 'Sätze heute' : 'Sätze gestern'}
+          />
+          <SetList sets={sets} onRemove={(id) => remove.mutate({ id })} />
+        </section>
+      )}
     </div>
   )
 }

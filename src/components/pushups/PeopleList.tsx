@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 import List from '@/components/admin/ui/list/List'
 import ListItem from '@/components/admin/ui/list/ListItem'
-import Section from '@/components/admin/ui/Section'
 import SectionHeader from '@/components/admin/ui/SectionHeader'
 import challengesQuery from '@/methods/pushups/queries/challengesQuery'
 
@@ -25,7 +24,7 @@ export default function PeopleList({ userId }: Props) {
   }
 
   return (
-    <Section>
+    <section className="animate-enter">
       <SectionHeader title="Alle" />
       <List>
         {others.map((challenge) => {
@@ -50,6 +49,6 @@ export default function PeopleList({ userId }: Props) {
           )
         })}
       </List>
-    </Section>
+    </section>
   )
 }
