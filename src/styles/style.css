@@ -87,6 +87,9 @@
 
   --animate-rise: rise 900ms 500ms var(--ease-glide) both;
   --animate-rise-late: rise 900ms 700ms var(--ease-glide) both;
+  /* The same rise on pages without the hero to wait for (project pages). */
+  --animate-rise-quick: rise 600ms 60ms var(--ease-glide) both;
+  --animate-rise-quick-late: rise 600ms 160ms var(--ease-glide) both;
   --animate-draw: draw 1400ms var(--ease-snap) both;
   --animate-fill: fill 1000ms var(--ease-snap) both;
   --animate-fade: fade 800ms var(--ease-glide) both;

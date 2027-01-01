@@ -29,10 +29,10 @@ export default function ProjectPage() {
           </span>
           All work
         </Link>
-        <h1 className="mt-14 text-display font-medium text-balance motion-safe:animate-rise md:mt-20 md:text-title">
+        <h1 className="mt-14 text-display font-medium text-balance motion-safe:animate-rise-quick md:mt-20 md:text-title">
           {project.name}
         </h1>
-        <p className="mt-5 max-w-xl text-lead text-pretty text-muted motion-safe:animate-rise-late">
+        <p className="mt-5 max-w-xl text-lead text-pretty text-muted motion-safe:animate-rise-quick-late">
           {project.summary}
         </p>
       </header>
