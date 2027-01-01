@@ -4,6 +4,8 @@ import getChallenge from '../procedures/pushups/challenge/get'
 import listChallenges from '../procedures/pushups/challenge/list'
 import startChallenge from '../procedures/pushups/challenge/start'
 import confirmDay from '../procedures/pushups/days/confirm'
+import listReactions from '../procedures/pushups/reactions/list'
+import setReaction from '../procedures/pushups/reactions/set'
 import addSet from '../procedures/pushups/sets/add'
 import removeSet from '../procedures/pushups/sets/remove'
 
@@ -22,6 +24,10 @@ const pushups = guardApp('pushups').router({
   },
   days: {
     confirm: confirmDay
+  },
+  reactions: {
+    list: listReactions,
+    set: setReaction
   }
 })
 

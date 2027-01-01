@@ -13,6 +13,7 @@ interface Props extends Omit<
   aside?: ReactNode
   children?: ReactNode
   className?: string
+  variant?: 'default' | 'surface'
 }
 
 // A static row inside List: same inset and height as ListRow, no hover and
@@ -24,10 +25,14 @@ export default function ListItem({
   aside,
   children,
   className,
+  variant = 'default',
   ...props
 }: Props) {
   return (
-    <li {...props} className={cn(LIST.row, className)}>
+    <li
+      {...props}
+      className={cn(LIST.row, variant === 'surface' && 'bg-surface', className)}
+    >
       <ListRowContent
         leading={leading}
         title={title}

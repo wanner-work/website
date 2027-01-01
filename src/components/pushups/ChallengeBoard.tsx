@@ -1,13 +1,16 @@
 import { play } from '@anaarsonist/ruido'
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import SectionHeader from '@/components/admin/ui/SectionHeader'
 import Segmented from '@/components/admin/ui/Segmented'
 import usePushupMutations from '@/hooks/pushups/usePushupMutations'
 import type Burst from '@/interfaces/pushups/Burst'
+import reactionsQuery from '@/methods/pushups/queries/reactionsQuery'
 import type ChallengeState from '@/types/pushups/ChallengeState'
 import ChallengeStats from './ChallengeStats'
 import DayControls from './DayControls'
 import DayPanel from './DayPanel'
+import ReceivedReactions from './ReceivedReactions'
 import SetList from './SetList'
 
 interface Props {
@@ -22,6 +25,10 @@ type Choice = 'today' | 'yesterday'
 // A day that gets done here plays the burst with a sound and a buzz.
 export default function ChallengeBoard({ state }: Props) {
   const { add, remove, confirm } = usePushupMutations()
+  const reactions = useQuery(reactionsQuery())
+  const received = (reactions.data ?? []).filter(
+    (reaction) => reaction.challengeId === state.id && reaction.sender !== null
+  )
   const [choice, setChoice] = useState<Choice>('today')
   const [seen, setSeen] = useState(state)
   const [burst, setBurst] = useState<Burst | null>(null)
@@ -30,7 +37,10 @@ export default function ChallengeBoard({ state }: Props) {
   const yesterday =
     previous && state.open.includes(previous.day) ? previous : undefined
   const switchable = Boolean(
-    yesterday && (!yesterday.complete || choice === 'yesterday')
+    yesterday &&
+    (!yesterday.complete ||
+      choice === 'yesterday' ||
+      received.some((reaction) => reaction.day === yesterday.day))
   )
   const day = switchable && choice === 'yesterday' ? yesterday! : today
   const sets = state.sets.filter((set) => set.day === day.day)
@@ -93,6 +103,9 @@ export default function ChallengeBoard({ state }: Props) {
           yesterday={day !== today}
           onAdd={(count) => add.mutate({ count, day: day.day })}
           onConfirm={() => confirm.mutate({ day: day.day })}
+        />
+        <ReceivedReactions
+          reactions={received.filter((reaction) => reaction.day === day.day)}
         />
         <ChallengeStats
           total={state.total}

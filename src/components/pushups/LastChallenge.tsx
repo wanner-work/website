@@ -1,35 +1,58 @@
+import { useState } from 'react'
+import List from '@/components/admin/ui/list/List'
+import ListItem from '@/components/admin/ui/list/ListItem'
+import ListMore from '@/components/admin/ui/list/ListMore'
 import SectionHeader from '@/components/admin/ui/SectionHeader'
 import formatDay from '@/methods/pushups/days/formatDay'
 import type ChallengeState from '@/types/pushups/ChallengeState'
-import ChallengeStats from './ChallengeStats'
-import DayChart from './DayChart'
 
 interface Props {
   state: ChallengeState
 }
 
-// A challenge that is over: how it ended, its figures and its days.
+const VISIBLE_DAYS = 4
+
 export default function LastChallenge({ state }: Props) {
-  const last = state.days.at(-1)
-  const ended = state.endedOn ? formatDay(state.endedOn, 'd. MMMM yyyy') : ''
+  const [expanded, setExpanded] = useState(false)
+  const days = state.days.toReversed()
+  const visible = expanded ? days : days.slice(0, VISIBLE_DAYS)
+
+  if (days.length === 0) {
+    return null
+  }
 
   return (
     <section className="animate-enter">
       <SectionHeader title="Letzte Challenge" />
-      <p className="text-sm text-muted">
-        {state.status === 'missed' && last
-          ? `Tag ${last.number} am ${ended} nicht geschafft.`
-          : `Am ${ended} beendet.`}
-      </p>
-      <div className="mt-5 border-b border-line">
-        <ChallengeStats total={state.total} daysDone={state.daysDone} />
-      </div>
-      <div className="mt-6">
-        <DayChart
-          days={state.days}
-          missed={state.status === 'missed' ? state.endedOn : undefined}
-        />
-      </div>
+      <List plain>
+        {visible.map((day) => (
+          <ListItem
+            key={day.day}
+            variant="surface"
+            title={`Tag ${day.number}`}
+            subtitle={formatDay(day.day, 'd. MMMM yyyy')}
+            aside={
+              <span className="flex flex-col items-end gap-0.5">
+                {day.complete && (
+                  <span className="text-foreground">Geschafft</span>
+                )}
+                {state.status === 'missed' && day.day === state.endedOn && (
+                  <span className="text-warning">Verpasst</span>
+                )}
+                <span className="text-meta">
+                  {day.done} von {day.target}
+                </span>
+              </span>
+            }
+          />
+        ))}
+        {days.length > VISIBLE_DAYS && (
+          <ListMore
+            expanded={expanded}
+            onToggle={() => setExpanded(!expanded)}
+          />
+        )}
+      </List>
     </section>
   )
 }

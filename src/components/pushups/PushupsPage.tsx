@@ -49,12 +49,10 @@ export default function PushupsPage() {
       ) : state && running ? (
         <ChallengeBoard state={state} />
       ) : (
-        <div className="flex flex-col gap-10">
-          <StartPanel />
-          {state && <LastChallenge state={state} />}
-        </div>
+        <StartPanel />
       )}
       <PeopleList userId={user?.id} />
+      {state && !running && <LastChallenge key={state.id} state={state} />}
     </div>
   )
 }

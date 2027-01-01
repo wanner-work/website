@@ -28,7 +28,7 @@ export default function DayControls({
 
   return (
     <form
-      className="grid grid-cols-4 gap-px border-t border-line bg-line md:grid-cols-[repeat(4,minmax(0,5rem))_minmax(0,1fr)_auto_minmax(0,15rem)]"
+      className="grid grid-cols-4 gap-px border-t border-line bg-line md:grid-cols-3"
       onSubmit={(event) => {
         event.preventDefault()
 
@@ -40,18 +40,20 @@ export default function DayControls({
         }
       }}
     >
-      {PUSHUPS.quick.map((value) => (
-        <button
-          key={value}
-          type="button"
-          data-ruido="tap"
-          aria-label={`${value} Push-ups eintragen`}
-          className={cell}
-          onClick={() => onAdd(value)}
-        >
-          +{value}
-        </button>
-      ))}
+      <div className="contents md:grid md:grid-cols-4 md:gap-px">
+        {PUSHUPS.quick.map((value) => (
+          <button
+            key={value}
+            type="button"
+            data-ruido="tap"
+            aria-label={`${value} Push-ups eintragen`}
+            className={cell}
+            onClick={() => onAdd(value)}
+          >
+            +{value}
+          </button>
+        ))}
+      </div>
       <Input
         name="count"
         type="number"
@@ -66,34 +68,40 @@ export default function DayControls({
         bare
         className="col-span-2 h-14 md:col-span-1"
       />
-      <button
-        type="submit"
-        data-ruido="tap"
-        disabled={!count}
-        className={cn(
-          cell,
-          'col-span-2 px-5 text-sm disabled:cursor-default disabled:text-faint disabled:hover:bg-background md:col-span-1'
-        )}
-      >
-        Eintragen
-      </button>
-      {day.complete ? (
-        <span className="col-span-4 flex h-14 items-center justify-center gap-2 bg-background px-5 text-sm text-muted md:col-span-1">
-          <Check aria-hidden="true" className="size-4" />
-          Bestätigt
-        </span>
-      ) : (
+      <div className="contents md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] md:gap-px">
         <button
-          type="button"
-          data-ruido="toggle"
-          data-ruido-emphasis="strong"
-          className="col-span-4 flex h-14 cursor-pointer touch-manipulation items-center justify-center gap-2 bg-foreground px-5 text-sm font-medium text-background transition duration-200 ease-glide select-none hover:opacity-90 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-background active:scale-95 md:col-span-1"
-          onClick={onConfirm}
+          type="submit"
+          data-ruido="tap"
+          disabled={!count}
+          className={cn(
+            cell,
+            'col-span-2 px-2 text-sm disabled:cursor-default disabled:text-faint disabled:hover:bg-background md:col-span-1'
+          )}
         >
-          <Check aria-hidden="true" className="size-4" strokeWidth={2.5} />
-          {yesterday ? 'Gestern bestätigen' : 'Tag bestätigen'}
+          Eintragen
         </button>
-      )}
+        {day.complete ? (
+          <span className="col-span-4 flex h-14 items-center justify-center gap-2 bg-background px-2 text-sm text-muted md:col-span-1">
+            <Check aria-hidden="true" className="size-4 shrink-0" />
+            Bestätigt
+          </span>
+        ) : (
+          <button
+            type="button"
+            data-ruido="toggle"
+            data-ruido-emphasis="strong"
+            className="col-span-4 flex h-14 cursor-pointer touch-manipulation items-center justify-center gap-2 bg-foreground px-2 text-sm leading-tight font-medium text-background transition duration-200 ease-glide select-none hover:opacity-90 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-background active:scale-95 md:col-span-1"
+            onClick={onConfirm}
+          >
+            <Check
+              aria-hidden="true"
+              className="size-4 shrink-0"
+              strokeWidth={2.5}
+            />
+            {yesterday ? 'Gestern bestätigen' : 'Tag bestätigen'}
+          </button>
+        )}
+      </div>
     </form>
   )
 }

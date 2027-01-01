@@ -3,7 +3,13 @@ import { ORPCError, os } from '@orpc/server'
 import { count, eq } from 'drizzle-orm'
 import * as z from 'zod'
 import database from '../../database/database'
-import { apikey, challenges, entries, user } from '../../database/schema'
+import {
+  apikey,
+  challenges,
+  entries,
+  reactions,
+  user
+} from '../../database/schema'
 import type Context from '../../interfaces/Context'
 import lockAdmins from '../../methods/users/lockAdmins'
 
@@ -14,7 +20,7 @@ const remove = os
       method: 'DELETE',
       summary: 'Delete a user',
       description:
-        'Delete another account with its sessions, passkeys and API keys. Not possible while time entries or push-up challenges belong to it.'
+        'Delete another account with its sessions, passkeys and API keys. Not possible while time entries, push-up challenges or reactions belong to it.'
     })
   )
   .input(z.object({ id: z.string() }))
@@ -47,6 +53,17 @@ const remove = os
       if ((challenge?.challenges ?? 0) > 0) {
         throw new ORPCError('CONFLICT', {
           message: 'Push-up challenges still belong to this user.'
+        })
+      }
+
+      const [reaction] = await executor
+        .select({ reactions: count() })
+        .from(reactions)
+        .where(eq(reactions.userId, input.id))
+
+      if ((reaction?.reactions ?? 0) > 0) {
+        throw new ORPCError('CONFLICT', {
+          message: 'Push-up reactions still belong to this user.'
         })
       }
 

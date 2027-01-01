@@ -57,6 +57,13 @@
       "when": 1798790159740,
       "tag": "0007_app_access_bootstrap",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798821147724,
+      "tag": "0008_pushup_reactions",
+      "breakpoints": true
     }
   ]
 }
