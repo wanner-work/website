@@ -81,9 +81,6 @@ export default function AdminHeader() {
             </Tooltip>
           </>
         )}
-        <Link to="/" className={`hidden sm:inline ${link}`}>
-          Website
-        </Link>
       </div>
       <LoadingBar />
     </header>
