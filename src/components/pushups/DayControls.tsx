@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { useState } from 'react'
 import Input from '@/components/admin/ui/Input'
+import BOARD_LAYOUT from '@/constants/pushups/BOARD_LAYOUT'
 import PUSHUPS from '@/constants/pushups/PUSHUPS'
 import cn from '@/methods/ui/cn'
 import type ChallengeDay from '@/types/pushups/ChallengeDay'
@@ -28,7 +29,7 @@ export default function DayControls({
 
   return (
     <form
-      className="grid grid-cols-4 gap-px border-t border-line bg-line md:grid-cols-3"
+      className={BOARD_LAYOUT.dayControls}
       onSubmit={(event) => {
         event.preventDefault()
 
@@ -40,7 +41,7 @@ export default function DayControls({
         }
       }}
     >
-      <div className="contents md:grid md:grid-cols-4 md:gap-px">
+      <div className={BOARD_LAYOUT.quick}>
         {PUSHUPS.quick.map((value) => (
           <button
             key={value}
@@ -68,7 +69,7 @@ export default function DayControls({
         bare
         className="col-span-2 h-14 md:col-span-1"
       />
-      <div className="contents md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] md:gap-px">
+      <div className={BOARD_LAYOUT.actions}>
         <button
           type="submit"
           data-ruido="tap"

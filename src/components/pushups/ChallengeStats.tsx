@@ -1,4 +1,5 @@
 import Figure from '@/components/admin/figure/Figure'
+import BOARD_LAYOUT from '@/constants/pushups/BOARD_LAYOUT'
 
 interface Props {
   total: number
@@ -15,12 +16,9 @@ export default function ChallengeStats({ total, daysDone, tomorrow }: Props) {
   ]
 
   return (
-    <dl className="grid grid-cols-3 gap-px border-t border-line bg-line">
+    <dl className={BOARD_LAYOUT.stats}>
       {items.map((item) => (
-        <div
-          key={item.label}
-          className="min-w-0 bg-background px-4 py-4 md:px-6"
-        >
+        <div key={item.label} className={BOARD_LAYOUT.stat}>
           <dt className="truncate text-xs text-muted">{item.label}</dt>
           <dd className="mt-1">
             <Figure value={item.value} size="lead" />

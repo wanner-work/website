@@ -1,45 +1,38 @@
-import { useQuery } from '@tanstack/react-query'
 import Button from '@/components/admin/ui/Button'
 import List from '@/components/admin/ui/list/List'
 import ListItem from '@/components/admin/ui/list/ListItem'
 import SectionHeader from '@/components/admin/ui/SectionHeader'
 import useNow from '@/hooks/admin/useNow'
 import getDayKey from '@/methods/pushups/days/getDayKey'
-import challengesQuery from '@/methods/pushups/queries/challengesQuery'
-import reactionsQuery from '@/methods/pushups/queries/reactionsQuery'
+import type ChallengeState from '@/types/pushups/ChallengeState'
+import type Reaction from '@/types/pushups/Reaction'
 import ReactionButton from './ReactionButton'
 
 interface Props {
-  // The signed-in person, who is left out.
-  userId?: string
+  challenges: ChallengeState[]
+  reactions?: Reaction[]
+  onRetryReactions?: () => void
 }
 
 // The running challenges of everyone else, with where they are today.
-// Hidden while nobody else has one.
-export default function PeopleList({ userId }: Props) {
-  const challenges = useQuery(challengesQuery())
-  const reactions = useQuery(reactionsQuery())
+export default function PeopleList({
+  challenges,
+  reactions,
+  onRetryReactions
+}: Props) {
   const dayKey = getDayKey(new Date(useNow(true, 15_000)))
-  const others = (challenges.data ?? []).filter(
-    (challenge) =>
-      challenge.user.id !== userId && challenge.status === 'running'
-  )
-
-  if (others.length === 0) {
-    return null
-  }
 
   return (
     <section className="animate-enter">
       <SectionHeader title="Im Team">
-        {reactions.isLoadingError && (
-          <Button size="sm" onClick={() => void reactions.refetch()}>
+        {onRetryReactions && (
+          <Button size="sm" onClick={onRetryReactions}>
             Reaktionen erneut laden
           </Button>
         )}
       </SectionHeader>
       <List>
-        {others.map((challenge) => {
+        {challenges.map((challenge) => {
           const today = challenge.days.at(-1)
 
           return (
@@ -66,12 +59,12 @@ export default function PeopleList({ userId }: Props) {
                   challengeId={challenge.id}
                   day={today.day}
                   name={challenge.user.name}
-                  reactions={(reactions.data ?? []).filter(
+                  reactions={(reactions ?? []).filter(
                     (reaction) =>
                       reaction.challengeId === challenge.id &&
                       reaction.day === today.day
                   )}
-                  ready={reactions.data !== undefined && today.day === dayKey}
+                  ready={reactions !== undefined && today.day === dayKey}
                 />
               )}
             </ListItem>

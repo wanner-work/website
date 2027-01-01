@@ -1,12 +1,11 @@
 import { play } from '@anaarsonist/ruido'
-import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import SectionHeader from '@/components/admin/ui/SectionHeader'
 import Segmented from '@/components/admin/ui/Segmented'
 import usePushupMutations from '@/hooks/pushups/usePushupMutations'
 import type Burst from '@/interfaces/pushups/Burst'
-import reactionsQuery from '@/methods/pushups/queries/reactionsQuery'
 import type ChallengeState from '@/types/pushups/ChallengeState'
+import type Reaction from '@/types/pushups/Reaction'
 import ChallengeStats from './ChallengeStats'
 import DayControls from './DayControls'
 import DayPanel from './DayPanel'
@@ -15,6 +14,7 @@ import SetList from './SetList'
 
 interface Props {
   state: ChallengeState
+  reactions: Reaction[]
 }
 
 type Choice = 'today' | 'yesterday'
@@ -23,10 +23,9 @@ type Choice = 'today' | 'yesterday'
 // the figures of the challenge), then the sets of the day. While
 // yesterday is still short it can be chosen and finished until midnight.
 // A day that gets done here plays the burst with a sound and a buzz.
-export default function ChallengeBoard({ state }: Props) {
+export default function ChallengeBoard({ state, reactions }: Props) {
   const { add, remove, confirm } = usePushupMutations()
-  const reactions = useQuery(reactionsQuery())
-  const received = (reactions.data ?? []).filter(
+  const received = reactions.filter(
     (reaction) => reaction.challengeId === state.id && reaction.sender !== null
   )
   const [choice, setChoice] = useState<Choice>('today')

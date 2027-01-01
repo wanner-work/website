@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import Figure from '@/components/admin/figure/Figure'
 import Input from '@/components/admin/ui/Input'
+import BOARD_LAYOUT from '@/constants/pushups/BOARD_LAYOUT'
 import PUSHUPS from '@/constants/pushups/PUSHUPS'
 import useNow from '@/hooks/admin/useNow'
 import usePushupMutations from '@/hooks/pushups/usePushupMutations'
 import formatPeriodDate from '@/methods/admin/period/formatPeriodDate'
 import cn from '@/methods/ui/cn'
-
-const PRESETS = [30, 40, 50, 75, 100]
 
 const cell =
   'flex h-14 cursor-pointer touch-manipulation items-center justify-center bg-background text-body tabular-nums transition-colors duration-200 ease-glide select-none hover:bg-surface focus-visible:-outline-offset-2'
@@ -59,12 +58,15 @@ export default function StartPanel() {
             value={text}
             onChange={(event) => setText(event.target.value)}
             onFocus={(event) => event.target.select()}
-            className="w-48 [appearance:textfield] border-b border-transparent bg-transparent text-hero font-medium tabular-nums outline-none transition-colors hover:border-line focus:border-foreground [&::-webkit-inner-spin-button]:appearance-none md:w-60"
+            className={cn(
+              BOARD_LAYOUT.startFigure,
+              'w-48 [appearance:textfield] border-b border-transparent bg-transparent text-hero font-medium tabular-nums outline-none transition-colors hover:border-line focus:border-foreground [&::-webkit-inner-spin-button]:appearance-none md:w-60'
+            )}
           />
         </label>
       </div>
-      <div className="grid grid-cols-5 gap-px border-t border-line bg-line md:grid-cols-[repeat(5,minmax(0,5rem))_minmax(0,1fr)_minmax(0,15rem)]">
-        {PRESETS.map((value) => (
+      <div className={BOARD_LAYOUT.startControls}>
+        {PUSHUPS.startPresets.map((value) => (
           <button
             key={value}
             type="button"
@@ -82,7 +84,11 @@ export default function StartPanel() {
           inputMode="numeric"
           min={1}
           max={PUSHUPS.maxStart}
-          value={count !== undefined && PRESETS.includes(count) ? '' : text}
+          value={
+            count !== undefined && PUSHUPS.startPresets.includes(count)
+              ? ''
+              : text
+          }
           onChange={(event) => setText(event.target.value)}
           placeholder="Andere Zahl"
           aria-label="Andere Zahl am ersten Tag"
@@ -100,9 +106,9 @@ export default function StartPanel() {
           {start.isPending ? 'Wird gestartet …' : 'Challenge starten'}
         </button>
       </div>
-      <dl className="grid grid-cols-3 divide-x divide-line border-t border-line">
+      <dl className={BOARD_LAYOUT.stats}>
         {outlook.map((item) => (
-          <div key={item.label} className="min-w-0 px-4 py-4 md:px-6">
+          <div key={item.label} className={BOARD_LAYOUT.stat}>
             <dt className="truncate text-xs text-muted">{item.label}</dt>
             <dd className="mt-1">
               <Figure value={item.value} size="lead" />
