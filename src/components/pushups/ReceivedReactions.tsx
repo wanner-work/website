@@ -15,7 +15,7 @@ export default function ReceivedReactions({ reactions }: Props) {
   }
 
   return (
-    <div className="flex items-start gap-2 bg-surface px-4 py-3 text-sm md:px-6">
+    <div className="flex items-start gap-2 border-t border-line bg-surface px-4 py-3 text-sm md:px-6">
       <Heart aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <p className="min-w-0 wrap-break-word">
         <span className="text-muted">Angefeuert von </span>
