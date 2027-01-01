@@ -24,7 +24,7 @@ export default function Field({
   if (info || htmlFor) {
     return (
       <div className={cn('flex flex-col gap-1.5', className)}>
-        <div className="flex items-center gap-1">
+        <div className="flex min-h-6 items-center gap-1 pointer-coarse:min-h-11">
           <label htmlFor={htmlFor} className="text-xs text-muted">
             {label}
           </label>
@@ -38,7 +38,9 @@ export default function Field({
 
   return (
     <label className={cn('flex flex-col gap-1.5', className)}>
-      <span className="text-xs text-muted">{label}</span>
+      <span className="flex min-h-6 items-center text-xs text-muted pointer-coarse:min-h-11">
+        {label}
+      </span>
       {children}
       {hint && <span className="text-note text-faint">{hint}</span>}
     </label>

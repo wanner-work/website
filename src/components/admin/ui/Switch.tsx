@@ -4,22 +4,33 @@ interface Props {
   checked: boolean
   onChange: (checked: boolean) => void
   label: string
+  ariaLabel?: string
+  disabled?: boolean
   className?: string
 }
 
 // A labelled switch: the label and the switch share one centre line, square
 // corners like the rest of the admin. The thumb is centred in the track and
 // keeps the same inset on both sides in either state.
-export default function Switch({ checked, onChange, label, className }: Props) {
+export default function Switch({
+  checked,
+  onChange,
+  label,
+  ariaLabel,
+  disabled,
+  className
+}: Props) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
+      aria-label={ariaLabel}
+      disabled={disabled}
       data-ruido="select"
       onClick={() => onChange(!checked)}
       className={cn(
-        'inline-flex h-11 cursor-pointer items-center gap-2.5 text-sm text-muted transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:h-10',
+        'inline-flex h-11 cursor-pointer items-center gap-2.5 text-sm text-muted transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-default disabled:hover:text-muted md:h-10',
         className
       )}
     >

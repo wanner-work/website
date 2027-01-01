@@ -1,5 +1,5 @@
 const SOCIAL = {
-  name: 'Admin',
+  name: 'Workspace',
   summary:
     'A home for small tools: time tracking, daily challenges and accounts.',
   image: '/og/admin.png'

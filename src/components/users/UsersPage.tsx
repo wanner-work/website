@@ -12,6 +12,7 @@ import InfoTip from '@/components/admin/ui/tooltip/InfoTip'
 import SITE from '@/constants/SITE'
 import usersQuery from '@/methods/worktime/queries/usersQuery'
 import type UserItem from '@/types/users/UserItem'
+import AccessPanel from './AccessPanel'
 import UserDialog from './UserDialog'
 import UserRow from './UserRow'
 
@@ -71,6 +72,9 @@ export default function UsersPage() {
             <Empty title="No accounts yet." />
           )}
         </SettingsSection>
+        {(users.isPending || Boolean(users.data?.length)) && (
+          <AccessPanel users={users.data} />
+        )}
       </div>
       <UserDialog
         open={dialogOpen}

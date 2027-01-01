@@ -14,6 +14,7 @@ export default function AdminHeader() {
   })
   const app = APPS.items.find((item) => pathname.startsWith(item.to))
   const signedIn = pathname !== '/admin/login'
+  const overview = pathname === '/admin' || pathname === '/admin/'
   const link =
     'text-muted transition-colors duration-200 hover:text-foreground data-[status=active]:text-foreground'
 
@@ -24,8 +25,8 @@ export default function AdminHeader() {
         className="flex min-w-0 items-center gap-2.5 text-sm"
       >
         <Link
-          to="/admin"
-          aria-label="Apps"
+          to={overview ? '/' : '/admin'}
+          aria-label={overview ? 'wanner.work' : 'Apps'}
           className="group/home flex shrink-0 items-center gap-2.5 font-medium tracking-tight"
         >
           <span className="w-6 transition-transform duration-500 ease-glide group-hover/home:-translate-x-px group-hover/home:-translate-y-0.5">
@@ -61,24 +62,26 @@ export default function AdminHeader() {
               const Indicator = APP_VIEWS[item.id].indicator
               return Indicator ? <Indicator key={item.id} /> : null
             })}
-            <Tooltip content="Settings">
-              <Link
-                to="/admin/settings"
-                aria-label="Settings"
-                className={`flex size-11 items-center justify-center ${link}`}
-              >
-                <Settings className="size-4" />
-              </Link>
-            </Tooltip>
-            <Tooltip content="Account">
-              <Link
-                to="/admin/account"
-                aria-label="Account"
-                className={`flex size-11 items-center justify-center ${link}`}
-              >
-                <UserRound className="size-4" />
-              </Link>
-            </Tooltip>
+            <div className="flex items-center">
+              <Tooltip content="Settings">
+                <Link
+                  to="/admin/settings"
+                  aria-label="Settings"
+                  className={`flex size-11 items-center justify-center ${link}`}
+                >
+                  <Settings className="size-4" />
+                </Link>
+              </Tooltip>
+              <Tooltip content="Account">
+                <Link
+                  to="/admin/account"
+                  aria-label="Account"
+                  className={`flex size-11 items-center justify-center ${link}`}
+                >
+                  <UserRound className="size-4" />
+                </Link>
+              </Tooltip>
+            </div>
           </>
         )}
       </div>

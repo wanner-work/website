@@ -8,14 +8,14 @@ import useApps from '@/hooks/admin/useApps'
 export default function AppsPage() {
   const { apps } = useApps()
   useEffect(() => {
-    document.title = `Admin · ${SITE.name}`
+    document.title = `Workspace · ${SITE.name}`
   }, [])
 
   return (
     <>
       <header className="px-4 pt-14 pb-12 md:px-6 md:pt-20 md:pb-16">
-        <h1 className="text-display font-medium text-balance motion-safe:animate-rise md:text-title">
-          Apps
+        <h1 className="text-display font-medium text-balance motion-safe:animate-rise-quick md:text-title">
+          Workspace
         </h1>
       </header>
       <div className="h-10 border-y border-line">
