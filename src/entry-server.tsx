@@ -15,7 +15,7 @@ import createApplicationRouter from '@/methods/routing/createApplicationRouter'
 async function render(pathname: string) {
   if (isAdminPath(pathname)) {
     return {
-      head: renderAdminHead(),
+      head: renderAdminHead(pathname),
       html: '',
       status: 200
     }

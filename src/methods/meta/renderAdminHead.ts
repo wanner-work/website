@@ -1,10 +1,11 @@
-import SITE from '@/constants/SITE'
+import getAdminMeta from './getAdminMeta'
+import renderHead from './renderHead'
 
-// The admin is private and rendered on the client: no social tags, never
-// indexed. The pages set their own titles.
-export default function renderAdminHead() {
+// Only public app descriptions and illustrations are shared, never account data.
+// The admin stays client-rendered and is never indexed.
+export default function renderAdminHead(pathname: string) {
   return [
-    `<title>Admin · ${SITE.name}</title>`,
+    renderHead(getAdminMeta(pathname)),
     '<meta name="robots" content="noindex, nofollow" />'
   ].join('\n    ')
 }

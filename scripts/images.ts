@@ -7,11 +7,12 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { runnerImport } from 'vite'
 import type LogoGeometry from '../src/classes/brand/LogoGeometry.ts'
+import SOCIAL from '../src/constants/admin/SOCIAL.ts'
+import type APPS from '../src/constants/APPS.ts'
 import BRAND from '../src/constants/BRAND.ts'
 import LOGO from '../src/constants/LOGO.ts'
 import PROJECTS from '../src/constants/PROJECTS.ts'
 import type LogoPoint from '../src/interfaces/brand/LogoPoint.ts'
-import type Project from '../src/interfaces/projects/Project.ts'
 import type getGridLines from '../src/methods/brand/getGridLines.ts'
 
 interface Job {
@@ -34,16 +35,21 @@ const options = {
   logLevel: 'silent' as const,
   resolve: { alias: { '@': source } }
 }
-const [{ module: geometry }, { module: grid }] = await Promise.all([
-  runnerImport<{ default: typeof LogoGeometry }>(
-    join(source, 'classes/brand/LogoGeometry.ts'),
-    options
-  ),
-  runnerImport<{ default: typeof getGridLines }>(
-    join(source, 'methods/brand/getGridLines.ts'),
-    options
-  )
-])
+const [{ module: geometry }, { module: grid }, { module: apps }] =
+  await Promise.all([
+    runnerImport<{ default: typeof LogoGeometry }>(
+      join(source, 'classes/brand/LogoGeometry.ts'),
+      options
+    ),
+    runnerImport<{ default: typeof getGridLines }>(
+      join(source, 'methods/brand/getGridLines.ts'),
+      options
+    ),
+    runnerImport<{ default: typeof APPS }>(
+      join(source, 'constants/APPS.ts'),
+      options
+    )
+  ])
 const logo = `<svg class="mark" viewBox="${LOGO.viewBox}"><path d="${LOGO.first}" /><path d="${LOGO.second}" /><path d="${LOGO.flag}" /></svg>`
 
 function escapeHtml(value: string) {
@@ -235,7 +241,12 @@ function createFigure(width: number, height: number) {
 // construction lines of the mark (without the mark) and the cover screenshot
 // in a hairline frame whose top left corner sits on the top left corner of
 // the mark, with the corners of the mark marked along its top edge.
-function createProject(project: Project, width: number, height: number) {
+function createFrame(
+  meta: string,
+  frameHeight: number,
+  width: number,
+  height: number
+) {
   const foreground = BRAND.sand
   const background = BRAND.night
   const mix = (amount: number) =>
@@ -244,14 +255,12 @@ function createProject(project: Project, width: number, height: number) {
   const x = 604
   const y = 232
   const scale = 528 / LOGO.width
-  const cover = project.images.cover
   const frame = {
     x,
     y,
     width: 700,
-    height: cover ? Math.round((700 * cover.height) / cover.width) : 438
+    height: frameHeight
   }
-  const meta = `${project.year} · ${project.kind}`
   const construction = createConstruction({
     shape,
     x,
@@ -289,6 +298,54 @@ function createProject(project: Project, width: number, height: number) {
   <text class="note" x="${x}" y="${y - 22}" dominant-baseline="central">${escapeHtml(meta)}</text>
 </svg>`
   }
+}
+
+// Purpose-made sample figures, not screenshots of private admin data.
+function createAdminPreview(id: string) {
+  const ink = BRAND.sand
+  const muted = `color-mix(in srgb, ${ink} 55%, ${BRAND.night})`
+  const line = `color-mix(in srgb, ${ink} 20%, ${BRAND.night})`
+  const text = (x: number, y: number, label: string, size = 18) =>
+    `<text x="${x}" y="${y}" fill="${ink}" font-size="${size}">${escapeHtml(label)}</text>`
+  let content = ''
+
+  if (id === 'worktime') {
+    content = `${text(32, 45, 'Diese Woche')}
+      ${text(32, 142, '28:45', 76)}
+      <g fill="${muted}">${[62, 112, 86, 144, 103].map((height, index) => `<rect x="${32 + index * 126}" y="${338 - height}" width="90" height="${height}" />`).join('')}</g>
+      <path d="M32 338H668" stroke="${line}" />
+      ${['Mo', 'Di', 'Mi', 'Do', 'Fr'].map((day, index) => text(32 + index * 126, 370, day)).join('')}`
+  } else if (id === 'pushups') {
+    content = `${text(32, 45, 'Tag 15')}
+      ${text(32, 152, '64', 96)}${text(170, 150, '/ 64', 36)}
+      <path d="m480 110 23 23 42-48" fill="none" stroke="${ink}" stroke-width="3" />
+      <path d="M32 203H668" stroke="${line}" />
+      ${text(32, 251, 'Jeden Tag einen mehr.')}
+      ${Array.from({ length: 15 }, (_, index) => {
+        const x = 32 + index * 43
+        return `<rect x="${x}" y="294" width="33" height="40" fill="${index === 14 ? ink : muted}" /><path d="m${x + 9} 314 5 5 10-12" fill="none" stroke="${BRAND.night}" stroke-width="2" />`
+      }).join('')}`
+  } else if (id === 'users') {
+    content = `${text(32, 45, 'Accounts')}
+      ${text(32, 135, 'App access', 52)}
+      ${apps.default.items
+        .map((app, index) => {
+          const y = 212 + index * 72
+          return `<path d="M32 ${y - 36}H668" stroke="${line}" />${text(32, y + 7, app.name, 24)}<path d="m610 ${y} 7 7 14-17" fill="none" stroke="${ink}" stroke-width="2" />`
+        })
+        .join('')}`
+  } else {
+    content = `${text(32, 45, 'Your apps')}
+      ${text(32, 124, 'A place for your tools.', 44)}
+      ${apps.default.items
+        .map((app, index) => {
+          const x = 32 + index * 220
+          return `<rect x="${x}" y="174" width="196" height="192" fill="none" stroke="${line}" />${text(x + 18, 209, `Fig. ${index + 1}`, 14)}${text(x + 18, 273, ['28:45', '64 / 64', 'Aa'][index] ?? app.name, 34)}${text(x + 18, 339, app.name)}`
+        })
+        .join('')}`
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="438" viewBox="0 0 700 438" style="display:block;background:${BRAND.night};font-family:Geist,sans-serif;font-variant-numeric:tabular-nums">${content}</svg>`
 }
 
 function createIco(images: Buffer[], sizes: number[]) {
@@ -356,7 +413,13 @@ const jobs: Job[] = [
   ...PROJECTS.items
     .filter((project) => project.images.cover && project.images.social)
     .map((project, index) => {
-      const figure = createProject(project, 1200, 630)
+      const cover = project.images.cover
+      const figure = createFrame(
+        `${project.year} · ${project.kind}`,
+        cover ? Math.round((700 * cover.height) / cover.width) : 438,
+        1200,
+        630
+      )
 
       return {
         template: 'project.html',
@@ -379,11 +442,49 @@ const jobs: Job[] = [
           // Long summaries get a smaller size so they stay at three lines.
           SUMMARY_SIZE: String(project.summary.length > 100 ? 22 : 24),
           FIGURE: String(index + 1),
-          SLUG: escapeHtml(project.slug),
-          IMAGE: join(publicDirectory, project.images.cover?.src ?? '')
+          LABEL: `Project, ${escapeHtml(project.slug)}`,
+          CONTENT: `<img src="${join(publicDirectory, cover?.src ?? '')}" />`
         }
       }
-    })
+    }),
+  ...[
+    { id: 'admin', name: SOCIAL.name, summary: SOCIAL.summary, to: '/admin' },
+    ...apps.default.items
+  ].map((app, index) => {
+    const figure = createFrame(
+      app.id === 'admin' ? 'Your apps' : `Admin / ${app.name}`,
+      438,
+      1200,
+      630
+    )
+
+    return {
+      template: 'project.html',
+      out: join(
+        publicDirectory,
+        app.id === 'admin' ? SOCIAL.image : `/og/admin/${app.id}.png`
+      ),
+      width: 1200,
+      height: 630,
+      values: {
+        BG: BRAND.night,
+        FG: BRAND.sand,
+        LOGO: logo,
+        DRAWING: figure.backdrop,
+        OVERLAY: figure.overlay,
+        SHOT_X: String(figure.frame.x),
+        SHOT_Y: String(figure.frame.y),
+        SHOT_W: String(figure.frame.width),
+        NAME: escapeHtml(app.name),
+        NAME_SIZE: '88',
+        SUMMARY: escapeHtml(app.summary),
+        SUMMARY_SIZE: String(app.summary.length > 100 ? 22 : 24),
+        FIGURE: String(index + 1),
+        LABEL: escapeHtml(app.to),
+        CONTENT: createAdminPreview(app.id)
+      }
+    }
+  })
 ]
 
 const browser = await chromium.launch()
