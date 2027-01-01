@@ -7,7 +7,10 @@ import DialogBody from '@/components/admin/ui/dialog/DialogBody'
 import DialogFooter from '@/components/admin/ui/dialog/DialogFooter'
 import Field from '@/components/admin/ui/Field'
 import Input from '@/components/admin/ui/Input'
+import Select from '@/components/admin/ui/select/Select'
+import Switch from '@/components/admin/ui/Switch'
 import InfoTip from '@/components/admin/ui/tooltip/InfoTip'
+import APPS from '@/constants/APPS'
 import useToast from '@/hooks/admin/useToast'
 import readText from '@/methods/forms/readText'
 import type UserItem from '@/types/users/UserItem'
@@ -15,6 +18,7 @@ import type UserItem from '@/types/users/UserItem'
 interface Props {
   // The account to edit; without it the form creates a new one.
   user?: UserItem
+  self: boolean
   onDone: () => void
   onPassword?: () => void
   onRemove?: () => void
@@ -25,6 +29,7 @@ interface Props {
 // e-mail of one. Editing another person also offers password and removal.
 export default function UserForm({
   user,
+  self,
   onDone,
   onPassword,
   onRemove,
@@ -34,6 +39,8 @@ export default function UserForm({
   const { notify } = useToast()
   const [error, setError] = useState<string>()
   const [finishing, setFinishing] = useState(false)
+  const [role, setRole] = useState<'admin' | 'normal'>(user?.role ?? 'normal')
+  const [apps, setApps] = useState(user?.apps ?? [])
 
   const finish = async (title: string) => {
     setFinishing(true)
@@ -45,13 +52,19 @@ export default function UserForm({
   const create = useMutation(
     orpc.users.create.mutationOptions({
       onSuccess: (created) => finish(`${created.name} can sign in now`),
-      onError: (failure) => setError(failure.message)
+      onError: () =>
+        setError(
+          'The user could not be created. Check the details and try again.'
+        )
     })
   )
   const update = useMutation(
     orpc.users.update.mutationOptions({
       onSuccess: (updated) => finish(`${updated.name} saved`),
-      onError: (failure) => setError(failure.message)
+      onError: () =>
+        setError(
+          'The user could not be saved. Check the details and try again.'
+        )
     })
   )
   const pending = create.isPending || update.isPending || finishing
@@ -70,7 +83,9 @@ export default function UserForm({
         const values = {
           name: readText(form, 'name').trim(),
           username: readText(form, 'username').trim(),
-          email: readText(form, 'email').trim()
+          email: readText(form, 'email').trim(),
+          role,
+          apps
         }
 
         setError(undefined)
@@ -139,6 +154,50 @@ export default function UserForm({
                 autoComplete="new-password"
               />
             </Field>
+          )}
+          <Field
+            label="Role"
+            htmlFor="user-role"
+            info={
+              <InfoTip label="Role">
+                Admins can open every app and manage other users. You cannot
+                remove your own admin role.
+              </InfoTip>
+            }
+          >
+            <Select
+              id="user-role"
+              value={role}
+              onValueChange={(value) =>
+                setRole(value === 'admin' ? 'admin' : 'normal')
+              }
+              disabled={pending || self}
+              items={[
+                { value: 'normal', label: 'Normal' },
+                { value: 'admin', label: 'Admin' }
+              ]}
+            />
+          </Field>
+          {role === 'normal' && (
+            <fieldset className="flex flex-col gap-2" disabled={pending}>
+              <legend className="mb-2 text-xs text-muted">Apps</legend>
+              {APPS.items
+                .filter((app) => app.id !== 'users')
+                .map((app) => (
+                  <Switch
+                    key={app.id}
+                    label={app.name}
+                    checked={apps.includes(app.id)}
+                    onChange={(checked) =>
+                      setApps((previous) =>
+                        checked
+                          ? [...previous, app.id]
+                          : previous.filter((id) => id !== app.id)
+                      )
+                    }
+                  />
+                ))}
+            </fieldset>
           )}
           {error && <AuthError>{error}</AuthError>}
         </div>

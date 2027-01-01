@@ -1,3 +1,4 @@
+import guardApp from '../methods/users/guardApp'
 import createClient from '../procedures/worktime/clients/create'
 import listClients from '../procedures/worktime/clients/list'
 import removeClient from '../procedures/worktime/clients/remove'
@@ -24,7 +25,7 @@ import updateTimer from '../procedures/worktime/timer/update'
 
 // The procedures of Worktime, under `worktime` in the router: served over RPC
 // as `client.worktime.*` and to agents as MCP tools named `worktime_*`.
-const worktime = {
+const worktime = guardApp('worktime').router({
   clients: {
     list: listClients,
     create: createClient,
@@ -60,6 +61,6 @@ const worktime = {
     get: getSettings,
     update: updateSettings
   }
-}
+})
 
 export default worktime

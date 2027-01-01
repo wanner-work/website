@@ -20,6 +20,7 @@ export default function UserRow({ user, self, onEdit }: Props) {
         </span>
       }
       cue="Edit"
+      aside={user.role === 'admin' ? 'Admin' : 'Normal'}
       onClick={onEdit}
     />
   )

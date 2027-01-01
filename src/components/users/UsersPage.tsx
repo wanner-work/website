@@ -6,11 +6,9 @@ import SettingsSection from '@/components/admin/settings/SettingsSection'
 import Button from '@/components/admin/ui/Button'
 import Empty from '@/components/admin/ui/Empty'
 import List from '@/components/admin/ui/list/List'
-import ListItem from '@/components/admin/ui/list/ListItem'
 import ListSkeleton from '@/components/admin/ui/ListSkeleton'
 import PageHeader from '@/components/admin/ui/PageHeader'
 import InfoTip from '@/components/admin/ui/tooltip/InfoTip'
-import APPS from '@/constants/APPS'
 import SITE from '@/constants/SITE'
 import usersQuery from '@/methods/worktime/queries/usersQuery'
 import type UserItem from '@/types/users/UserItem'
@@ -72,20 +70,6 @@ export default function UsersPage() {
           ) : (
             <Empty title="No accounts yet." />
           )}
-        </SettingsSection>
-        <SettingsSection
-          title="Access"
-          info={
-            <InfoTip label="Access">
-              Which apps a user can open. For now every account opens every app.
-            </InfoTip>
-          }
-        >
-          <List>
-            {APPS.items.map((app) => (
-              <ListItem key={app.id} title={app.name} aside="All users" />
-            ))}
-          </List>
         </SettingsSection>
       </div>
       <UserDialog

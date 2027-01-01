@@ -129,7 +129,11 @@ the overview, header, API and MCP pick it up from its entry.
   the MCP prefix and the Postgres schema. Never change it once deployed.
 - **Entry file:** `src/constants/apps/<ID>.ts`, typed with `AdminApp`
   (`src/interfaces/admin/AdminApp.ts`): `id`, `name`, `to`, `summary`,
-  `language` (of the interface), `preview` and an optional `indicator`.
+  `language` (of the interface). Entries and `APPS` contain only data and
+  type imports: the server uses them for access checks and must never load
+  React components through them. Client-only views are registered by app id
+  in `src/constants/admin/APP_VIEWS.ts` (`AppView`: `preview` and an
+  optional `indicator`).
   Register it in `src/constants/APPS.ts`; the order there is the order on
   `/admin`. The overview, its counts and the breadcrumb in
   `AdminHeader` come from this registry, never list apps anywhere else.
@@ -187,16 +191,19 @@ the overview, header, API and MCP pick it up from its entry.
   no own colours beyond what the app needs for its items.
 - **Shared:** `/admin/account` is only the signed-in person's own account:
   profile, password (with the current one), passkeys and API keys. It never
-  manages other people and holds nothing app-specific. An API key opens the
-  tools of every app, acting as its owner. `/admin/settings` holds the global
+  manages other people and holds nothing app-specific. An API key opens only
+  the apps currently permitted to its owner. `/admin/settings` holds the global
   preferences of the admin: sounds per browser and the MCP connection;
   nothing app-specific (app settings stay in the app, e.g. the rounding and
   report sender in Worktime).
-- **Access:** for now every user opens every app; the Users app shows this per
-  app. Per-app access, when it comes, belongs to the Users app: a table in
-  the `users` schema (user id × app id), managed on its page, and one check
-  used everywhere (the overview, the app routes, the app's procedures and
-  its MCP tools), never a comparison spread over the code.
+- **Access:** Better Auth's admin plugin owns the roles `admin` and `normal`.
+  Admins open every app and manage users; normal accounts open only apps
+  granted in `users.app_access` (user id × app id). Users itself is
+  admin-only. `getAccess` reads the current role and grants from Postgres
+  and uses Better Auth's permission check; `guardApp` protects whole app
+  routers for both RPC and MCP. `users.access` supplies the same result to
+  the overview, header and route guard. New accounts have no grants by
+  default. Account changes cannot remove the acting admin's own role.
 
 ## Admin interface
 
@@ -312,15 +319,20 @@ Build screens from the shared kits; never a page-specific copy.
 ## Users
 
 - Entry `src/constants/apps/USERS.ts`, page `src/components/users/UsersPage.tsx`
-  at `/admin/users`, router `server/routers/users.ts`. No tables of its own:
-  it manages the Better Auth tables in `public`.
-- Create (`users.create`: Better Auth sign-up on the server, which the sign-up
-  hook lets pass), change name, username and e-mail (`users.update`, with the
+  at `/admin/users`, router `server/routers/users.ts`. Accounts and roles
+  belong to Better Auth in `public`; app grants live in `users.app_access`.
+  The user dialog edits the role and app grants along with account details.
+  `lockAdmins` serializes demotions/removals and rechecks the acting admin.
+- Create (`users.create`: Better Auth admin plugin on the server), change
+  name, username and e-mail (`users.update`, with the
   username rules of the plugin: stored lowercase, shown as entered), set a
   new password for someone else (`users.password`: hashed by Better Auth,
   ends their sessions) and remove (`users.remove`). Your own password is
   changed under Account, and you can't remove yourself.
-- Only `users.list` is an MCP tool. `users.remove` refuses while an app keeps
+- Only `users.list` is an MCP tool, a shared directory for app users rather
+  than a management endpoint; roles and grants are returned only to admins.
+  `users.access` returns only the caller's role and grants over RPC.
+  `users.remove` refuses while an app keeps
   data of that person (Worktime entries, Push-ups challenges); a new app with
   data of a person adds its check there. This is the one place that reads
   other apps' tables.

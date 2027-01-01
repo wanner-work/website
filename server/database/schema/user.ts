@@ -5,6 +5,12 @@ import { boolean, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
 const user = pgTable('user', {
   id: text().primaryKey(),
   name: text().notNull(),
+  role: text({ enum: ['admin', 'normal'] })
+    .notNull()
+    .default('normal'),
+  banned: boolean().default(false),
+  banReason: text(),
+  banExpires: timestamp({ withTimezone: true }),
   email: text().notNull().unique(),
   emailVerified: boolean().notNull().default(false),
   image: text(),

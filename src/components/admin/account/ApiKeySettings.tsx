@@ -82,9 +82,9 @@ export default function ApiKeySettings() {
       title="API keys"
       info={
         <InfoTip label="API keys">
-          For your agents on the MCP endpoint /mcp: the tools of every app,
-          acting as you. Send the key as x-api-key header. A new key is shown
-          only once.
+          For your agents on the MCP endpoint /mcp, with your current app
+          access. Send the key as x-api-key header. A new key is shown only
+          once.
         </InfoTip>
       }
     >

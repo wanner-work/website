@@ -1,3 +1,5 @@
+import guardApp from '../methods/users/guardApp'
+import access from '../procedures/users/access'
 import createUser from '../procedures/users/create'
 import listUsers from '../procedures/users/list'
 import setPassword from '../procedures/users/password'
@@ -8,11 +10,14 @@ import updateUser from '../procedures/users/update'
 // `list` is an MCP tool (`users_list`): agents can see who works here, but
 // not manage accounts (server/handlers/mcp.ts).
 const users = {
+  access,
   list: listUsers,
-  create: createUser,
-  update: updateUser,
-  password: setPassword,
-  remove: removeUser
+  ...guardApp('users').router({
+    create: createUser,
+    update: updateUser,
+    password: setPassword,
+    remove: removeUser
+  })
 }
 
 export default users

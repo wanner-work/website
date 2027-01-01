@@ -1,3 +1,4 @@
+import guardApp from '../methods/users/guardApp'
 import endChallenge from '../procedures/pushups/challenge/end'
 import getChallenge from '../procedures/pushups/challenge/get'
 import listChallenges from '../procedures/pushups/challenge/list'
@@ -8,7 +9,7 @@ import removeSet from '../procedures/pushups/sets/remove'
 
 // The procedures of Push-ups, under `pushups` in the router: served over RPC
 // as `client.pushups.*` and to agents as MCP tools named `pushups_*`.
-const pushups = {
+const pushups = guardApp('pushups').router({
   challenge: {
     get: getChallenge,
     list: listChallenges,
@@ -22,6 +23,6 @@ const pushups = {
   days: {
     confirm: confirmDay
   }
-}
+})
 
 export default pushups

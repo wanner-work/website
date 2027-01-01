@@ -1,5 +1,3 @@
-import TimerChip from '@/components/worktime/timer/TimerChip'
-import WorktimePreview from '@/components/worktime/WorktimePreview'
 import type AdminApp from '@/interfaces/admin/AdminApp'
 
 const WORKTIME: AdminApp = {
@@ -8,9 +6,7 @@ const WORKTIME: AdminApp = {
   to: '/admin/worktime',
   summary:
     'Time tracking for clients and projects: a timer, manual entries, reports and a PDF for every client.',
-  language: 'German',
-  preview: WorktimePreview,
-  indicator: TimerChip
+  language: 'German'
 }
 
 export default WORKTIME

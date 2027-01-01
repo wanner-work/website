@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import ArrowRightIcon from '@/components/icons/ArrowRightIcon'
+import APP_VIEWS from '@/constants/admin/APP_VIEWS'
 import type AdminApp from '@/interfaces/admin/AdminApp'
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 // The card of an app on /admin: its live preview as the cover, then name,
 // language and summary.
 export default function AppCard({ app }: Props) {
-  const Preview = app.preview
+  const Preview = APP_VIEWS[app.id].preview
 
   return (
     <Link to={app.to} className="group block focus-visible:outline-offset-4">

@@ -5,6 +5,7 @@ import * as z from 'zod'
 import database from '../../database/database'
 import { apikey, challenges, entries, user } from '../../database/schema'
 import type Context from '../../interfaces/Context'
+import lockAdmins from '../../methods/users/lockAdmins'
 
 const remove = os
   .$context<Context>()
@@ -20,6 +21,7 @@ const remove = os
   .output(z.object({ id: z.string() }))
   .handler(({ input, context }) =>
     database.transaction(async (executor) => {
+      await lockAdmins(executor, context.user.id)
       if (input.id === context.user.id) {
         throw new ORPCError('BAD_REQUEST', {
           message: 'You cannot delete your own account.'

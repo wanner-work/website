@@ -1,9 +1,9 @@
 import { useBind } from '@anaarsonist/ruido/react'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { Outlet } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import queryClient from '@/api/queryClient'
 import AdminHeader from '@/components/admin/AdminHeader'
+import AppOutlet from '@/components/admin/AppOutlet'
 import ToastProvider from '@/components/admin/toast/ToastProvider'
 import applySoundSettings from '@/methods/admin/sound/applySoundSettings'
 import loadSoundSettings from '@/methods/admin/sound/loadSoundSettings'
@@ -30,7 +30,7 @@ export default function AdminLayout() {
           </a>
           <AdminHeader />
           <main id="content" className="flex flex-1 flex-col">
-            <Outlet />
+            <AppOutlet />
           </main>
         </div>
       </ToastProvider>

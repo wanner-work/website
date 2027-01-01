@@ -96,7 +96,9 @@ export default function UserDialog({ open, user, self, onClose }: Props) {
         </DialogHeader>
         {step === 'details' && (
           <UserForm
+            key={current?.id ?? 'new'}
             user={current}
+            self={self}
             onDone={onClose}
             onPassword={canManage ? () => setStep('password') : undefined}
             onRemove={canManage ? () => setStep('remove') : undefined}

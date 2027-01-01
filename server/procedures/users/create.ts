@@ -1,16 +1,15 @@
 import { openapi } from '@orpc/openapi'
 import { ORPCError, os } from '@orpc/server'
 import { APIError } from 'better-auth/api'
-import { eq } from 'drizzle-orm'
 import * as z from 'zod'
 import database from '../../database/database'
-import { session } from '../../database/schema'
 import auth from '../../handlers/auth'
+import storeAccess from '../../methods/users/storeAccess'
+import accessSchema from '../../schemas/users/accessSchema'
 import userSchema from '../../schemas/userSchema'
 
-// Called on the server without a request, so the sign-up hook lets it pass
-// (server/handlers/auth.ts) and the browser keeps its own session. Sign-up
-// also signs the new user in; that session is of no use here.
+// Better Auth creates the account and hashes its password without signing
+// the new person in. The router requires admin permission before this call.
 const create = os
   .meta(
     openapi({
@@ -20,26 +19,44 @@ const create = os
     })
   )
   .input(
-    z.object({
-      name: z.string().trim().min(1),
-      username: z.string().trim().min(3),
-      email: z.email(),
-      password: z.string().min(10)
-    })
+    z
+      .object({
+        name: z.string().trim().min(1),
+        username: z
+          .string()
+          .trim()
+          .min(3)
+          .max(30)
+          .regex(/^[a-zA-Z0-9_.]+$/),
+        email: z.email(),
+        password: z.string().min(10)
+      })
+      .extend(accessSchema.shape)
   )
   .output(userSchema)
   .handler(async ({ input }) => {
     try {
-      const { user } = await auth.api.signUpEmail({ body: input })
+      const { role, apps, username, ...details } = input
+      const { user } = await auth.api.createUser({
+        body: {
+          ...details,
+          role,
+          data: { username: username.toLowerCase(), displayUsername: username }
+        }
+      })
 
-      await database.delete(session).where(eq(session.userId, user.id))
+      await database.transaction(async (executor) => {
+        await storeAccess(executor, user.id, { role, apps })
+      })
 
       return {
         id: user.id,
         name: user.name,
-        username: user.displayUsername ?? user.username ?? null,
+        username,
         email: user.email,
-        createdAt: user.createdAt
+        createdAt: user.createdAt,
+        role,
+        apps
       }
     } catch (error) {
       if (error instanceof APIError) {

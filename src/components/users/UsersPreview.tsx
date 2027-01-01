@@ -15,7 +15,7 @@ export default function UsersPreview() {
         <span>
           Fig. 3 <span className="text-muted">Accounts</span>
         </span>
-        <span className="text-muted">All apps</span>
+        <span className="text-muted">Access</span>
       </div>
       <p className="font-sans text-display font-medium tabular-nums md:text-title">
         {list.length}
