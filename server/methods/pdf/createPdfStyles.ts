@@ -43,34 +43,11 @@ export default function createPdfStyles() {
     subtitle: { color: muted, fontSize: 10, marginTop: 4 },
     muted: { color: muted },
     faint: { color: faint },
-    stats: {
-      flexDirection: 'row',
-      marginTop: 20,
-      borderTopWidth: 0.5,
-      borderTopColor: line,
-      borderBottomWidth: 0.5,
-      borderBottomColor: line
-    },
-    stat: {
-      flexGrow: 1,
-      flexBasis: 0,
-      paddingVertical: 10,
-      paddingLeft: 10,
-      borderLeftWidth: 0.5,
-      borderLeftColor: line
-    },
-    statFirst: {
-      flexGrow: 1.4,
-      flexBasis: 0,
-      paddingVertical: 10,
-      paddingRight: 10
-    },
-    statValue: {
+    figure: {
       fontSize: 18,
       fontWeight: 500,
       letterSpacing: -0.4,
-      lineHeight: 1.2,
-      marginBottom: 2
+      lineHeight: 1.2
     },
     section: { marginTop: 24 },
     sectionTitle: { fontSize: 11, fontWeight: 600, marginBottom: 6 },

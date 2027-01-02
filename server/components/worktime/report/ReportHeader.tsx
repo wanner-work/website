@@ -11,6 +11,7 @@ export default function ReportHeader({ data }: Props) {
 
   return (
     <PdfHeader
+      compact
       sender={[
         settings.senderName,
         ...settings.senderAddress.split('\n'),

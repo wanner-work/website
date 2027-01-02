@@ -35,12 +35,6 @@ export default function createBillStyles() {
         paddingBottom: 2
       },
       totalLabel: { color: muted, fontSize: 9, fontWeight: 400 },
-      totalValue: {
-        fontSize: 18,
-        fontWeight: 500,
-        letterSpacing: -0.4,
-        lineHeight: 1.2
-      },
       text: { marginTop: 14, gap: 8 },
       note: { marginTop: 8 },
       // Reaches through the bottom padding of the page (64) to its edge.

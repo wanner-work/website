@@ -9,6 +9,12 @@ export default function createReportStyles() {
   return {
     ...createPdfStyles(),
     ...StyleSheet.create({
+      stats: { flexDirection: 'row', columnGap: 24, marginTop: 20 },
+      statTotal: { flexGrow: 1.6, flexBasis: 0 },
+      stat: { flexGrow: 1, flexBasis: 0 },
+      statLabel: { color: muted, fontSize: 8, marginBottom: 3 },
+      statValue: { fontSize: 12, fontWeight: 500 },
+      decimalHours: { color: muted, fontSize: 8, marginTop: 2 },
       day: {
         flexDirection: 'row',
         justifyContent: 'space-between',

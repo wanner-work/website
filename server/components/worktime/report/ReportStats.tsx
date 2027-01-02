@@ -13,25 +13,23 @@ interface Props {
 export default function ReportStats({ summary }: Props) {
   return (
     <View style={REPORT.stats}>
-      <View style={REPORT.statFirst}>
-        <Text style={REPORT.label}>Total</Text>
-        <Text style={REPORT.statValue}>
-          {formatDuration(summary.seconds)} h
-        </Text>
-        <Text style={REPORT.muted}>
+      <View style={REPORT.statTotal}>
+        <Text style={REPORT.statLabel}>Total</Text>
+        <Text style={REPORT.figure}>{formatDuration(summary.seconds)} h</Text>
+        <Text style={REPORT.decimalHours}>
           {formatHours(summary.seconds)} Stunden dezimal
         </Text>
       </View>
       <View style={REPORT.stat}>
-        <Text style={REPORT.label}>Einträge</Text>
+        <Text style={REPORT.statLabel}>Einträge</Text>
         <Text style={REPORT.statValue}>{summary.entryCount}</Text>
       </View>
       <View style={REPORT.stat}>
-        <Text style={REPORT.label}>Arbeitstage</Text>
+        <Text style={REPORT.statLabel}>Arbeitstage</Text>
         <Text style={REPORT.statValue}>{summary.activeDays}</Text>
       </View>
       <View style={REPORT.stat}>
-        <Text style={REPORT.label}>Projekte</Text>
+        <Text style={REPORT.statLabel}>Projekte</Text>
         <Text style={REPORT.statValue}>{summary.projects.length}</Text>
       </View>
     </View>

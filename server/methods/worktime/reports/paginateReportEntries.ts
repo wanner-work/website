@@ -47,11 +47,11 @@ export default function paginateReportEntries(data: ReportData): Page[] {
     if (data.client) {
       const address = getAddressLines(data.client).length
 
-      height += 40 + Math.max(56, 13.8 + 14 + address * LINE)
+      height += 16 + Math.max(56, 13.8 + 14 + address * LINE)
     }
 
     height += 24 + 28.8 + 4 + 14
-    height += 20 + 70
+    height += 20 + 50
 
     if (data.summary.projects.length > 0) {
       height += 24 + 15.4 + 6 + 19
