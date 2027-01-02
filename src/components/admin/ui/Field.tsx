@@ -4,6 +4,8 @@ import cn from '@/methods/ui/cn'
 interface Props {
   label: string
   info?: ReactNode
+  // At the right end of the label row, e.g. a link to manage the options.
+  action?: ReactNode
   // Associates the label with a field outside the label element (needed
   // when an InfoTip sits beside the label so it does not become part of the
   // field's accessible name).
@@ -16,12 +18,13 @@ interface Props {
 export default function Field({
   label,
   info,
+  action,
   htmlFor,
   hint,
   children,
   className
 }: Props) {
-  if (info || htmlFor) {
+  if (info || action || htmlFor) {
     return (
       <div className={cn('flex flex-col gap-1.5', className)}>
         <div className="flex min-h-6 items-center gap-1 pointer-coarse:min-h-11">
@@ -29,6 +32,7 @@ export default function Field({
             {label}
           </label>
           {info}
+          {action && <div className="ml-auto flex">{action}</div>}
         </div>
         {children}
         {hint && <span className="text-note text-faint">{hint}</span>}

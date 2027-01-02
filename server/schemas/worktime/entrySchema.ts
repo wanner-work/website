@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import colorSchema from './colorSchema'
+import colorSchema from '../clients/colorSchema'
 
 const entrySchema = z.object({
   id: z.uuid(),

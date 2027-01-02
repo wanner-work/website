@@ -23,17 +23,18 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
   (English), `/admin/settings` the admin settings (English: sounds per
   browser and the MCP connection), `/admin/worktime/*` the time tracking
   (German, de-CH, Swiss spelling without "ß"), `/admin/pushups` the push-up
-  challenge (German, de-CH) and `/admin/users` the accounts (English). The
-  admin renders on the client only and needs a session (see
-  Authentication). Every app follows the mini app pattern (see Apps).
+  challenge (German, de-CH), `/admin/invoices/*` the invoices (German,
+  de-CH), `/admin/clients` the clients and projects (German, de-CH) and
+  `/admin/users` the accounts (English). The admin renders on the client only
+  and needs a session (see Authentication). Every app follows the mini app pattern (see Apps).
 - One look for everything: the calm palette of the website, derived from the
   logo (beige, paper, warm charcoal, ink). Theme tokens in
   `src/styles/style.css`: `background`, `foreground`, `muted`, `faint`,
   `line`, `surface`, `skeleton` (loading placeholders, between surface and
   background), plus `bar`, `danger` and `warning` for Worktime. No
   accent or saturated colours, square corners, hairlines instead of shadows.
-  The only per-item colours are the muted project colours of Worktime
-  (`src/constants/worktime/PALETTE.ts`, mirrored as `--color-project-*` and
+  The only per-item colours are the muted project colours of Clients
+  (`src/constants/clients/PALETTE.ts`, mirrored as `--color-project-*` and
   in `PALETTE_CLASSES.ts`).
 - Form fields (`input`, `select`, `textarea`) have at least 16px text on
   touch screens, or Safari on iOS zooms in on focus. A rule in `style.css`
@@ -119,8 +120,9 @@ with file-based routes in `src/routes/`, Tailwind v4, Nitro as a Vite plugin.
 
 The admin is a home for mini apps: small, self-contained tools that share the
 sign-in, the frame, the look, the database and the API. The apps are
-Worktime (time tracking), Push-ups (a daily challenge) and Users (the
-accounts).
+Worktime (time tracking), Push-ups (a daily challenge), Invoices (with a
+Swiss QR-bill), Clients (the clients and projects the others use) and Users
+(the accounts).
 Every app follows the same pattern, so a new one is added the same way and
 the overview, header, API and MCP pick it up from its entry.
 
@@ -154,7 +156,8 @@ the overview, header, API and MCP pick it up from its entry.
 - **Code:** everything app-specific lives in `<id>/` domain folders of every
   kind: `src/{components,hooks,methods,interfaces,types,constants}/<id>/` and
   `server/{procedures,methods,schemas,interfaces,types,constants,components}/<id>/`.
-  Apps don't import from each other; shared code moves to `admin` or `auth`
+  Apps don't import from each other, except from `clients`: Worktime and
+  Invoices build on it. Other shared code moves to `admin` or `auth`
   or a neutral folder (`forms`, `ui`, `text`) first. Shared building blocks of
   the admin: `src/components/admin/ui/` (Button, Input, Field, Select,
   Dialog, ...), the filter pattern of every page (`FilterRow`: period or
@@ -235,7 +238,7 @@ every page that uses it.
 - Fewest borders possible, never nested. No coloured left borders, glows,
   gradients, pulsing dots or decorative icons (no icons in tabs or
   headings, never a sparkles icon).
-- Colour only for meaning (the project colours of Worktime, danger,
+- Colour only for meaning (the project colours, danger,
   warning). A badge only for an exception the user must notice.
 - Hide a section that doesn't apply. An empty state with an action only
   when the user can add the missing data.
@@ -248,8 +251,10 @@ every page that uses it.
 - Main content above the fold on a 14-inch laptop (1440×900); check 390px
   phones too. Phones keep the desktop structure, stacked, with 44px touch
   targets and nothing that only appears on hover.
-- Use the page container of the frame; use the available width before
-  wrapping or truncating. Align exactly; sibling controls have the same
+- Every page sits in `Page` (`src/components/admin/ui/Page.tsx`: margin to the
+  frame, gap between sections) and starts with `PageHeader`. An app with a
+  shell renders `Page` there, its pages don't. Never set the margin by hand.
+- Use the available width before wrapping or truncating. Align exactly; sibling controls have the same
   size.
 - No layout shift: reserve space for loading, hover and selected states,
   never change font weight on selection.
@@ -367,16 +372,66 @@ Build screens from the shared kits; never a page-specific copy.
   mount fresh elements through a keyed list: changing the `key` of a single
   child leaves stale nodes behind in the redact runtime.
 
+## Clients
+
+- Entry `src/constants/apps/CLIENTS.ts`, page
+  `src/components/clients/ClientsPage.tsx` at `/admin/clients` (one page, no
+  shell), card cover `ClientsPreview`, router `server/routers/clients.ts`
+  (`clients.*` for clients, `clients.projects.*`).
+- Tables in the Postgres schema `clients` (`clientsSchema`): `clients` with a
+  structured address and `projects`. `worktime.entries` and
+  `invoices.bills` refer to them.
+- The only place where clients and projects are created or changed. Other apps
+  pick them (`ProjectSelect`, `clientsQuery`, `projectsQuery`) and link here
+  with `ManageLink`, never with a form of their own. The link opens a new tab
+  and the pickers refresh on the way back.
+- Access: `clients.list` and `clients.projects.list` are open to everyone with
+  Clients, Worktime or Invoices; writing needs Clients.
+- The address may be empty; issuing an invoice asks for postal code and city.
+  Input follows the limits of the QR-bill (`addressSchema`); output doesn't,
+  older names may break them.
+- `removable` is false while a project, time entry or invoice refers to the
+  record (archive it then). `findClients` and `findProjects` read the tables
+  of the other apps for that; a new app that refers to them adds its check
+  there.
+
+## Invoices
+
+- Entry `src/constants/apps/INVOICES.ts`, tabs and pages in
+  `src/components/invoices/` (`bills`, `settings`), card cover
+  `InvoicesPreview`, router `server/routers/invoices.ts`.
+- Tables in the Postgres schema `invoices`: `bills` (the
+  invoices), `positions` (their lines, prices in centimes) and `settings`
+  (one row: sender, IBAN, payment period). The API takes and returns francs.
+  Invoices are shared by everyone with access; there is no link to time entries
+  and no VAT.
+- The repository is public: the sender's address and IBAN are entered in the
+  settings and never appear in code, defaults, migrations or tests.
+- `kind` is `invoice` or `expenses` (money paid in advance, one line per
+  `period`, e.g. a year). Columns nobody filled are left out of form and PDF.
+- States: draft → open → paid, each step reversible
+  (`invoices.bills.status`). Issuing (`issueBill`) gives the number
+  (`2027-001`, per year of the invoice date, kept for good; the locked
+  settings row serializes it) and freezes sender and recipient on the
+  invoice. Only drafts can be edited or deleted.
+- QR-bill (SIX Implementation Guidelines 2.4): `createQrPayload` writes the
+  code, `createReference` the creditor reference (SCOR) from the number,
+  `PaymentSlip` draws the prescribed layout in Liberation Sans (Arimo) at the
+  bottom of the last page. Places, sizes and fonts there are fixed by the
+  standard. Addresses are structured and limited to its characters
+  (`addressSchema`). A QR-IBAN is refused, it would need a QR reference.
+  After changing any of it, render a PDF and read the code back.
+
 ## Worktime
 
-- Data model: clients → projects → entries. An entry without `endedAt` is the
-  running timer; a partial unique index allows only one. All day boundaries
-  are in `Europe/Zurich` (`src/constants/worktime/TIME.ts`).
+- Data model: clients → projects (both in Clients) → entries. An entry
+  without `endedAt` is the running timer; a partial unique index allows only
+  one. All day boundaries are in `Europe/Zurich` (`src/constants/worktime/TIME.ts`).
 - Every write that stores time goes through
   `server/methods/worktime/entries/storeInterval.ts`: it rounds the duration
   (settings), splits at midnight and returns overlapping entries.
-- Tables in the Postgres schema `worktime`: `clients`, `projects`,
-  `entries`, `settings` (one row, shared by all users).
+- Clients and projects belong to Clients. Tables in the Postgres schema
+  `worktime`: `entries`, `settings` (one row, shared by all users).
 - Entry: `src/constants/apps/WORKTIME.ts`, card cover `WorktimePreview`,
   header indicator `TimerChip`.
 - Frame: `AdminLayout` (admin header with breadcrumb and the app indicators,
@@ -439,13 +494,16 @@ Nitro runs as a Vite plugin (`nitro.config.ts`, `serverDir: ./server`).
   Postgres in `eu-central-1`. The app uses the pooled `DATABASE_URL`,
   `drizzle-kit` the direct `DATABASE_URL_UNPOOLED`. On Vercel the build
   migrates (`vercel.json`) and the start plugin does nothing.
+- PDFs share their look: colours, base styles, fonts and the header are in
+  `server/{constants,methods,components}/pdf/`; apps add their own columns.
+  Text from a `render` function needs `lineHeight: 0`, or react-pdf drops it.
 - The PDF report is rendered with react-pdf
   (`server/components/worktime/report/`, styles in
   `server/methods/worktime/reports/createReportStyles.ts`). It is text and
   hairlines only, in neutral greys
-  (`server/constants/worktime/REPORT_COLORS.ts`): no
+  (`server/constants/pdf/PDF_COLORS.ts`): no
   project colours, no filled areas. It has no CSS, so
-  `shadcn/no-inline-styles` is off for that folder only. react-pdf stays an
+  `shadcn/no-inline-styles` is off for the PDF folders only. react-pdf stays an
   external, traced package (`traceDeps`), because pdfkit reads its fonts from
   its package directory.
 - Shared code (constants, types, formatting) lives in `src/` and is imported

@@ -1,8 +1,8 @@
 import { keepPreviousData } from '@tanstack/react-query'
 import orpc from '@/api/orpc'
 import type EntriesInput from '@/interfaces/worktime/EntriesInput'
-import type QueryOptions from '@/types/worktime/QueryOptions'
-import cleanInput from './cleanInput'
+import cleanInput from '@/methods/admin/queries/cleanInput'
+import type QueryOptions from '@/types/admin/QueryOptions'
 
 // Options for `worktime.entries.list`: entries of a period, or a search
 // across all entries. Keeps the previous list while the next one loads.

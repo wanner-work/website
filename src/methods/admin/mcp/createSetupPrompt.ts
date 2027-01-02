@@ -11,7 +11,7 @@ export default function createSetupPrompt({ url, key }: Options) {
 - Transport: Streamable HTTP (a remote MCP server)
 - URL: ${url}
 - Authentication: send the header "x-api-key: ${key}" with every request. No OAuth.
-- The server offers the tools of all wanner.work admin apps (e.g. Worktime: timer, entries, clients and projects, reports and PDF reports). They act as my account.
+- The server offers the tools of all wanner.work admin apps (e.g. Clients: clients and their projects; Worktime: timer, entries, reports and PDF reports; Invoices: invoices with a Swiss QR-bill as PDF). They act as my account.
 
 Add the server to the MCP configuration of the client you are running in, for my user (global), not for a project:
 - OpenCode: opencode mcp add wanner-work --global --url ${url} --header 'x-api-key=${key}' (or in ~/.config/opencode/opencode.json under mcp.servers: { "wanner-work": { "type": "remote", "url": "${url}", "oauth": false, "headers": { "x-api-key": "${key}" } } })

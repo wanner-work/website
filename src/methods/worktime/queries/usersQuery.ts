@@ -1,5 +1,5 @@
 import orpc from '@/api/orpc'
-import type QueryOptions from '@/types/worktime/QueryOptions'
+import type QueryOptions from '@/types/admin/QueryOptions'
 
 // Options for `users.list`: the accounts of the admin.
 export default function usersQuery(options: QueryOptions = {}) {

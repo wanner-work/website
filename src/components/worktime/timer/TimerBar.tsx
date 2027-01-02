@@ -15,18 +15,20 @@ import Empty from '@/components/admin/ui/Empty'
 import Input from '@/components/admin/ui/Input'
 import Select from '@/components/admin/ui/select/Select'
 import Skeleton from '@/components/admin/ui/Skeleton'
+import ProjectDot from '@/components/clients/ProjectDot'
 import EntryDialog from '@/components/worktime/entries/EntryDialog'
-import ProjectDot from '@/components/worktime/ui/ProjectDot'
+import useApps from '@/hooks/admin/useApps'
 import useLastProject from '@/hooks/worktime/useLastProject'
 import useTimer from '@/hooks/worktime/useTimer'
 import type SelectOptionGroup from '@/interfaces/admin/SelectOptionGroup'
-import projectsQuery from '@/methods/worktime/queries/projectsQuery'
+import projectsQuery from '@/methods/clients/queries/projectsQuery'
 
 // The primary action of the dashboard: start or run the timer, log time
 // manually or discard a running one. The joined row sits directly on the
 // page background, no panel around it.
 export default function TimerBar() {
   const navigate = useNavigate()
+  const { apps } = useApps()
   const { running, loading, elapsed, start, stop, update, discard } = useTimer()
   const projects = useQuery(projectsQuery())
   const [lastProject, rememberProject] = useLastProject()
@@ -73,12 +75,11 @@ export default function TimerBar() {
   if (projects.data?.length === 0 && !running) {
     return (
       <Empty title="Noch keine Projekte erfasst.">
-        <Button
-          variant="secondary"
-          onClick={() => void navigate({ to: '/admin/worktime/projects' })}
-        >
-          Projekt anlegen
-        </Button>
+        {apps.some((app) => app.id === 'clients') && (
+          <Button onClick={() => void navigate({ to: '/admin/clients' })}>
+            Projekt anlegen
+          </Button>
+        )}
       </Empty>
     )
   }

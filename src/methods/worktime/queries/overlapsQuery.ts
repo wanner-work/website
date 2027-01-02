@@ -1,7 +1,7 @@
 import orpc from '@/api/orpc'
 import type OverlapsInput from '@/interfaces/worktime/OverlapsInput'
-import type QueryOptions from '@/types/worktime/QueryOptions'
-import cleanInput from './cleanInput'
+import cleanInput from '@/methods/admin/queries/cleanInput'
+import type QueryOptions from '@/types/admin/QueryOptions'
 
 // Options for `worktime.entries.overlaps`: entries that overlap a period,
 // checked while filling in the entry form.

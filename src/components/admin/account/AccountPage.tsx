@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import Page from '@/components/admin/ui/Page'
 import PageHeader from '@/components/admin/ui/PageHeader'
 import InfoTip from '@/components/admin/ui/tooltip/InfoTip'
 import SITE from '@/constants/SITE'
@@ -13,7 +14,7 @@ export default function AccountPage() {
   }, [])
 
   return (
-    <div className="flex flex-col gap-10 px-4 py-8 md:px-6 md:py-10">
+    <Page>
       <PageHeader
         title="Account"
         info={
@@ -29,6 +30,6 @@ export default function AccountPage() {
         <PasskeySettings />
         <ApiKeySettings />
       </div>
-    </div>
+    </Page>
   )
 }

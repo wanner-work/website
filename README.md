@@ -16,6 +16,12 @@ admin apps behind it, in one app.
   projects → entries, a timer, manual entries with overlap warnings, rounding,
   split at midnight, reports with a branded PDF, and all of it as an MCP
   server for agents.
+- **Clients (`/admin/clients`):** clients with their address and projects
+  (German UI), the one place for both Worktime and Invoices.
+- **Invoices (`/admin/invoices`):** invoices and repayments of expenses
+  (German UI): numbered invoices to the clients, a PDF with the payment part of a
+  Swiss QR-bill, and the same as MCP tools. Enter sender and IBAN in its
+  settings first.
 - **Users (`/admin/users`):** the accounts. Create people, change their
   details, set a new password, remove them. For now everyone opens every app.
 
@@ -30,7 +36,7 @@ admin apps behind it, in one app.
 - Postgres 17 in Docker (online: [Neon](https://neon.com)),
   [Drizzle ORM](https://orm.drizzle.team)
 - [Better Auth](https://better-auth.com): username, passkeys, API keys
-- PDF reports with [@react-pdf/renderer](https://react-pdf.org), sounds with
+- PDF reports and invoices with [@react-pdf/renderer](https://react-pdf.org), sounds with
   [ruido](https://ruido.ana.sh)
 
 ## Development
@@ -52,7 +58,7 @@ Every time entry belongs to a user. Everyone sees and edits all entries;
 the timer, new entries and overlap warnings are per user. Clients, projects
 and settings are shared.
 
-Every app keeps its tables in its own Postgres schema (`worktime.*`); the
+Every app keeps its tables in its own Postgres schema (`worktime.*`, `clients.*`); the
 shared accounts of Better Auth are in `public`. Migrations run when the server
 starts. After schema changes in `server/database/schema/`:
 `pnpm db:generate`.

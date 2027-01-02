@@ -1,5 +1,5 @@
 import orpc from '@/api/orpc'
-import type QueryOptions from '@/types/worktime/QueryOptions'
+import type QueryOptions from '@/types/admin/QueryOptions'
 
 // Options for `worktime.settings.get`: rounding rule and report sender.
 export default function settingsQuery(options: QueryOptions = {}) {

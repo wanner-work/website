@@ -3,7 +3,7 @@ import { Square } from 'lucide-react'
 import ClockFigure from '@/components/admin/figure/ClockFigure'
 import Button from '@/components/admin/ui/Button'
 import Tooltip from '@/components/admin/ui/tooltip/Tooltip'
-import ProjectDot from '@/components/worktime/ui/ProjectDot'
+import ProjectDot from '@/components/clients/ProjectDot'
 import useTimer from '@/hooks/worktime/useTimer'
 
 // The running timer in the top bar, visible on every page: quiet, without a

@@ -5,8 +5,8 @@ import * as z from 'zod'
 import database from '../../../database/database'
 import { entries } from '../../../database/schema'
 import requireUser from '../../../methods/auth/requireUser'
+import requireProject from '../../../methods/clients/projects/requireProject'
 import storeInterval from '../../../methods/worktime/entries/storeInterval'
-import requireProject from '../../../methods/worktime/projects/requireProject'
 import savedSchema from '../../../schemas/worktime/savedSchema'
 
 const update = os

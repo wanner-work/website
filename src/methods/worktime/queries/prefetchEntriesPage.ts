@@ -1,10 +1,10 @@
 import queryClient from '@/api/queryClient'
 import type EntriesSearch from '@/interfaces/worktime/EntriesSearch'
+import projectsQuery from '@/methods/clients/queries/projectsQuery'
 import boundsQuery from './boundsQuery'
 import entriesQuery from './entriesQuery'
 import getBoundsInput from './getBoundsInput'
 import getEntriesInput from './getEntriesInput'
-import projectsQuery from './projectsQuery'
 import usersQuery from './usersQuery'
 
 // Warms the entries page queries for its search params on hover or before

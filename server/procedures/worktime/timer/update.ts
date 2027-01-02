@@ -5,8 +5,8 @@ import * as z from 'zod'
 import database from '../../../database/database'
 import { entries } from '../../../database/schema'
 import type Context from '../../../interfaces/Context'
+import requireProject from '../../../methods/clients/projects/requireProject'
 import findEntries from '../../../methods/worktime/entries/findEntries'
-import requireProject from '../../../methods/worktime/projects/requireProject'
 import entrySchema from '../../../schemas/worktime/entrySchema'
 
 const update = os

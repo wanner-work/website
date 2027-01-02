@@ -1,5 +1,5 @@
 import orpc from '@/api/orpc'
-import type QueryOptions from '@/types/worktime/QueryOptions'
+import type QueryOptions from '@/types/admin/QueryOptions'
 
 // Options for `worktime.timer.current`: the running timer, polled every 30
 // seconds in the background so neither the poll nor its first load moves the

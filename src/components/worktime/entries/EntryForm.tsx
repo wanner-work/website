@@ -13,15 +13,16 @@ import Field from '@/components/admin/ui/Field'
 import Input from '@/components/admin/ui/Input'
 import Select from '@/components/admin/ui/select/Select'
 import InfoTip from '@/components/admin/ui/tooltip/InfoTip'
-import ProjectSelect from '@/components/worktime/projects/ProjectSelect'
+import ManageLink from '@/components/clients/ManageLink'
+import ProjectSelect from '@/components/clients/ProjectSelect'
 import ROUNDING from '@/constants/worktime/ROUNDING'
 import useEntryMutations from '@/hooks/worktime/useEntryMutations'
 import useLastProject from '@/hooks/worktime/useLastProject'
 import useNow from '@/hooks/worktime/useNow'
 import useUsers from '@/hooks/worktime/useUsers'
+import projectsQuery from '@/methods/clients/queries/projectsQuery'
 import formatDate from '@/methods/worktime/format/formatDate'
 import overlapsQuery from '@/methods/worktime/queries/overlapsQuery'
-import projectsQuery from '@/methods/worktime/queries/projectsQuery'
 import settingsQuery from '@/methods/worktime/queries/settingsQuery'
 import toZonedDate from '@/methods/worktime/time/toZonedDate'
 import type EntryItem from '@/types/worktime/EntryItem'
@@ -174,8 +175,13 @@ export default function EntryForm({ entry, onDone, onBusyChange }: Props) {
         <>
           <DialogBody>
             <div className="flex flex-col gap-4">
-              <Field label="Projekt">
+              <Field
+                label="Projekt"
+                htmlFor="entry-project"
+                action={<ManageLink>Projekte verwalten</ManageLink>}
+              >
                 <ProjectSelect
+                  id="entry-project"
                   value={selectedProject}
                   onChange={setProject}
                   includeArchived={Boolean(entry)}

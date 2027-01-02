@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import DurationFigure from '@/components/admin/figure/DurationFigure'
-import ProjectDot from '@/components/worktime/ui/ProjectDot'
+import ProjectDot from '@/components/clients/ProjectDot'
 import useSessionUser from '@/hooks/auth/useSessionUser'
 import useNow from '@/hooks/worktime/useNow'
 import useTimer from '@/hooks/worktime/useTimer'

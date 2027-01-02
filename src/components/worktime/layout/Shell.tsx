@@ -1,5 +1,6 @@
 import { Outlet } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import Page from '@/components/admin/ui/Page'
 import useTimerTitle from '@/hooks/worktime/useTimerTitle'
 import Navigation from './Navigation'
 
@@ -20,9 +21,9 @@ export default function Shell() {
   return (
     <div className="flex flex-1 flex-col">
       <Navigation />
-      <div className="min-w-0 flex-1 px-4 py-8 md:px-6 md:py-10">
+      <Page>
         <Outlet />
-      </div>
+      </Page>
     </div>
   )
 }

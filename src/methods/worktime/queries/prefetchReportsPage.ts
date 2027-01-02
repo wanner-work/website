@@ -1,10 +1,10 @@
 import queryClient from '@/api/queryClient'
 import type ReportSearch from '@/interfaces/worktime/ReportSearch'
+import clientsQuery from '@/methods/clients/queries/clientsQuery'
+import projectsQuery from '@/methods/clients/queries/projectsQuery'
 import boundsQuery from './boundsQuery'
-import clientsQuery from './clientsQuery'
 import getBoundsInput from './getBoundsInput'
 import getReportInput from './getReportInput'
-import projectsQuery from './projectsQuery'
 import summaryQuery from './summaryQuery'
 import usersQuery from './usersQuery'
 

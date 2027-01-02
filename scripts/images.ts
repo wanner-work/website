@@ -325,13 +325,38 @@ function createAdminPreview(id: string) {
         const x = 32 + index * 43
         return `<rect x="${x}" y="294" width="33" height="40" fill="${index === 14 ? ink : muted}" /><path d="m${x + 9} 314 5 5 10-12" fill="none" stroke="${BRAND.night}" stroke-width="2" />`
       }).join('')}`
+  } else if (id === 'invoices') {
+    content = `${text(32, 45, 'Rechnung 2027-001')}
+      ${text(32, 142, '1’950.00', 76)}
+      <path d="M32 190H668" stroke="${line}" />
+      ${[
+        ['Gestaltung', '1’200.00'],
+        ['Umsetzung', '750.00']
+      ]
+        .map(
+          ([label, amount], index) =>
+            `${text(32, 240 + index * 52, label)}${text(330, 240 + index * 52, amount)}`
+        )
+        .join('')}
+      <g fill="none" stroke="${ink}" stroke-width="3"><rect x="508" y="230" width="160" height="160" /><path d="M570 310h36M588 292v36" stroke-width="10" /></g>`
+  } else if (id === 'clients') {
+    content = `${text(32, 45, 'Kunden & Projekte')}
+      ${[
+        ['Muster AG', '8001 Zürich', 'Website'],
+        ['Beispiel GmbH', '9200 Gossau', 'Onlineshop']
+      ]
+        .map(([name, city, project], index) => {
+          const y = 112 + index * 156
+          return `${text(32, y, name, 30)}${text(480, y, city)}<path d="M32 ${y + 28}H668M32 ${y + 86}H668" stroke="${line}" /><rect x="32" y="${y + 49}" width="16" height="16" fill="${muted}" />${text(64, y + 63, project)}`
+        })
+        .join('')}`
   } else if (id === 'users') {
     content = `${text(32, 45, 'Accounts')}
       ${text(32, 135, 'App access', 52)}
       ${apps.default.items
         .map((app, index) => {
-          const y = 212 + index * 72
-          return `<path d="M32 ${y - 36}H668" stroke="${line}" />${text(32, y + 7, app.name, 24)}<path d="m610 ${y} 7 7 14-17" fill="none" stroke="${ink}" stroke-width="2" />`
+          const y = 194 + index * 52
+          return `<path d="M32 ${y - 30}H668" stroke="${line}" />${text(32, y + 7, app.name, 24)}<path d="m610 ${y} 7 7 14-17" fill="none" stroke="${ink}" stroke-width="2" />`
         })
         .join('')}`
   } else {
@@ -339,8 +364,8 @@ function createAdminPreview(id: string) {
       ${text(32, 124, 'A place for your tools.', 44)}
       ${apps.default.items
         .map((app, index) => {
-          const x = 32 + index * 220
-          return `<rect x="${x}" y="174" width="196" height="192" fill="none" stroke="${line}" />${text(x + 18, 209, `Fig. ${index + 1}`, 14)}${text(x + 18, 273, ['28:45', '64 / 64', 'Aa'][index] ?? app.name, 34)}${text(x + 18, 339, app.name)}`
+          const x = 32 + index * 129
+          return `<rect x="${x}" y="174" width="120" height="192" fill="none" stroke="${line}" />${text(x + 12, 209, `Fig. ${index + 1}`, 14)}${text(x + 12, 273, ['28:45', '64 / 64', '1’950.00', 'AG', 'Aa'][index] ?? app.name, 22)}${text(x + 12, 339, app.name)}`
         })
         .join('')}`
   }

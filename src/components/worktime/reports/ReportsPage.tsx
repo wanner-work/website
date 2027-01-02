@@ -17,6 +17,7 @@ import useToast from '@/hooks/admin/useToast'
 import useNow from '@/hooks/worktime/useNow'
 import usePeriodPrefetch from '@/hooks/worktime/usePeriodPrefetch'
 import cn from '@/methods/ui/cn'
+import downloadFile from '@/methods/ui/downloadFile'
 import boundsQuery from '@/methods/worktime/queries/boundsQuery'
 import getBoundsInput from '@/methods/worktime/queries/getBoundsInput'
 import getReportInput from '@/methods/worktime/queries/getReportInput'
@@ -84,13 +85,7 @@ export default function ReportsPage() {
         userIds: search.userId ? [search.userId] : undefined
       }),
     onSuccess: (file) => {
-      const url = URL.createObjectURL(file)
-      const link = document.createElement('a')
-
-      link.href = url
-      link.download = file.name
-      link.click()
-      window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      downloadFile(file)
       notify({
         tone: 'success',
         title: 'PDF-Rapport erstellt',

@@ -7,6 +7,7 @@ import Button from '@/components/admin/ui/Button'
 import Empty from '@/components/admin/ui/Empty'
 import List from '@/components/admin/ui/list/List'
 import ListSkeleton from '@/components/admin/ui/ListSkeleton'
+import Page from '@/components/admin/ui/Page'
 import PageHeader from '@/components/admin/ui/PageHeader'
 import InfoTip from '@/components/admin/ui/tooltip/InfoTip'
 import SITE from '@/constants/SITE'
@@ -39,7 +40,7 @@ export default function UsersPage() {
   }
 
   return (
-    <div className="flex flex-col gap-10 px-4 py-8 md:px-6 md:py-10">
+    <Page>
       <PageHeader
         title="Users"
         info={
@@ -82,6 +83,6 @@ export default function UsersPage() {
         self={Boolean(editing) && editing?.id === session.data?.user.id}
         onClose={() => setDialogOpen(false)}
       />
-    </div>
+    </Page>
   )
 }

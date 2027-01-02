@@ -4,8 +4,8 @@ import orpc from '@/api/orpc'
 import AUTH_QUERIES from '@/constants/AUTH_QUERIES'
 import invalidateTimeQueries from '@/methods/worktime/queries/invalidateTimeQueries'
 import timerQuery from '@/methods/worktime/queries/timerQuery'
+import type ProjectItem from '@/types/clients/ProjectItem'
 import type EntryItem from '@/types/worktime/EntryItem'
-import type ProjectItem from '@/types/worktime/ProjectItem'
 import useErrorToast from '../admin/useErrorToast'
 import useToast from '../admin/useToast'
 import useSaveFeedback from './useSaveFeedback'
@@ -50,7 +50,7 @@ export default function useTimerMutations() {
         )
         const project = queryClient
           .getQueriesData<ProjectItem[]>({
-            queryKey: orpc.worktime.projects.key()
+            queryKey: orpc.clients.projects.key()
           })
           .flatMap(([, projects]) => projects ?? [])
           .find((item) => item.id === input.projectId)

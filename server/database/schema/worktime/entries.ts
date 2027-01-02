@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm'
 import { index, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import projects from '../clients/projects'
 import user from '../user'
-import projects from './projects'
 import worktime from './worktime'
 
 // An entry without `endedAt` is a running timer. The partial unique index

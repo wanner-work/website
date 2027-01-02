@@ -1,3 +1,5 @@
+import ClientsPreview from '@/components/clients/ClientsPreview'
+import InvoicesPreview from '@/components/invoices/InvoicesPreview'
 import PushupsPreview from '@/components/pushups/PushupsPreview'
 import UsersPreview from '@/components/users/UsersPreview'
 import TimerChip from '@/components/worktime/timer/TimerChip'
@@ -8,6 +10,8 @@ import type AppView from '@/interfaces/admin/AppView'
 const APP_VIEWS: Record<string, AppView> = {
   worktime: { preview: WorktimePreview, indicator: TimerChip },
   pushups: { preview: PushupsPreview },
+  invoices: { preview: InvoicesPreview },
+  clients: { preview: ClientsPreview },
   users: { preview: UsersPreview }
 }
 

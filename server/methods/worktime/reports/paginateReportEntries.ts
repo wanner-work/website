@@ -1,3 +1,4 @@
+import getAddressLines from '@/methods/clients/getAddressLines'
 import formatDate from '@/methods/worktime/format/formatDate'
 import type ReportData from '../../../interfaces/worktime/ReportData'
 import type Entry from '../../../types/worktime/Entry'
@@ -44,9 +45,7 @@ export default function paginateReportEntries(data: ReportData): Page[] {
     let height = Math.max(18, sender * 11.2)
 
     if (data.client) {
-      const address = data.client.address
-        .split('\n')
-        .filter((line) => line.trim()).length
+      const address = getAddressLines(data.client).length
 
       height += 40 + Math.max(56, 13.8 + 14 + address * LINE)
     }

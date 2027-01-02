@@ -14,15 +14,20 @@ import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAccountRouteImport } from './routes/admin/account'
+import { Route as AdminInvoicesRouteRouteImport } from './routes/admin/invoices/route'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminWorktimeRouteRouteImport } from './routes/admin/worktime/route'
 import { Route as SiteProjectsSlugRouteImport } from './routes/_site/projects/$slug'
+import { Route as AdminClientsIndexRouteImport } from './routes/admin/clients/index'
+import { Route as AdminInvoicesIndexRouteImport } from './routes/admin/invoices/index'
+import { Route as AdminInvoicesIdRouteImport } from './routes/admin/invoices/$id'
+import { Route as AdminInvoicesNewRouteImport } from './routes/admin/invoices/new'
+import { Route as AdminInvoicesSettingsRouteImport } from './routes/admin/invoices/settings'
 import { Route as AdminPushupsIndexRouteImport } from './routes/admin/pushups/index'
 import { Route as AdminUsersIndexRouteImport } from './routes/admin/users/index'
 import { Route as AdminWorktimeIndexRouteImport } from './routes/admin/worktime/index'
 import { Route as AdminWorktimeEntriesRouteImport } from './routes/admin/worktime/entries'
-import { Route as AdminWorktimeProjectsRouteImport } from './routes/admin/worktime/projects'
 import { Route as AdminWorktimeReportsRouteImport } from './routes/admin/worktime/reports'
 import { Route as AdminWorktimeSettingsRouteImport } from './routes/admin/worktime/settings'
 
@@ -50,6 +55,11 @@ const AdminAccountRoute = AdminAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminInvoicesRouteRoute = AdminInvoicesRouteRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -69,6 +79,31 @@ const SiteProjectsSlugRoute = SiteProjectsSlugRouteImport.update({
   id: '/projects/$slug',
   path: '/projects/$slug',
   getParentRoute: () => SiteRouteRoute,
+} as any)
+const AdminClientsIndexRoute = AdminClientsIndexRouteImport.update({
+  id: '/clients/',
+  path: '/clients/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminInvoicesIndexRoute = AdminInvoicesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminInvoicesRouteRoute,
+} as any)
+const AdminInvoicesIdRoute = AdminInvoicesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminInvoicesRouteRoute,
+} as any)
+const AdminInvoicesNewRoute = AdminInvoicesNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AdminInvoicesRouteRoute,
+} as any)
+const AdminInvoicesSettingsRoute = AdminInvoicesSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminInvoicesRouteRoute,
 } as any)
 const AdminPushupsIndexRoute = AdminPushupsIndexRouteImport.update({
   id: '/pushups/',
@@ -90,11 +125,6 @@ const AdminWorktimeEntriesRoute = AdminWorktimeEntriesRouteImport.update({
   path: '/entries',
   getParentRoute: () => AdminWorktimeRouteRoute,
 } as any)
-const AdminWorktimeProjectsRoute = AdminWorktimeProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => AdminWorktimeRouteRoute,
-} as any)
 const AdminWorktimeReportsRoute = AdminWorktimeReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -109,16 +139,21 @@ const AdminWorktimeSettingsRoute = AdminWorktimeSettingsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/admin/invoices': typeof AdminInvoicesRouteRouteWithChildren
   '/admin/worktime': typeof AdminWorktimeRouteRouteWithChildren
   '/admin/account': typeof AdminAccountRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/': typeof AdminIndexRoute
   '/projects/$slug': typeof SiteProjectsSlugRoute
+  '/admin/invoices/$id': typeof AdminInvoicesIdRoute
+  '/admin/invoices/new': typeof AdminInvoicesNewRoute
+  '/admin/invoices/settings': typeof AdminInvoicesSettingsRoute
   '/admin/worktime/entries': typeof AdminWorktimeEntriesRoute
-  '/admin/worktime/projects': typeof AdminWorktimeProjectsRoute
   '/admin/worktime/reports': typeof AdminWorktimeReportsRoute
   '/admin/worktime/settings': typeof AdminWorktimeSettingsRoute
+  '/admin/clients/': typeof AdminClientsIndexRoute
+  '/admin/invoices/': typeof AdminInvoicesIndexRoute
   '/admin/pushups/': typeof AdminPushupsIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
   '/admin/worktime/': typeof AdminWorktimeIndexRoute
@@ -130,10 +165,14 @@ export interface FileRoutesByTo {
   '/': typeof SiteIndexRoute
   '/admin': typeof AdminIndexRoute
   '/projects/$slug': typeof SiteProjectsSlugRoute
+  '/admin/invoices/$id': typeof AdminInvoicesIdRoute
+  '/admin/invoices/new': typeof AdminInvoicesNewRoute
+  '/admin/invoices/settings': typeof AdminInvoicesSettingsRoute
   '/admin/worktime/entries': typeof AdminWorktimeEntriesRoute
-  '/admin/worktime/projects': typeof AdminWorktimeProjectsRoute
   '/admin/worktime/reports': typeof AdminWorktimeReportsRoute
   '/admin/worktime/settings': typeof AdminWorktimeSettingsRoute
+  '/admin/clients': typeof AdminClientsIndexRoute
+  '/admin/invoices': typeof AdminInvoicesIndexRoute
   '/admin/pushups': typeof AdminPushupsIndexRoute
   '/admin/users': typeof AdminUsersIndexRoute
   '/admin/worktime': typeof AdminWorktimeIndexRoute
@@ -142,6 +181,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_site': typeof SiteRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
+  '/admin/invoices': typeof AdminInvoicesRouteRouteWithChildren
   '/admin/worktime': typeof AdminWorktimeRouteRouteWithChildren
   '/admin/account': typeof AdminAccountRoute
   '/admin/login': typeof AdminLoginRoute
@@ -149,10 +189,14 @@ export interface FileRoutesById {
   '/_site/': typeof SiteIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/_site/projects/$slug': typeof SiteProjectsSlugRoute
+  '/admin/invoices/$id': typeof AdminInvoicesIdRoute
+  '/admin/invoices/new': typeof AdminInvoicesNewRoute
+  '/admin/invoices/settings': typeof AdminInvoicesSettingsRoute
   '/admin/worktime/entries': typeof AdminWorktimeEntriesRoute
-  '/admin/worktime/projects': typeof AdminWorktimeProjectsRoute
   '/admin/worktime/reports': typeof AdminWorktimeReportsRoute
   '/admin/worktime/settings': typeof AdminWorktimeSettingsRoute
+  '/admin/clients/': typeof AdminClientsIndexRoute
+  '/admin/invoices/': typeof AdminInvoicesIndexRoute
   '/admin/pushups/': typeof AdminPushupsIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
   '/admin/worktime/': typeof AdminWorktimeIndexRoute
@@ -162,16 +206,21 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/admin/invoices'
     | '/admin/worktime'
     | '/admin/account'
     | '/admin/login'
     | '/admin/settings'
     | '/admin/'
     | '/projects/$slug'
+    | '/admin/invoices/$id'
+    | '/admin/invoices/new'
+    | '/admin/invoices/settings'
     | '/admin/worktime/entries'
-    | '/admin/worktime/projects'
     | '/admin/worktime/reports'
     | '/admin/worktime/settings'
+    | '/admin/clients/'
+    | '/admin/invoices/'
     | '/admin/pushups/'
     | '/admin/users/'
     | '/admin/worktime/'
@@ -183,10 +232,14 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/projects/$slug'
+    | '/admin/invoices/$id'
+    | '/admin/invoices/new'
+    | '/admin/invoices/settings'
     | '/admin/worktime/entries'
-    | '/admin/worktime/projects'
     | '/admin/worktime/reports'
     | '/admin/worktime/settings'
+    | '/admin/clients'
+    | '/admin/invoices'
     | '/admin/pushups'
     | '/admin/users'
     | '/admin/worktime'
@@ -194,6 +247,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_site'
     | '/admin'
+    | '/admin/invoices'
     | '/admin/worktime'
     | '/admin/account'
     | '/admin/login'
@@ -201,10 +255,14 @@ export interface FileRouteTypes {
     | '/_site/'
     | '/admin/'
     | '/_site/projects/$slug'
+    | '/admin/invoices/$id'
+    | '/admin/invoices/new'
+    | '/admin/invoices/settings'
     | '/admin/worktime/entries'
-    | '/admin/worktime/projects'
     | '/admin/worktime/reports'
     | '/admin/worktime/settings'
+    | '/admin/clients/'
+    | '/admin/invoices/'
     | '/admin/pushups/'
     | '/admin/users/'
     | '/admin/worktime/'
@@ -252,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAccountRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/invoices': {
+      id: '/admin/invoices'
+      path: '/invoices'
+      fullPath: '/admin/invoices'
+      preLoaderRoute: typeof AdminInvoicesRouteRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/login': {
       id: '/admin/login'
       path: '/login'
@@ -280,6 +345,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteProjectsSlugRouteImport
       parentRoute: typeof SiteRouteRoute
     }
+    '/admin/clients/': {
+      id: '/admin/clients/'
+      path: '/clients'
+      fullPath: '/admin/clients/'
+      preLoaderRoute: typeof AdminClientsIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/invoices/': {
+      id: '/admin/invoices/'
+      path: '/'
+      fullPath: '/admin/invoices/'
+      preLoaderRoute: typeof AdminInvoicesIndexRouteImport
+      parentRoute: typeof AdminInvoicesRouteRoute
+    }
+    '/admin/invoices/$id': {
+      id: '/admin/invoices/$id'
+      path: '/$id'
+      fullPath: '/admin/invoices/$id'
+      preLoaderRoute: typeof AdminInvoicesIdRouteImport
+      parentRoute: typeof AdminInvoicesRouteRoute
+    }
+    '/admin/invoices/new': {
+      id: '/admin/invoices/new'
+      path: '/new'
+      fullPath: '/admin/invoices/new'
+      preLoaderRoute: typeof AdminInvoicesNewRouteImport
+      parentRoute: typeof AdminInvoicesRouteRoute
+    }
+    '/admin/invoices/settings': {
+      id: '/admin/invoices/settings'
+      path: '/settings'
+      fullPath: '/admin/invoices/settings'
+      preLoaderRoute: typeof AdminInvoicesSettingsRouteImport
+      parentRoute: typeof AdminInvoicesRouteRoute
+    }
     '/admin/pushups/': {
       id: '/admin/pushups/'
       path: '/pushups'
@@ -306,13 +406,6 @@ declare module '@tanstack/react-router' {
       path: '/entries'
       fullPath: '/admin/worktime/entries'
       preLoaderRoute: typeof AdminWorktimeEntriesRouteImport
-      parentRoute: typeof AdminWorktimeRouteRoute
-    }
-    '/admin/worktime/projects': {
-      id: '/admin/worktime/projects'
-      path: '/projects'
-      fullPath: '/admin/worktime/projects'
-      preLoaderRoute: typeof AdminWorktimeProjectsRouteImport
       parentRoute: typeof AdminWorktimeRouteRoute
     }
     '/admin/worktime/reports': {
@@ -346,9 +439,25 @@ const SiteRouteRouteWithChildren = SiteRouteRoute._addFileChildren(
   SiteRouteRouteChildren,
 )
 
+interface AdminInvoicesRouteRouteChildren {
+  AdminInvoicesIdRoute: typeof AdminInvoicesIdRoute
+  AdminInvoicesNewRoute: typeof AdminInvoicesNewRoute
+  AdminInvoicesSettingsRoute: typeof AdminInvoicesSettingsRoute
+  AdminInvoicesIndexRoute: typeof AdminInvoicesIndexRoute
+}
+
+const AdminInvoicesRouteRouteChildren: AdminInvoicesRouteRouteChildren = {
+  AdminInvoicesIdRoute: AdminInvoicesIdRoute,
+  AdminInvoicesNewRoute: AdminInvoicesNewRoute,
+  AdminInvoicesSettingsRoute: AdminInvoicesSettingsRoute,
+  AdminInvoicesIndexRoute: AdminInvoicesIndexRoute,
+}
+
+const AdminInvoicesRouteRouteWithChildren =
+  AdminInvoicesRouteRoute._addFileChildren(AdminInvoicesRouteRouteChildren)
+
 interface AdminWorktimeRouteRouteChildren {
   AdminWorktimeEntriesRoute: typeof AdminWorktimeEntriesRoute
-  AdminWorktimeProjectsRoute: typeof AdminWorktimeProjectsRoute
   AdminWorktimeReportsRoute: typeof AdminWorktimeReportsRoute
   AdminWorktimeSettingsRoute: typeof AdminWorktimeSettingsRoute
   AdminWorktimeIndexRoute: typeof AdminWorktimeIndexRoute
@@ -356,7 +465,6 @@ interface AdminWorktimeRouteRouteChildren {
 
 const AdminWorktimeRouteRouteChildren: AdminWorktimeRouteRouteChildren = {
   AdminWorktimeEntriesRoute: AdminWorktimeEntriesRoute,
-  AdminWorktimeProjectsRoute: AdminWorktimeProjectsRoute,
   AdminWorktimeReportsRoute: AdminWorktimeReportsRoute,
   AdminWorktimeSettingsRoute: AdminWorktimeSettingsRoute,
   AdminWorktimeIndexRoute: AdminWorktimeIndexRoute,
@@ -366,21 +474,25 @@ const AdminWorktimeRouteRouteWithChildren =
   AdminWorktimeRouteRoute._addFileChildren(AdminWorktimeRouteRouteChildren)
 
 interface AdminRouteRouteChildren {
+  AdminInvoicesRouteRoute: typeof AdminInvoicesRouteRouteWithChildren
   AdminWorktimeRouteRoute: typeof AdminWorktimeRouteRouteWithChildren
   AdminAccountRoute: typeof AdminAccountRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminClientsIndexRoute: typeof AdminClientsIndexRoute
   AdminPushupsIndexRoute: typeof AdminPushupsIndexRoute
   AdminUsersIndexRoute: typeof AdminUsersIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminInvoicesRouteRoute: AdminInvoicesRouteRouteWithChildren,
   AdminWorktimeRouteRoute: AdminWorktimeRouteRouteWithChildren,
   AdminAccountRoute: AdminAccountRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminClientsIndexRoute: AdminClientsIndexRoute,
   AdminPushupsIndexRoute: AdminPushupsIndexRoute,
   AdminUsersIndexRoute: AdminUsersIndexRoute,
 }

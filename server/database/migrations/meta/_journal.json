@@ -64,6 +64,20 @@
       "when": 1798821147724,
       "tag": "0008_pushup_reactions",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798832174040,
+      "tag": "0009_wise_red_hulk",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798871461328,
+      "tag": "0010_clients_app",
+      "breakpoints": true
     }
   ]
 }

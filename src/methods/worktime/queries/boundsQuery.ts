@@ -1,8 +1,8 @@
 import { keepPreviousData } from '@tanstack/react-query'
 import orpc from '@/api/orpc'
 import type BoundsInput from '@/interfaces/worktime/BoundsInput'
-import type QueryOptions from '@/types/worktime/QueryOptions'
-import cleanInput from './cleanInput'
+import cleanInput from '@/methods/admin/queries/cleanInput'
+import type QueryOptions from '@/types/admin/QueryOptions'
 
 // Options for `worktime.entries.bounds`: the earliest and latest matching
 // entry, or null when nothing matches. Keeps the previous bounds while the

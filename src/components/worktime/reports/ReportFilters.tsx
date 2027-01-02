@@ -8,8 +8,8 @@ import SelectGroupLabel from '@/components/admin/ui/select/SelectGroupLabel'
 import SelectItem from '@/components/admin/ui/select/SelectItem'
 import useUsers from '@/hooks/worktime/useUsers'
 import type SelectOption from '@/interfaces/admin/SelectOption'
-import clientsQuery from '@/methods/worktime/queries/clientsQuery'
-import projectsQuery from '@/methods/worktime/queries/projectsQuery'
+import clientsQuery from '@/methods/clients/queries/clientsQuery'
+import projectsQuery from '@/methods/clients/queries/projectsQuery'
 
 const route = getRouteApi('/admin/worktime/reports')
 
