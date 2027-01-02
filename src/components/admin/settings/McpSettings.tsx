@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
 import CopyBlock from '@/components/admin/settings/CopyBlock'
 import McpSetupPrompt from '@/components/admin/settings/McpSetupPrompt'
 import SettingsRow from '@/components/admin/settings/SettingsRow'
@@ -9,8 +8,6 @@ import InfoTip from '@/components/admin/ui/tooltip/InfoTip'
 // How to connect an agent to the MCP endpoint of the admin.
 export default function McpSettings() {
   const url = `${window.location.origin}/mcp`
-  const [apiKey, setApiKey] = useState<string>()
-  const key = apiKey ?? '<API-Key>'
 
   return (
     <SettingsSection
@@ -41,35 +38,10 @@ export default function McpSettings() {
         }
         stacked
       >
-        <McpSetupPrompt url={url} apiKey={apiKey} onCreated={setApiKey} />
+        <McpSetupPrompt url={url} />
       </SettingsRow>
       <SettingsRow label="Endpoint" stacked>
         <CopyBlock code={url} />
-      </SettingsRow>
-      <SettingsRow label="OpenCode" stacked>
-        <CopyBlock
-          code={JSON.stringify(
-            {
-              mcp: {
-                servers: {
-                  'wanner-work': {
-                    type: 'remote',
-                    url,
-                    oauth: false,
-                    headers: { 'x-api-key': key }
-                  }
-                }
-              }
-            },
-            null,
-            2
-          )}
-        />
-      </SettingsRow>
-      <SettingsRow label="Claude Code" stacked>
-        <CopyBlock
-          code={`claude mcp add --transport http wanner-work ${url} --header "x-api-key: ${key}"`}
-        />
       </SettingsRow>
     </SettingsSection>
   )

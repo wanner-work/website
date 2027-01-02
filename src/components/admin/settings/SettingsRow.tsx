@@ -10,11 +10,12 @@ interface Props {
 
 // One setting: label and optional InfoTip on the left, the control on the
 // right. Stacked rows put a wide control (a code block, a text area) below.
+// A list immediately below the row supplies its own top border.
 export default function SettingsRow({ label, info, children, stacked }: Props) {
   return (
     <div
       className={cn(
-        'flex gap-x-8 gap-y-3 border-b border-line py-5 first:pt-0 last:border-b-0 last:pb-0',
+        'flex gap-x-8 gap-y-3 border-b border-line py-5 first:pt-0 last:border-b-0 last:pb-0 has-[+ul]:border-b-0',
         stacked
           ? 'flex-col'
           : 'flex-col sm:flex-row sm:items-center sm:justify-between'
