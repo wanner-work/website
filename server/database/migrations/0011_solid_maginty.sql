@@ -1,0 +1,1 @@
+ALTER TABLE "invoices"."bills" ADD COLUMN "text" text DEFAULT '' NOT NULL;

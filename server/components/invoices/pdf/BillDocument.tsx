@@ -6,8 +6,8 @@ import type BillData from '../../../interfaces/invoices/BillData'
 import createBillStyles from '../../../methods/invoices/pdf/createBillStyles'
 import createReference from '../../../methods/invoices/qr/createReference'
 import PdfHeader from '../../pdf/PdfHeader'
-import BillFacts from './BillFacts'
 import BillPositions from './BillPositions'
+import BillText from './BillText'
 import PaymentSlip from './PaymentSlip'
 
 const PDF = createBillStyles()
@@ -45,9 +45,29 @@ export default function BillDocument({ data }: Props) {
             lines: getAddressLines(bill.recipient)
           }}
         />
+        <View style={PDF.info}>
+          {bill.number && (
+            <View>
+              <Text style={PDF.infoLabel}>Rechnungsnummer</Text>
+              <Text style={PDF.infoValue}>{bill.number}</Text>
+            </View>
+          )}
+          <View>
+            <Text style={PDF.infoLabel}>Datum</Text>
+            <Text style={PDF.infoValue}>
+              {formatDay(bill.issuedOn, 'dd.MM.yyyy')}
+            </Text>
+          </View>
+          <View>
+            <Text style={PDF.infoLabel}>Zahlbar bis</Text>
+            <Text style={PDF.infoValue}>
+              {formatDay(bill.dueOn, 'dd.MM.yyyy')}
+            </Text>
+          </View>
+        </View>
         <Text style={PDF.title}>{heading}</Text>
         <Text style={PDF.subtitle}>{bill.title}</Text>
-        <BillFacts bill={bill} />
+        <BillText text={bill.text} />
         <BillPositions bill={bill} />
         {bill.note !== '' && <Text style={PDF.note}>{bill.note}</Text>}
         <View style={PDF.footer} fixed>

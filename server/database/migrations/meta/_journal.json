@@ -78,6 +78,13 @@
       "when": 1798871461328,
       "tag": "0010_clients_app",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798888095297,
+      "tag": "0011_solid_maginty",
+      "breakpoints": true
     }
   ]
 }

@@ -16,9 +16,9 @@ export default function createBillStyles() {
       // one page.
       page: { ...base.page, paddingTop: 36 },
       title: { ...base.title, marginTop: 20 },
-      stats: { ...base.stats, marginTop: 14 },
-      stat: { ...base.stat, paddingVertical: 7 },
-      statFirst: { ...base.statFirst, paddingVertical: 7 },
+      info: { flexDirection: 'row', gap: 24, marginTop: 14 },
+      infoLabel: { color: muted, fontSize: 8 },
+      infoValue: { fontSize: 10, fontWeight: 500, marginTop: 1 },
       section: { marginTop: 14 },
       row: { ...base.row, paddingVertical: 4 },
       columnPeriod: { width: 84, paddingRight: 8 },
@@ -28,7 +28,20 @@ export default function createBillStyles() {
       columnTotal: { width: 76, textAlign: 'right' },
       columnMuted: { color: muted },
       line: { alignItems: 'flex-start' },
-      sum: { fontSize: 11, paddingVertical: 6, gap: 16 },
+      sum: {
+        alignItems: 'baseline',
+        gap: 10,
+        paddingTop: 10,
+        paddingBottom: 2
+      },
+      totalLabel: { color: muted, fontSize: 9, fontWeight: 400 },
+      totalValue: {
+        fontSize: 18,
+        fontWeight: 500,
+        letterSpacing: -0.4,
+        lineHeight: 1.2
+      },
+      text: { marginTop: 14, gap: 8 },
       note: { marginTop: 8 },
       // Reaches through the bottom padding of the page (64) to its edge.
       slip: {

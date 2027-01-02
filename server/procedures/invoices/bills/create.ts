@@ -23,6 +23,7 @@ const create = os
     billInputSchema.partial({
       kind: true,
       projectId: true,
+      text: true,
       note: true,
       issuedOn: true,
       dueDays: true

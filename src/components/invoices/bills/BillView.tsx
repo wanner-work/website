@@ -6,6 +6,7 @@ import BILL from '@/constants/invoices/BILL'
 import useBillMutations from '@/hooks/invoices/useBillMutations'
 import getAddressLines from '@/methods/clients/getAddressLines'
 import formatDay from '@/methods/invoices/format/formatDay'
+import getParagraphs from '@/methods/invoices/text/getParagraphs'
 import cn from '@/methods/ui/cn'
 import type Bill from '@/types/invoices/Bill'
 import BillFact from './BillFact'
@@ -85,6 +86,16 @@ export default function BillView({ bill }: Props) {
           )}
         </BillFact>
       </dl>
+
+      {bill.text && (
+        <div className="max-w-prose space-y-3 text-sm">
+          {getParagraphs(bill.text).map((paragraph, index) => (
+            <p key={`${index}-${paragraph}`} className="whitespace-pre-line">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      )}
 
       <BillLines bill={bill} />
 

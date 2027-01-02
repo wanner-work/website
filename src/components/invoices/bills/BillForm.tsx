@@ -52,6 +52,7 @@ export default function BillForm({ bill, settings, clients, projects }: Props) {
   const [dueDays, setDueDays] = useState(
     String(bill?.dueDays ?? settings.dueDays)
   )
+  const [text, setText] = useState(bill?.text ?? '')
   const [note, setNote] = useState(bill?.note ?? '')
   const [positions, setPositions] = useState(() =>
     bill
@@ -105,6 +106,7 @@ export default function BillForm({ bill, settings, clients, projects }: Props) {
       clientId,
       projectId: projectId || null,
       title,
+      text,
       note,
       issuedOn,
       dueDays: days!,
@@ -256,6 +258,19 @@ export default function BillForm({ bill, settings, clients, projects }: Props) {
             />
           </Field>
         </div>
+
+        <Field
+          label="Text"
+          htmlFor="bill-text"
+          info={<InfoTip label="Text">Steht über den Positionen.</InfoTip>}
+        >
+          <Textarea
+            id="bill-text"
+            value={text}
+            disabled={busy}
+            onChange={(event) => setText(event.target.value)}
+          />
+        </Field>
 
         <Section>
           <SectionHeader title="Positionen" />

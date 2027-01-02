@@ -22,6 +22,11 @@ const billInputSchema = z.object({
     .min(1)
     .max(200)
     .describe('What the invoice is about, printed below the number.'),
+  text: z
+    .string()
+    .trim()
+    .max(5000)
+    .describe('Free text with paragraphs, printed above the lines.'),
   note: z.string().trim().max(2000).describe('Text below the total.'),
   issuedOn: daySchema,
   dueDays: z

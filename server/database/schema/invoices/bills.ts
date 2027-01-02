@@ -31,6 +31,7 @@ const bills = invoices.table(
     status: text().$type<BillStatus>().notNull().default('draft'),
     number: text().unique(),
     title: text().notNull(),
+    text: text().notNull().default(''),
     note: text().notNull().default(''),
     issuedOn: date().notNull(),
     dueDays: integer().notNull(),

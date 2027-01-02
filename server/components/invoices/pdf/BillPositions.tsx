@@ -49,8 +49,8 @@ export default function BillPositions({ bill }: Props) {
         </View>
       ))}
       <View style={[PDF.total, PDF.sum]} wrap={false}>
-        <Text>Total CHF</Text>
-        <Text>{formatAmount(bill.total)}</Text>
+        <Text style={PDF.totalLabel}>Total CHF</Text>
+        <Text style={PDF.totalValue}>{formatAmount(bill.total)}</Text>
       </View>
     </View>
   )

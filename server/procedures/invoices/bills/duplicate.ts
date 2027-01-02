@@ -28,6 +28,7 @@ const duplicate = os
           clientId: source.clientId,
           projectId: source.projectId,
           title: source.title,
+          text: source.text,
           note: source.note,
           issuedOn: getToday(),
           dueDays: source.dueDays

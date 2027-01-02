@@ -404,7 +404,8 @@ Build screens from the shared kits; never a page-specific copy.
   invoices), `positions` (their lines, prices in centimes) and `settings`
   (one row: sender, IBAN, payment period). The API takes and returns francs.
   Invoices are shared by everyone with access; there is no link to time entries
-  and no VAT.
+  and no VAT. `text` is a free text with paragraphs above the lines, `note` a
+  remark below the total.
 - The repository is public: the sender's address and IBAN are entered in the
   settings and never appear in code, defaults, migrations or tests.
 - `kind` is `invoice` or `expenses` (money paid in advance, one line per
